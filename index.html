@@ -89,6 +89,9 @@ kbd{font:900 .75em Nunito;color:#556365;position:absolute;right:.55em;top:.29em}
 .aux button:disabled .sprite,.skill:disabled .sprite{opacity:.53}
 .slot{flex:1;justify-content:center;gap:1.1vw}
 .slot .portrait{width:clamp(42px,4vw,69px)}
+.fire .slot{padding-inline:1.4em}
+.fire .slot small{font-size:clamp(11px,1vw,18px)}
+.fire .mark{width:clamp(36px,3.55vw,70px)}
 .btn{padding:.6em 1.15em;min-width:9vw}
 .btn.main{font:400 clamp(20px,1.82vw,34px) var(--title);background:var(--lime);border-color:#405233;box-shadow:0 3px 0 #405233;min-width:14vw}
 .aim-info,.timing,#live,#choices>strong{flex:1;display:flex;gap:1vw;align-items:center;font-size:clamp(16px,1.48vw,26px)}
@@ -192,8 +195,13 @@ h3:first-child{margin-top:0}
  .slot{flex-direction:column;gap:3px;text-align:center}
  .slot>.icon{display:none}
  .btn{padding:0 10px}
- #choices.review,#choices.swap{display:grid;grid-template-columns:repeat(auto-fit,minmax(25%,1fr));grid-template-rows:1fr 31%}
- .review .btn,.swap .btn{grid-row:2;grid-column:1/-1}
+ #choices.review,#choices.swap,#choices.fire{display:grid;grid-template-columns:repeat(auto-fit,minmax(25%,1fr));grid-template-rows:1fr 31%}
+ .review .btn,.swap .btn,.fire .btn{grid-row:2;grid-column:1/-1}
+ #choices.fire,#choices.review:has(.twin-order){grid-template-columns:repeat(auto-fit,minmax(40%,1fr))}
+ .fire .slot{padding:3px}
+ .fire .slot small{font-size:clamp(11px,2.9vw,14px);margin:0}
+ .fire .mark{display:none}
+ .review .twin-order .portrait{width:26px}
  .slot .portrait{width:36px}
  .slot>span{min-width:0}
  .slot small{line-height:1.25}
@@ -1112,7 +1120,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ]);
   const rottenRush={...fighters.apple.moves[0],contactHeal:coreHeal,
     desc:`Rush up to 775 units and punch the first foe. Heal ${coreHeal} HP on contact while Rotten Core is active.`};
-  fruit('pineapple','Blaster',248,282,'Solar Shell','Solar Charge reduces incoming damage by 35% through next turn.',[
+  fruit('pineapple','Blaster',248,282,'Solar Shell','Reduce incoming damage through next turn by 35% with Solar Charge or 50% with Twin Suns.',[
     skill('Bolt Kick','dash','physical','citrus',42,1,13,760,36,1100,
       'Kick the first foe in your path up to 760 units away. Push them back 95 units.',{push:95}),
     skill('Spike Shot','projectile','ranged','tropical',34,0,17,1100,26,930,
@@ -1126,9 +1134,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ]);
   const beam=skill('Solar Beam','beam','special','tropical',94,2,18,1150,66,0,
     'Spend the charge to fire a 1,150-unit beam through every foe in its path.');
-  const twinBeam={...beam,name:'Twin Suns',count:2,twin:true,
-    desc:'Fire piercing beams from Pineapple and its sun through the same point. Each has 94 power. An enemy crossing the sun before release breaks the second beam.'};
-  const brokenBeam={...twinBeam,count:1,
+  const twinBeam={...beam,name:'Twin Suns',count:2,twin:true,radius:85,
+    desc:'Choose Synchronized Fire for two wide beams through one point at 0.6s or Staggered Fire to aim separately at 0.6s and 1.8s. Each has 94 power.'};
+  const staggeredBeam={...twinBeam,staggered:true,radius:beam.radius,sunWindup:1.8,
+    desc:'Aim Pineapple’s beam first, then the sun’s. Each has 94 power and a 66-unit radius. The sun can be broken until it fires at 1.8s.'};
+  const brokenBeam={...beam,name:'Twin Suns',twin:true,count:1,
     desc:'The sun was destroyed. Pineapple can still fire one 94-power piercing beam.'};
   fruit('blueberry','Medic',171,150,'Extra Scoop','Both healing moves restore 10 extra HP to your partner.',[
     skill('Ice Shard','projectile','ranged','berry',33,0,13,1040,27,940,
@@ -1363,7 +1373,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     divide:skill('Divide and Conquer','divide','special','vine',0,0,0,0,0,0,
       'Split into three grapes with 20 to 40 HP each based on remaining HP. All three are invincible this turn. Give each its own orders next turn.'),
     suns:skill('Twin Suns','charge','special','tropical',0,0,25,1150,sunRadius,0,
-      'Charge and place a sun anywhere on the court. Next turn, aim two 94-power beams with slot 4. Enemies can run through the sun to break it. Once per match.',{target:'point'}),
+      'Place a sun and take 50% less damage through next turn. Use slot 4 next turn to fire two 94-power beams together or separately. Enemies can break the sun. Once per match.',{target:'point'}),
     dragon:skill('Dragon Form','dragon','special','wild',0,0,0,0,0,0,
       'Spend this turn transforming in place. Neither ally can switch while linked. Deal double damage and take half. Your partner deals 30% more and takes 30% less. If either fighter falls, both are knocked out. Once per match.'),
     dodge:skill('Dodge','dodge','movement','citrus',0,1,0,0,0,0,
@@ -1455,7 +1465,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const defense=dst.dragon ? .5 : dst.linked ? .7 : 1;
     return offense*defense*(dst.swarm?1.5:1);
   }
-  function move(state,key,index) {
+  function move(state,key,index,sunAim) {
     const id=species(key);
     if (typeof index === 'string') {
       if (index==='crowd' && id!=='pear')return;
@@ -1469,7 +1479,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (index===0 && rottenCore(key,state.units[key])) return rottenRush;
     if (id==='pineapple' && index===3 && state.units[key].charged) {
       const u=state.units[key];
-      return u.twinReady ? (u.sun ? twinBeam : brokenBeam) : beam;
+      if (!u.twinReady) return beam;
+      if (!u.sun) return brokenBeam;
+      return sunAim ? staggeredBeam : twinBeam;
     }
     const a=fighters[key].moves[index];
     if (state.units[key].shattered && a?.heal) return {...a,heal:0,desc:'Take 35% less damage through next turn. Last Stand blocks healing.'};
@@ -1535,7 +1547,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(unit.guard)list.push({name:'Guard',desc:'Block debuffs and reduce damage by 75% this turn.'});
       if(unit.slow)list.push({name:'Slow',desc:'Walking and dodge distance reduced by 35%.'});
       if(unit.weak)list.push({name:'Weak',desc:'Deal 30% less damage.'});
-      if(unit.barrier)list.push({name:'Barrier',desc:unit.blossomBarrier?'Take 40% less damage this turn.':'Take 35% less damage.'});
+      if(unit.barrier)list.push({name:'Barrier',desc:unit.solarBarrier?'Solar Shell reduces damage by 50%.':unit.blossomBarrier?'Take 40% less damage this turn.':'Take 35% less damage.'});
       if(unit.power)list.push({name:'Power',desc:'Deal 50% more damage for '+unit.power+(unit.power===1?' turn.':' turns.')});
       if (unit.twinReady) list.push({name:unit.sun?'Twin Suns':'Sun broken',desc:unit.sun?twinBeam.desc:brokenBeam.desc});
       else if (unit.charged) list.push({name:'Charged',desc:'Solar Beam is ready to aim.'});
@@ -1550,6 +1562,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         desc:'Rage Burst has +'+Math.floor(unit.rage/2)+' power.'});
     }
     return list;
+  }
+  function defenseFactor(u) {
+    const barrier=!u.barrier ? 1 : u.solarBarrier ? .5 : u.blossomBarrier ? .6 : .65;
+    return (u.guard ? .25 : 1)*barrier;
   }
   function damageOf(state,key,a,target,travel,offset,walked) {
     const src=state.units[key], dst=state.units[target];
@@ -1572,7 +1588,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (id==='strawberry' && a.kind==='blast' && (offset??0)<=60) power+=15;
     if (species(target)==='avocado') power=Math.max(0,power-5);
     const shieldBonus=id==='purple' && a.kind==='projectile' && (dst.guard||dst.barrier) ? 1.15 : 1;
-    const defense=a.breakBarrier?1:(dst.guard?.25:1)*(dst.barrier?(dst.blossomBarrier?.60:.65):1);
+    const defense=a.breakBarrier?1:defenseFactor(dst);
     return Math.round(physicalFactor(key,src,a)*power*multiplier(key,target,a)*
       (src.power?1.5:1)*(src.weak?.7:1)*defense*formFactor(src,dst)*grapeFactor(src)*shieldBonus);
   }
@@ -1588,7 +1604,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return active.map(key => {
       const cmd = plan.find(c => c.actor===key);
       const u = state.units[key], i = cmd?.move;
-      const a = move(state,key,i);
+      const a = move(state,key,i,cmd?.sunAim);
       if (!a || (typeof i==='number' ? u.cd[i] : !Object.hasOwn(auxiliary,i) || u[i+'Cd'])) {
         throw new Error('Invalid move for '+key);
       }
@@ -1602,6 +1618,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(u.mini&&i==='swap')throw Error('Mini grapes cannot switch.');
       if (i==='dragon' && !canDragon(state,key)) throw new Error('Dragon Form needs the Ultimate slot and an active partner and can only be used once.');
       if (i==='suns' && !canSuns(state,key)) throw new Error('Twin Suns needs the Ultimate slot and a ready Solar Charge and can only be used once.');
+      if (cmd.sunAim!==undefined) {
+        if (!a.staggered) throw Error('Staggered Fire needs an intact Twin Suns charge.');
+        const pt=cmd.sunAim;
+        if (!valid(pt)||pt.x<0||pt.x>1000||pt.y<0||pt.y>600) throw Error('Aim the sun at a point on the court.');
+      }
       if(a.spots&&(!Array.isArray(cmd.spots)||cmd.spots.length!==a.spots||!cmd.spots.every((p,j)=>validSpot(cmd.spots.slice(0,j),p,a.gate?110:75))))throw Error('Choose separate positions.');
       if(a.target==='partner'&&(!active.includes(cmd.target)||cmd.target===key))throw Error('Choose an active ally.');
       if(a.detonate&&!state.bombs?.some(b=>b.key===key))throw Error('No explosives to detonate.');
@@ -1621,6 +1642,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const end = limit(u,cmd.dest,reach(state,key,i));
       const pace = walkFraction(state,key,i,1/rate);
       return {key,side,u,a,i,aim:cmd.aim,spots:cmd.spots,target:cmd.target,cast:Math.round(a.windup*rate),
+        sunAim:cmd.sunAim,sunCast:a.staggered?Math.round(a.sunWindup*rate):null,
         dx:side?-1:1,dy:0,stepX:end.x-u.x,stepY:end.y-u.y,pace,
         walking:distance(u,end)>.01,walked:0,impulses:[],poseUntil:0,hitUntil:0};
     });
@@ -1948,6 +1970,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (a.breakBarrier && (u.barrier || u.guard)) {
         u.barrier=0;
         u.blossomBarrier=0;
+        u.solarBarrier=0;
         u.guard=false;
         log(p,'break',u,name(q.key)+' loses protection!',{target:q.key});
       }
@@ -1988,8 +2011,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         p.a=move(state,p.key,p.i);
         p.u.rage=0;
       }
-      // A sun can break between aiming and release.
-      if (p.a.twin) p.a=move(state,p.key,p.i);
       const {u,a,key,aim}=p;
       p.poseUntil=tick+8;
       if (a.cd) u.cd[p.i]=a.cd+1;
@@ -2003,7 +2024,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         u.momentum=true;
         log(p,'buff',u,name(key)+' gains 13 power from Momentum.',{target:key,effect:'momentum'});
       }
-      log(p,'cast',u,name(key)+' used '+a.name+'!',{ax:aim?.x,ay:aim?.y,twin:a.twin,power:a.power+(u.momentum?13:0)});
+      const mode=a.twin&&a.count===2?(a.staggered?' · Staggered Fire':' · Synchronized Fire'):'';
+      log(p,'cast',u,name(key)+' used '+a.name+mode+'!',{ax:aim?.x,ay:aim?.y,twin:a.twin,staggered:a.staggered,power:a.power+(u.momentum?13:0)});
       if(a.counter){
         p.counter=true;p.stored=0;
         log(p,'buff',u,'Counter Stance!',{target:key,effect:'barrier'});
@@ -2058,7 +2080,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (a.kind==='charge') {
         u.charged=true;
         u.barrier=2;
-        log(p,'buff',u,'Solar Shell reduces incoming damage by 35%.',{target:key,effect:'barrier'});
+        if (p.i==='suns') u.solarBarrier=2;
+        log(p,'buff',u,'Solar Shell reduces incoming damage by '+(u.solarBarrier?50:35)+'%.',{target:key,effect:'barrier'});
         if (p.i==='suns') {
           u.sunSpent=u.twinReady=true;
           u.sun=limit(u,aim,a.range);
@@ -2100,32 +2123,41 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         p.dashing=true;
       }
-      launch(p,range,aim);
-    }
-    function launch(p,range,aim) {
-      const {a,u,key}=p;
-      const sun=a.twin && u.sun;
       if (a.kind==='beam') {
         u.charged=false;
-        if (a.twin) endTwin(u);
+        emitShot(p,range,u,p.dx,p.dy);
+        if (a.twin && !a.staggered) fireSun(p,aim);
+        return;
       }
+      launch(p,range);
+    }
+    // Resolve the stationary muzzle at its own release tick. Keep the sun
+    // on the court between shots so a crossing or a KO can cancel it.
+    function fireSun(p,aim) {
+      const {u,a,key}=p, sun=u.sun;
+      endTwin(u);
+      if (!sun) return;
+      const d=distance(sun,aim);
+      const dx=d>.001?(aim.x-sun.x)/d:p.dx, dy=d>.001?(aim.y-sun.y)/d:p.dy;
+      if (a.staggered) log(p,'cast',sun,name(key)+'’s sun fires the second beam!',
+        {ax:aim.x,ay:aim.y,twin:true,staggered:true,fromSun:true,power:a.power});
+      emitShot(p,a.range,sun,dx,dy,true);
+    }
+    function launch(p,range) {
+      const {a,u}=p;
       for (let i=0;i<(a.count||1);i++) {
         const offset=a.radial?i*2*Math.PI/a.count:a.spread?(i-(a.count-1)/2)*a.spread:0;
-        let dx=p.dx*Math.cos(offset)-p.dy*Math.sin(offset);
-        let dy=p.dx*Math.sin(offset)+p.dy*Math.cos(offset);
-        const fromSun=!!sun && i===1, origin=fromSun?sun:u;
-        if (fromSun) {
-          const d=distance(origin,aim);
-          if (d>.001) {
-            dx=(aim.x-origin.x)/d;
-            dy=(aim.y-origin.y)/d;
-          }
-        }
-        shots.push({p,seen:new Set(),range,ended:false,born:tick,
-          sprite:{id:++nextId,actor:key,move:p.i,kind:a.kind,element:a.element,
-            x:origin.x,y:origin.y,ox:origin.x,oy:origin.y,vx:dx*a.speed,vy:dy*a.speed,dx,dy,fromSun,
-            radius:a.kind==='dash'?Math.max(radius(u),a.radius):a.radius,range,angle:a.angle || 0,distance:0}});
+        const dx=p.dx*Math.cos(offset)-p.dy*Math.sin(offset);
+        const dy=p.dx*Math.sin(offset)+p.dy*Math.cos(offset);
+        emitShot(p,range,u,dx,dy);
       }
+    }
+    function emitShot(p,range,origin,dx,dy,fromSun=false) {
+      const {a,u,key}=p;
+      shots.push({p,seen:new Set(),range,ended:false,born:tick,
+        sprite:{id:++nextId,actor:key,move:p.i,kind:a.kind,element:a.element,born:tick,
+          x:origin.x,y:origin.y,ox:origin.x,oy:origin.y,vx:dx*a.speed,vy:dy*a.speed,dx,dy,fromSun,
+          radius:a.kind==='dash'?Math.max(radius(u),a.radius):a.radius,range,angle:a.angle || 0,distance:0}});
     }
     function dodging(q) {
       return q.i==='dodge' && tick>=9 && tick<=47;
@@ -2232,7 +2264,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (shot.ended) {
         p.dashing=false;
         if(a.bomb){explode({...point(s),key:p.key,move:p.i,side:p.side,radius:a.bomb});return}
-        if (!a.radial && !shots.some(sibling=>sibling.p===p && (!sibling.ended || sibling.seen.size))) miss(p,s);
+        // Staggered beams arrive separately, so each gets its own hit or miss.
+        if (a.staggered) {
+          if (!seen.size) miss(p,s);
+        } else if (!a.radial && !shots.some(sibling=>sibling.p===p && (!sibling.ended || sibling.seen.size))) miss(p,s);
       }
     }
     function frame() {
@@ -2310,7 +2345,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // Dash contact and teleport landings count through the release tick.
         // Teleports reset prev to the landing point, skipping the intervening path.
         checkSuns('dash');
-        for (const p of sunOwners) if (p.cast===tick && p.u.hp && p.a.twin) cast(p);
+        for (const p of sunOwners) {
+          if (!p.u.hp || !p.a.twin) continue;
+          if (p.cast===tick) cast(p);
+          else if (p.sunCast===tick) fireSun(p,p.sunAim);
+        }
       }
       if(bombs.length)devices();
       for(const f of fields){
@@ -2365,7 +2404,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const p of counters){
       log(p,'blast',p.u,'Counter Stance releases '+p.stored+' damage!',{radius:p.a.radius,power:p.stored});
       for(const q of list)if(q.side!==p.side&&q.u.hp&&!immune(q)&&distance(q.u,p.u)<=p.a.radius)
-        hurt(p,q,Math.round(p.stored*(q.u.guard?.25:1)*(q.u.barrier?(q.u.blossomBarrier?.6:.65):1)*formFactor(null,q.u)),{effect:'Counter Stance'});
+        hurt(p,q,Math.round(p.stored*defenseFactor(q.u)*formFactor(null,q.u)),{effect:'Counter Stance'});
     }
     for(let i=fields.length-1;i>=0;i--)if(state.turn-fields[i].turn>=(fields[i].spots.length===1?2:1))fields.splice(i,1);
     if(calling)checkCalls();
@@ -2448,7 +2487,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       u.guard=false;
       if(u.entangled)u.entangled--;
       u.momentum=false;
-      for (const key of ['guardCd','dodgeCd','weak','slow','power','barrier','blossomBarrier','haste','mark','burn','poison']) if (u[key]) u[key]--;
+      for (const key of ['guardCd','dodgeCd','weak','slow','power','barrier','blossomBarrier','solarBarrier','haste','mark','burn','poison']) if (u[key]) u[key]--;
       u.cd=u.cd.map(n=>Math.max(0,n-1));
     }
     const [left,right]=state.teams.map(t=>t.active.some(Boolean));
@@ -2535,7 +2574,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const rays = move.count || 1;
     const range = move.kind === 'dash' ? distance(from, landing) : move.range;
     for (let i = 0; i < rays; i++) {
-      // Both beams pass through the aim point, each from its own origin.
+      // Synchronized beams pass through one point. Staggered lanes are
+      // evaluated separately because even the intended victims can differ.
       const origin = move.twin && i === 1 ? unit.sun : from;
       const dir = move.twin ? heading(origin, aim) :
         angle + (rays > 1 ? move.spread * (i-(rays-1)/2) : 0);
@@ -2580,6 +2620,33 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     }
     return choice;
+  }
+
+  function staggeredLanes(state,actor,from,aims,foes) {
+    const {units}=state, owner=units[actor], sun=owner.sun;
+    const shot={...Spatial.move(state,actor,3,sun),count:1};
+    const lanes=[];
+    // Prefer the wider, immediate burst when both modes secure the same hits.
+    // A slow second shot also gives enemies longer to destroy the sun.
+    const exposed=foes.some(key=>distance(sun,units[key])<=
+      Spatial.reach(state,key,units[key].dodgeCd?0:'dodge')+Spatial.sunRadius+Spatial.radius(units[key]));
+    const first=aims.map(aim=>({aim,hits:lineUp(from,aim,shot,foes,units,owner)}));
+    for(const sunAim of aims){
+      const late=lineUp(sun,sunAim,shot,foes,units,owner);
+      const targets=Object.keys(late);
+      if(!targets.length)continue;
+      // The delayed ray can punish a Dodge. A charged rival has more reason
+      // to shoot back than dodge, so try to beat it to the knockout.
+      const canEvade=targets.some(k=>!units[k].dodgeCd&&!units[k].charged);
+      const value=(canEvade?26:0)-14-(exposed?26:0)-(owner.hp<30?18:0);
+      for(const {aim,hits:early} of first){
+        if(!Object.keys(early).length)continue;
+        const hits={...early};
+        for(const k of targets)hits[k]=(hits[k]||0)+1;
+        lanes.push({aim,sunAim,hits,early,at:shot.sunWindup,value});
+      }
+    }
+    return lanes;
   }
 
   // A reserve gets three actions. Compare its available attacks and team-wide
@@ -2924,12 +2991,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const count=aims.length;
         for(let m=0;m<count;m++)for(let n=m+1;n<count;n++)aims.push(mix(aims[m],aims[n],.5));
       }
-      for (const aim of aims) {
-        const hits = lineUp(from, aim, move, foes, units, unit);
+      function offerLane(aim,hits,lane){
         const targets = Object.keys(hits);
-        if (!targets.length) continue;
+        if (!targets.length) return;
         const damage = {};
-        let value = 0;
+        let value = lane?lane.value:0;
         for (const key of targets) {
           const victim = units[key];
           const gap = distance(from, victim);
@@ -2955,7 +3021,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
           const amount = hits[key] * (victim.mark ? base - bonus : base);
           const power = amount + (victim.mark ? bonus : 0);
-          const at = move.windup + (move.speed ? travel / move.speed : 0);
+          const at = lane&&!lane.early[key]?lane.at:move.windup + (move.speed ? travel / move.speed : 0);
           damage[key] = tactical && move.sticky ? {amount:amount*.72,bonus,at:at+3} : {amount,bonus,at};
           if (move.contactHeal) value += Math.min(move.contactHeal, Spatial.fighters[actor].hp - unit.hp);
           if (fruit === 'pear' && move.kind === 'dash' && !unit.barrier) value += 13;
@@ -2985,6 +3051,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (mobile && distance(unit, end) > 240) value -= 8;
         if (targets.length === 2) value -= 12;
         offer(i, dest, aim, value, damage, end);
+        if(lane)offers.at(-1).command.sunAim=point(lane.sunAim);
+      }
+      for(const aim of aims)offerLane(aim,lineUp(from,aim,move,foes,units,unit));
+      if(move.twin&&unit.sun){
+        for(const lane of staggeredLanes(state,actor,from,aims,foes)){
+          offerLane(lane.aim,lane.hits,lane);
+        }
       }
     }
     if (exposed && !unit.guardCd) offer('guard', unit, unit, (vulnerable ? 52 : 26) * danger(actor));
@@ -3162,10 +3235,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return selected.map(({command,damage}) => {
       if (Object.keys(damage).length) {
         const unit = state.units[command.actor];
-        const scatter = level.error * Math.min(1, distance(unit, command.aim) / 385);
-        const offset = (random() + random() - 1) * scatter;
-        const cross = heading(unit, command.aim) + Math.PI/2;
-        command.aim = Spatial.limit(unit, along(command.aim, cross, offset), 1200);
+        function scatter(origin,aim){
+          const spread=level.error*Math.min(1,distance(origin,aim)/385);
+          const offset=(random()+random()-1)*spread;
+          return Spatial.limit(origin,along(aim,heading(origin,aim)+Math.PI/2,offset),1200);
+        }
+        command.aim=scatter(unit,command.aim);
+        if(command.sunAim)command.sunAim=scatter(unit.sun,command.sunAim);
       }
       return command;
     });
@@ -3187,15 +3263,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // Aim one proposal at where a moving target could be near impact. The
   // simulation below still starts at its actual start-of-turn position.
-  function leadTargets(board,reply){
+  function leadTargets(board,reply,impact=.9){
     const units={...board.units};
     for(const {actor,move,dest,aim} of reply){
       const u=units[actor],a=Spatial.move(board,actor,move);
-      const time= a.kind==='teleport'||a.kind==='dash' ? a.windup : .9;
+      const time= a.kind==='teleport'||a.kind==='dash' ? a.windup : impact;
       const from=mix(u,dest,Spatial.walkFraction(board,actor,move,time));
       let end=from;
       if(a.kind==='teleport')end=Spatial.limit(from,aim,a.range);
-      if(a.kind==='dash')end=Spatial.limit(from,aim,Math.min(a.range,Math.max(0,.9-time)*a.speed));
+      if(a.kind==='dash')end=Spatial.limit(from,aim,Math.min(a.range,Math.max(0,impact-time)*a.speed));
       units[actor]={...u,...end};
     }
     return {...board,units};
@@ -3214,7 +3290,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(Spatial.canStand(state,key))value+=40;
       if(u.charged)value+=u.sun?59:35;
       if(!team.active.includes(key))continue;
-      value+=(u.barrier?14:0)+u.power*15+u.haste*4+(u.rage||0)*.25;
+      value+=(u.solarBarrier?20:u.barrier?14:0)+u.power*15+u.haste*4+(u.rage||0)*.25;
       value-=(u.slow?6:0)+(u.weak?11:0)+(u.burn?6:0)+(u.poison?8:0)+(u.mark?6:0);
       value-=u.cd.reduce((a,b)=>a+b,0)*1.4;
       if(u.swarm)value+=u.swarm*5;
@@ -3262,7 +3338,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     evaluate(propose(first,side,levels.hard,random,[]));
     evaluate(propose(first,side,levels.extra,random,[]));
     for(const {board,reply} of scenarios){
-      evaluate(propose(leadTargets(board,reply),side,levels.extra,random,reply));
+      const plan=propose(leadTargets(board,reply),side,levels.extra,random,reply);
+      evaluate(plan);
+      // A hypothetical Dodge is normally excluded from the early attack.
+      // Aim the second beam where that fighter could land once immunity ends.
+      const caster=plan.find(c=>c.move===3&&board.units[c.actor].sun);
+      if(caster){
+        const shot=Spatial.move(board,caster.actor,3,board.units[caster.actor].sun);
+        const late=leadTargets(board,reply,shot.sunWindup);
+        for(const c of reply)if(c.move==='dodge'){
+          const sunAim=point(late.units[c.actor]);
+          evaluate(plan.map(p=>p===caster?{...p,sunAim}:p));
+        }
+      }
     }
     const ranked=()=>candidates.sort((a,b)=>b.score-a.score)[0].commands;
     const best=ranked();
@@ -3273,9 +3361,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const [i,key] of allies.entries()){
       const set=options(first,side,key,allies,foes,levels.extra,random);
       const worth=o=>o.value+Object.values(o.damage).reduce((n,h)=>n+h.amount,0);
-      const tried=new Set([best[i].move]);
+      const choice=c=>c.sunAim?'staggered':c.move;
+      const tried=new Set([choice(best[i])]);
       for(const {command} of set.sort((a,b)=>worth(b)-worth(a))){
-        if(tried.has(command.move))continue;
+        if(tried.has(choice(command)))continue;
         const variant=best.slice();
         variant[i]=command;
         const reserves=variant.filter(c=>c.move==='swap'||c.move==='crowd');
@@ -3283,7 +3372,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(reserves.length&&variant.some(c=>c.move==='dragon'))continue;
         if(variant.every(c=>['dodge','guard','swap'].includes(c.move)))continue;
         evaluate(variant);
-        tried.add(command.move);
+        tried.add(choice(command));
         if(tried.size>=(allies.length>2?2:3))break;
       }
     }
@@ -3537,6 +3626,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const command={actor,move};
       if(input.dest!==undefined)command.dest=point(input.dest);
       if(input.aim!==undefined)command.aim=point(input.aim);
+      if(input.sunAim!==undefined)command.sunAim=point(input.sunAim);
       if(input.target!==undefined){
         if(typeof input.target!=='string'||!Object.hasOwn(state.units,input.target)||
             !(move==='swap'||move==='crowd'||ability.target==='partner'))throw Error('Invalid target.');
@@ -3626,7 +3716,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v5';
+  const opening='coin-v6';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -6914,8 +7004,7 @@ globalThis.Attacks = (() => {
         const pressure=Spatial.species(s.actor)==='watermelon' ? clamp(((cast?.power||29)-29)/40) : 0;
         wave(s,p,d,distance,pressure,dragon);
       } else if(s.kind==='beam') {
-        const cast=events.find(e=>e.kind==='cast'&&e.actor===s.actor);
-        solar(s,d,s.fromSun?colors.sunlight:p,cast ? t-cast.tick : 3);
+        solar(s,d,s.fromSun?colors.sunlight:p,t-s.born);
       } else if(s.kind==='dash'){
         const current=units[s.actor]?at(units[s.actor],43):pos;
         if(Spatial.species(s.actor)==='passionfruit'){
@@ -7190,8 +7279,8 @@ const Court = (()=>{
       .concat(Object.keys(model.state.units).filter(k=>model.state.units[k].clone));
   }
   function side(key){key=key.split('#')[0];return model.teams[0].includes(Spatial.minis.includes(Spatial.species(key))?(key.endsWith('@1')?'grape@1':'grape'):key)?0:1}
-  function preview(u,cmd){
-    const a=Spatial.move(model.state,cmd.actor,cmd.move);
+  function preview(u,cmd,sunAim=cmd.sunAim){
+    const a=Spatial.move(model.state,cmd.actor,cmd.move,sunAim);
     const dest=cmd.dest||u;
     const f=Spatial.walkFraction?Spatial.walkFraction(model.state,cmd.actor,cmd.move,a.windup):phase(a.windup*Spatial.rate/34);
     const origin={x:mix(u.x,dest.x,f),y:mix(u.y,dest.y,f)};
@@ -7243,7 +7332,9 @@ const Court = (()=>{
     if(index==='crowd')return {actor,move:index,dest,target:model.reserve,aim:hover||cmds[actor]?.aim};
     const target=index==='suns'?(cmds[actor]?.aim||{x:500,y:300}):
       state.units[state.teams[1-side(actor)].active.find(Boolean)];
-    return {actor,move:index,aim:hover||(target?.swarm?{x:500,y:300}:target),dest};
+    const aim=hover||(target?.swarm?{x:500,y:300}:target);
+    if(model.staggered&&model.firstAim)return {actor,move:index,aim:model.firstAim,sunAim:aim,dest};
+    return {actor,move:index,aim,dest};
   }
   function positionSuns(units){
     const {phase:mode,actor,index,cmds}=model;
@@ -7320,7 +7411,8 @@ const Court = (()=>{
         trace([screen(ghost.origin,3),screen(ghost.end,3)],'#edffffaa',1.5,[4,7]);
       }
     }
-    const {a,origin,end}=preview(u,cmd);
+    const firstOnly=aiming&&model.staggered&&!model.firstAim;
+    const {a,origin,end}=preview(u,cmd,firstOnly?cmd.aim:cmd.sunAim);
     if(cmd.move==='suns'){
       const threatened=model.state.teams[1-side(cmd.actor)].active.filter(Boolean)
         .some(k=>distance(model.state.units[k],end)<=a.radius+Spatial.radius(model.state.units[k]));
@@ -7362,12 +7454,25 @@ const Court = (()=>{
         const r=a.kind==='dash'?Math.max(Spatial.radius(u),a.radius):a.radius;
         aimLane(origin,way,len,r,color,a.twin);
       }
-      if(a.twin&&u.sun){
-        const secondary=distance(u.sun,cmd.aim)>.001?unit(u.sun,cmd.aim):dir;
-        aimLane(u.sun,secondary,len,a.radius,aiming?'#ffae32':'#ffdf85',true);
+      if(a.twin&&u.sun&&!firstOnly){
+        const target=cmd.sunAim||cmd.aim;
+        const secondary=distance(u.sun,target)>.001?unit(u.sun,target):dir;
+        const sunColor=aiming?'#ffae32':'#ffdf85';
+        aimLane(u.sun,secondary,len,a.radius,sunColor,true);
+        if(a.staggered){
+          const first=screen(at,3),second=screen(target,3);
+          const textSize=limit(16*scale,12,18);
+          aimMarker(first,color,false);
+          aimMarker(second,sunColor,aiming);
+          label('0.6s',{x:first.x,y:first.y-23},textSize,color);
+          label('1.8s',{x:second.x,y:second.y+23},textSize,sunColor);
+          return;
+        }
       }
     }
-    const marker=screen(['teleport','blast'].includes(a.kind)?end:at,3);
+    aimMarker(screen(['teleport','blast'].includes(a.kind)?end:at,3),color,aiming);
+  }
+  function aimMarker(marker,color,aiming){
     dot(marker,aiming?12:8,'#15283977',color);
     dot(marker,3,color);
     if(aiming)for(let i=0;i<4;i++){
@@ -7656,7 +7761,7 @@ const Court = (()=>{
     if(run||!model||model.disabled)return;
     if(ev.key.startsWith('Arrow')){
       ev.preventDefault();
-      const u=screen(hover||model.state.units[model.actor]);
+      const u=screen(hover||(model.staggered&&model.firstAim&&model.state.units[model.actor].sun)||model.state.units[model.actor]);
       const amount=ev.shiftKey?6:25;
       hover=world(u.x+amount*((ev.key==='ArrowRight')-(ev.key==='ArrowLeft')),u.y+amount*((ev.key==='ArrowDown')-(ev.key==='ArrowUp')));
       dirty=true;
@@ -8128,10 +8233,24 @@ const Court = (()=>{
   function select(key){
     if(!active(player).includes(key))return;
     actor=key;phase='move';index=null;reserve=null;
+    staggered=false;firstAim=null;
     dest=['dragon','divide','swarm'].includes(cmds[key]?.move)?null:cmds[key]?.dest||null;
     show();
   }
   let spots=[],reserve=null;
+  let staggered=false,firstAim=null;
+  const hasTwin=(k,i)=>i===3&&unit(k).twinReady&&!!unit(k).sun;
+  const fireName=delayed=>delayed?'Staggered Fire':'Synchronized Fire';
+  function fireChoice(delayed){
+    const a=Spatial.move(state,actor,3,delayed?unit(actor).sun:undefined);
+    const rays=delayed?'<path d="M3 6h17M3 18h17" stroke-width="2.4"/><circle cx="16" cy="6" r="3"/><circle cx="10" cy="18" r="3"/>':
+      '<path d="M3 5l18 14M3 19 21 5" stroke-width="3.2"/><circle cx="12" cy="12" r="3.5"/>';
+    return `<button class="slot" data-fire="${delayed?'staggered':'sync'}">
+      <span class="mark tropical"><svg class="icon" viewBox="0 0 24 24" fill="#fff7b8" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${rays}</svg></span>
+      <span><b>${fireName(delayed)}</b><small>${delayed?'Aim separately':'Aim together'} · ${a.radius} radius</small>
+      <small>${delayed?a.windup+'s and '+a.sunWindup+'s':'Both at '+a.windup+'s'}</small></span>
+      <kbd>${delayed?2:1}</kbd></button>`;
+  }
   const spotCount=()=>index==='swarm'?5:actor&&move(actor,index)?.spots;
   function blockedSkill(k,i){
     const a=move(k,i);
@@ -8140,6 +8259,11 @@ const Court = (()=>{
     return '';
   }
   function pick(p){
+    if(phase==='aim'&&staggered){
+      if(firstAim)return queue({aim:firstAim,sunAim:point(p)});
+      firstAim=point(p);
+      Sound.ui('lock');show();return;
+    }
     if(phase==='aim'&&index==='crowd'){
       queue({target:reserve,aim:Spatial.limit(p,p,0)});
       return;
@@ -8169,6 +8293,7 @@ const Court = (()=>{
   function queue(extra={}){
     const stay=['swap','dragon','divide','swarm'].includes(index);
     cmds[actor]={actor,move:index,dest:stay?point(unit(actor)):dest||point(unit(actor)),...extra};
+    staggered=false;firstAim=null;
     Sound.ui('lock');
     const next=active(player).find(k=>!cmds[k]);
     if(next)return select(next);
@@ -8184,7 +8309,8 @@ const Court = (()=>{
     if(i==='crowd'&&(!Spatial.canCrowd(state,actor)||!options().length))return;
     if(i==='swap'&&!options().length)return;
     index=i;
-    if(i==='swap'||i==='crowd'||move(actor,i)?.target==='partner')phase='swap';
+    if(hasTwin(actor,i))phase='fire';
+    else if(i==='swap'||i==='crowd'||move(actor,i)?.target==='partner')phase='swap';
     else if(i==='dodge')phase='dodge';
     else if(i==='suns'||move(actor,i).power)phase='aim';
     else return queue();
@@ -8192,8 +8318,13 @@ const Court = (()=>{
   }
   function back(){
     if(panel.open)return close();
+    if(phase==='aim'&&hasTwin(actor,index)){
+      if(firstAim)firstAim=null;
+      else{staggered=false;phase='fire'}
+      show();return;
+    }
     if(phase==='aim'&&index==='crowd'){phase='swap';reserve=null;show();return}
-    if(['aim','swap','dodge'].includes(phase)){phase='move';index=null;show()}
+    if(['aim','fire','swap','dodge'].includes(phase)){phase='move';index=null;show()}
     else if(phase==='review')select(active(player).at(-1));
     else if(phase==='move'){
       if(dest){dest=null;show()}
@@ -8249,8 +8380,8 @@ const Court = (()=>{
         Spatial.rottenCore(actor,u)?`Rotten Core · +25% speed and physical damage. Blaze Rush heals ${move(actor,0).contactHeal} HP.`:
         Spatial.canStand(state,actor)?'Last Stand saves you at 30 HP and fires 16 needles.':blocked?'Change your partner’s switch order first.':queued?'Transform in place or choose another action.':
         u.dragon?'Dragon Form · 2× damage, 50% less taken.':linked?'Dragon link · +30% damage and 30% less taken.':
-        u.twinReady?(u.sun?'Use slot 4 now to fire both beams.':'Sun destroyed. Slot 4 fires one beam.'):
-        suns?(movingFoe?'Red paths show enemy plans.':'Twin Suns places a sun for next turn.'):
+        u.twinReady?(u.sun?'Use slot 4 this turn to choose a firing mode.':'Sun destroyed. Slot 4 fires one beam.'):
+        suns?(movingFoe?'Red paths show enemy plans.':'Twin Suns blocks 50% damage and sets up two beams.'):
         available?(dest?'Choose an action.':'Tap the field to move.'):isFruit&&u.ultimate&&!u.dragonSpent?'Dragon Form needs a partner.':
         dest?'Choose an action or tap the field to change course.':movingFoe?'Tap the field to move, then choose an action. Red paths show enemy plans.':'Tap the field to move, then choose an action. Pick an action first to stay put.';
       const callHint=canCall?(options().length?'Immune on activation. Call a reserve for three turns.':'A teammate already claimed the last reserve.'):
@@ -8271,7 +8402,10 @@ const Court = (()=>{
         return `<button data-move="${i}" ${c||i==='swap'&&!options().length?'disabled':''}>${art(actor,i)} ${move(actor,i).name}${c?' ('+c+')':''}</button>`;
       }).join('')+'</div>';
     }
-    if(phase==='aim'&&index==='crowd'){
+    if(phase==='fire'){
+      title('Twin Suns','Choose how to fire two 94-power beams.');
+      choices.innerHTML=fireChoice(false)+fireChoice(true)+action('back','Back');
+    }else if(phase==='aim'&&index==='crowd'){
       title('Place '+name(reserve),'Tap an entry point on the field.');
       choices.innerHTML='<div class="aim-info">'+portrait(reserve)+'<div><b>'+name(reserve)+' · '+unit(reserve).hp+' HP</b><small>Pear is immune this turn. Your reserve joins for the next three turns.</small></div></div>'+action('back','Back');
     }else if(phase==='aim'&&move(actor,index)?.spots){
@@ -8282,16 +8416,22 @@ const Court = (()=>{
       title('Place Strawberry '+(spots.length+1)+' of 5','The real one teleports to a random spot.');
       choices.innerHTML='<div class="aim-info"><div><b>Clone Swarm</b><small>Tap five spots at least 75 units apart. Invincible now. Take 50% more damage for up to three turns.</small></div></div>'+(spots.length?action('undo-spot','Undo'):'')+action('back','Back');
     }else if(phase==='aim'||phase==='dodge'){
-      const m=move(actor,index);
+      const m=Spatial.move(state,actor,index,staggered?unit(actor).sun:undefined);
       const text={dodge:'Tap where to dodge',teleport:'Tap a landing point',wave:'Aim the wave',beam:'Aim the beam',projectile:'Aim the shot',dash:'Pick a dash endpoint',blast:'Place the blast'}[m.kind];
       const hint={dodge:'The larger circle shows your boosted range.',teleport:'The impact hits enemies inside the landing circle.',wave:'Tap anywhere to send a wave through the cone.',beam:'Tap anywhere to fire through everything in that line.',projectile:'Tap any point on the field. Lead a moving target.',dash:'Tap a point on the field to dash there.',blast:'Tap the ground where you expect the enemy to be.'}[m.kind];
       if(index==='suns')title('Place your sun','Tap the court. Enemies can break it by crossing its ring.');
-      else if(m.twin)title('Aim Twin Suns',unit(actor).sun?'Both beams cross at your aim point.':'The sun broke. Only Pineapple fires.');
+      else if(staggered)title(firstAim?'Aim the sun · 2/2':'Aim Pineapple · 1/2',firstAim?'Tap where the second beam should pass at 1.8s.':'Tap where the first beam should pass at 0.6s.');
+      else if(m.twin&&unit(actor).sun)title('Aim both beams','Tap where the two beams should cross at 0.6s.');
+      else if(m.twin)title('Aim Solar Beam','The sun broke. Only Pineapple fires.');
       else title(text,hint);
       const matchups=m.power?active(1-player).map(k=>name(k)+' '+Spatial.multiplier(actor,k,m)+'×').join(' · '):'';
-      const desc=index==='suns'?'Charge now. Aim two piercing beams next turn with slot 4.':m.twin?(unit(actor).sun?'Each beam deals 94 base damage. Both can hit the same target.':'Pineapple fires a single piercing beam.'):m.desc;
-      choices.innerHTML=`<div class="aim-info">${art(actor,index)}<div><b>${m.name}</b><small>${desc}</small>${matchups?'<small class="versus">'+cap(m.element)+' vs '+matchups+'</small>':''}</div></div>
-        <div class="timing">${index==='suns'?'<b>Ultimate</b><small>Once per match</small>':m.power?'<b>'+displayedPower(actor,m)+(m.twin&&m.count>1?' × 2':'')+' power</b><small>Cast at '+m.windup.toFixed(2)+'s</small>':''}</div>`+action('back','Back');
+      const twin=hasTwin(actor,index);
+      const desc=index==='suns'?'Take 50% less damage through next turn. Use slot 4 next turn to choose a firing mode.':
+        twin?(firstAim?'Pineapple aimed at '+coord(firstAim)+'. The sun can still be broken.':staggered?'Aim the sun separately after this shot.':'Both beams can hit the same target.'):
+        m.twin?'Pineapple fires a single 94-power piercing beam.':m.desc;
+      const timing=staggered?m.windup+'s and '+m.sunWindup+'s':'Cast at '+m.windup.toFixed(2)+'s';
+      choices.innerHTML=`<div class="aim-info">${art(actor,index)}<div><b>${twin?fireName(staggered):m.name}</b><small>${desc}</small>${matchups?'<small class="versus">'+cap(m.element)+' vs '+matchups+'</small>':''}</div></div>
+        <div class="timing">${index==='suns'?'<b>Ultimate</b><small>Once per match</small>':m.power?'<b>'+displayedPower(actor,m)+(twin?' × 2':'')+' power</b><small>'+timing+'</small>':''}</div>`+action('back',firstAim?'Undo aim':'Back');
     }
     if(phase==='swap'){
       const ally=move(actor,index)?.target==='partner';
@@ -8307,8 +8447,9 @@ const Court = (()=>{
       choices.innerHTML=active(player).map(k=>{
         const c=cmds[k],m=move(k,c.move);
         const walk=Math.round(Math.hypot(c.dest.x-unit(k).x,c.dest.y-unit(k).y));
+        const twin=hasTwin(k,c.move);
         const info=c.move==='crowd'?name(c.target)+' at '+coord(c.aim):c.move==='swarm'?'5 positions set':c.move==='divide'?Spatial.splitHP(unit(k).hp)+' HP each · Invincible':c.move==='dragon'?'Transform in place':c.spots?c.spots.length+' positions set':c.target?(m.target==='partner'?'With ':'Send in ')+name(c.target):(walk?'Move '+walk:'Hold position')+(c.aim?(c.move==='suns'?' · Sun at ':' · Aim ')+coord(c.aim):'');
-        return `<button class="slot" data-edit="${k}">${c.move==='dragon'?portrait('dragon'):formPicture(k)}<span><b>${m.name}</b><small>${info}</small></span>${icon('edit')}</button>`;
+        return `<button class="slot${twin?' twin-order':''}" data-edit="${k}">${c.move==='dragon'?portrait('dragon'):formPicture(k)}<span><b>${twin?fireName(c.sunAim):m.name}</b><small>${info}${c.sunAim?' · Sun '+coord(c.sunAim):''}</small></span>${icon('edit')}</button>`;
       }).join('')+action('go',online||mode==='local'&&!player?'Lock in':'Battle!','btn main');
     }
     if(phase==='waiting'){
@@ -8338,7 +8479,7 @@ const Court = (()=>{
       }else choices.innerHTML='<strong>'+state.turn+' turns played</strong>'+action('draft',mode==='watch'?'Change teams':'Change team')+action('rematch','Rematch','btn main');
     }
     const privateView=solo()||!!online||(mode==='local'&&!['play','pass','end'].includes(phase));
-    Court.update({state,teams,actor,cmds,player,index,phase,pick,dest,spots,reserve,privateView,ai:visibleOrders.filter(c=>!state.units[c.actor].swarm&&c.move!=='swarm'),disabled:!['move','aim','dodge'].includes(phase)});
+    Court.update({state,teams,actor,cmds,player,index,phase,pick,dest,spots,reserve,staggered,firstAim,privateView,ai:visibleOrders.filter(c=>!state.units[c.actor].swarm&&c.move!=='swarm'),disabled:!['move','aim','dodge'].includes(phase)});
   }
   function execute(){
     if(phase!=='review')return;
@@ -8367,7 +8508,7 @@ const Court = (()=>{
       else if(event.kind==='shatter')Sound.sun(true,event.x);
       else if(event.kind==='dragon')Sound.dragon();
       else if(event.kind==='sun'||event.kind==='sunBreak')Sound.sun(event.kind==='sunBreak',event.x);
-      else if(event.kind==='cast'&&event.ability==='beam'&&event.twin)Sound.crossfire();
+      else if(event.kind==='cast'&&event.ability==='beam'&&event.twin&&!event.staggered)Sound.crossfire();
 
       else if(['cast','swap','replace'].includes(event.kind))Sound.launch(spec);
       else if(['hit','heal','teleport','buff','burn'].includes(event.kind))Sound.hit(spec);
@@ -8422,7 +8563,7 @@ const Court = (()=>{
     const call=u&&state.teams.find(t=>t.crowd?.pear===k)?.crowd;
     const stateLabel=!u?(shared()?'You can equip an Ultimate only on your first or second pick.':'Choose one Ultimate per team.'):
       !u.ultimate?'Ultimate not equipped for this match.':
-      u.divided?'Grape has divided.':u.shattered?'Last Stand triggered.':u.dragon?'Dragon Form is active.':u.twinReady?(u.sun?'Aim both beams with slot 4 this turn.':'Sun broken. Slot 4 fires one beam this turn.'):
+      u.divided?'Grape has divided.':u.shattered?'Last Stand triggered.':u.dragon?'Dragon Form is active.':u.twinReady?(u.sun?'Choose a firing mode with slot 4 this turn.':'Sun broken. Slot 4 fires one beam this turn.'):
       call?name(call.key)+' · '+(call.turns===1?'Last turn':call.turns+' turns left'):
       u.crowdSpent||u.swarmSpent||u.dragonSpent||u.sunSpent?'Ultimate spent for this match.':'Ultimate equipped.';
     const note='<p class="ult-status">'+icon('ultimate')+stateLabel+'</p>';
@@ -8437,10 +8578,12 @@ const Court = (()=>{
     if(id==='coconut')return note+'<section class="ult-panel"><h3>'+icon('crack')+'Last Stand</h3><p>The first lethal hit breaks the shell and leaves Coconut at <b>30 HP</b>. It automatically fires <b>16 white needles</b> in all directions. Each has 25 power. Several can hit at close range.</p><p>Gain <b>75% speed and movement range</b>. Shell Bash hits 50% harder. Coconut loses Anchored and cannot heal. Ice Armor still shields. A second hit can finish it immediately.</p></section>';
     if(id==='dragonfruit')return note+formInfo()+'<p>Choose <b>Dragon Form</b> or press <b>F</b> with a living partner. Transformation starts before attacks.</p>';
     return note+`<section class="ult-panel"><h3>${icon('suns')}Twin Suns</h3>
-      <p><b>Place.</b> With Solar Charge available, choose Twin Suns or press <b>F</b>. Tap anywhere to place a sun. Pineapple can walk and gains its usual Solar Shell barrier.</p>
-      <p><b>Fire next turn.</b> Use <b>slot 4</b>. Both beams pierce through your aim point. Each has 94 power, so catching a target in both delivers 188 power before modifiers.</p>
-      <p><b>Counterplay.</b> An enemy crossing the sun’s ring before release breaks it. Pineapple still fires one 94-power beam. Switching out or waiting past the next turn leaves a regular Solar Beam stored. The Ultimate is spent either way.</p>
-      <p>Regular Solar Charge stores one 94-power beam and saves your Ultimate for later.</p></section>`;
+      <p>With Solar Charge available, choose Twin Suns or press <b>F</b>. Tap the court to place a sun. Pineapple can walk and takes <b>50% less damage</b> from placement through the next turn.</p>
+      <p>Use <b>slot 4 next turn</b> to choose how to fire. Both piercing beams have 94 power each. Hitting the same enemy twice delivers 188 power before modifiers.</p>
+      <p><b>1 · Synchronized Fire</b> sends both beams through one point at 0.6s. Each has an 85-unit radius.</p>
+      <p><b>2 · Staggered Fire</b> lets you aim twice during planning. Tap once for Pineapple’s beam at 0.6s and again for the sun’s beam at 1.8s. Each has a 66-unit radius. Try aiming the second shot where a dodging enemy will land.</p>
+      <p>An enemy crossing the sun’s ring before it fires breaks it, even between staggered shots. Pineapple can still fire its own beam. Switching out or waiting past the next turn leaves a regular Solar Beam stored. The Ultimate is spent either way.</p>
+      <p>Regular Solar Charge reduces damage by 35%, stores one 94-power beam and saves your Ultimate for later.</p></section>`;
   }
   function profile(k,match=false){
     const f=fighters[k];
@@ -8512,7 +8655,7 @@ const Court = (()=>{
       <p><b>Divide and Conquer.</b> Grape splits into three independent fighters. All three are invincible during the split turn. The next reserve replaces the last grape to fall.</p>
       <p><b>Clone Swarm.</b> All five are invincible on placement. Four 1 HP copies imitate attacks for three more turns. Copies deal no damage. Strawberry takes 50% extra damage while copies remain after placement.</p>
       <p><b>Last Stand.</b> Coconut survives the first lethal hit at 30 HP and fires 16 needles with 25 power each. It gains 75% movement speed and range and 50% physical damage, loses Anchored and cannot heal.</p>
-      <p><b>Twin Suns.</b> Pineapple places a sun while charging. Use slot 4 next turn to aim two piercing beams through one point. Each deals 94 base damage. An enemy can cross the sun to destroy the second beam.</p>
+      <p><b>Twin Suns.</b> Pineapple places a sun and takes 50% less damage through next turn. Use slot 4 next turn to fire two 94-power beams. Press <b>1</b> for Synchronized Fire and aim both at one point, or <b>2</b> for Staggered Fire and aim Pineapple’s shot first, then the sun’s. Crossing the sun before it fires destroys the second beam.</p>
       <p>Dragonfruit can spend one full turn transforming in place with <b>Dragon Form</b>. ${lockMessage} If either fighter falls, both are knocked out immediately.</p>
       <h3>Lineup and types</h3><p>Switching brings in a reserve at the same spot. Knockouts are replaced after the turn. Cooldowns keep ticking on the bench.</p>
       <p>Pick five different fruits for each team. ${shared()?'Every fruit can only be picked once in a shared draft.':'Both teams can use the same fruits.'} You can bring several of the same type. The move’s color shows its element. Compare it to the defending fruit’s family.</p>${chart()}
@@ -8687,6 +8830,10 @@ const Court = (()=>{
     if(d.guide)return manual(d.guide);
     if(d.pickactor||d.edit)return select(d.pickactor||d.edit);
     if(d.move!=null)return choose(/^\d$/.test(d.move)?+d.move:d.move);
+    if(d.fire&&phase==='fire'){
+      staggered=d.fire==='staggered';
+      phase='aim';show();return;
+    }
     if(d.target&&index==='crowd'){
       if(!options().includes(d.target))return;
       reserve=d.target;phase='aim';Sound.ui('lock');show();return;
@@ -8715,7 +8862,7 @@ const Court = (()=>{
         else $('selection').querySelector('[data-pref=difficulty][aria-pressed=true]')?.focus({preventScroll:true});
         return;
       }
-      if(difficultyChanged&&solo()&&['move','aim','dodge','swap','review'].includes(phase)){
+      if(difficultyChanged&&solo()&&['move','fire','aim','dodge','swap','review'].includes(phase)){
         // Switching away from Easy must not reuse a plan the player has seen.
         cpuOrders=Tactics.plan(state,1,prefs.difficulty);
         show();
@@ -8871,6 +9018,7 @@ const Court = (()=>{
     if(e.repeat)return;
     let btn;
     if(phase==='move')btn=$('deck').querySelector('[data-move="'+(({s:'swap',g:'guard',d:'dodge',f:species(actor)==='pear'?'crowd':species(actor)==='strawberry'?'swarm':species(actor)==='grape'?'divide':species(actor)==='pineapple'?'suns':'dragon'})[key]??(Number(key)-1))+'"]');
+    else if(phase==='fire')btn=$('choices').querySelectorAll('[data-fire]')[Number(key)-1];
     else if(phase==='swap')btn=$('choices').querySelectorAll('[data-target]')[Number(key)-1];
     else if(phase==='review'&&key==='enter'&&!e.target.closest('button'))btn=$('choices').querySelector('[data-action=go]');
     if(btn){e.preventDefault();btn.click()}
