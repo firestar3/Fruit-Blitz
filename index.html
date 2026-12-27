@@ -1409,7 +1409,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     crowd:skill("Three's a Crowd",'crowd','special','orchard',0,0,0,1150,32,0,
       'Pear is immune during activation. Choose a reserve and its entry point. It arrives after combat and takes orders for three turns. If Pear falls, it retreats.',{target:'point',turns:3}),
     swarm:skill('Clone Swarm','swarm','special','berry',0,0,0,0,0,0,
-      'Mark five spots. All five are invincible on placement. Copies mimic attacks for three more turns. Strawberry takes 50% extra damage while copies remain.'),
+      'Mark five spots. All five are invincible on placement. Copies mimic attacks for three more turns. The real Strawberry takes normal damage.'),
     divide:skill('Divide and Conquer','divide','special','vine',0,0,0,0,0,0,
       'Split into three grapes with 20 to 40 HP each based on remaining HP. All three are invincible this turn. Give each its own orders next turn.'),
     suns:skill('Twin Suns','charge','special','tropical',0,0,25,1150,sunRadius,0,
@@ -1508,7 +1508,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function formFactor(src,dst) {
     const offense=src?.dragon ? 2 : src?.linked ? dragonLink.dealt : 1;
     const defense=dst.dragon ? .5 : dst.linked ? dragonLink.taken : 1;
-    return offense*defense*(dst.swarm?1.5:1);
+    return offense*defense;
   }
   function move(state,key,index,sunAim) {
     const id=species(key);
@@ -1582,7 +1582,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(call)list.push({name:'Trio '+call.turns,desc:'Three fighters for '+call.turns+' more turn(s). If Pear falls the reinforcement leaves.'});
       }
       if(unit.entangled)list.push({name:'Entangled',desc:'Movement range reduced by 25%.'});
-      if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes 50% extra damage after placement. Copies disappear harmlessly when hit.'});
+      if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes normal damage after placement. Copies disappear harmlessly when hit.'});
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*damagePerSibling+'%':'Trio',desc:'Strength in Numbers gives each survivor 10% extra damage per lost sibling. The last grape also moves 20% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
       if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:`+25% movement speed and physical damage. Blaze Rush heals ${coreHeal} HP on hit.`});
@@ -3826,7 +3826,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v9';
+  const opening='coin-v10';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -8626,7 +8626,7 @@ const Court = (()=>{
       choices.innerHTML='<div class="aim-info">'+art(actor,index)+'<div><b>'+a.name+'</b><small>'+a.desc+'</small></div></div>'+(spots.length?action('undo-spot','Undo'):'')+action('back','Back');
     }else if(phase==='aim'&&index==='swarm'){
       title('Place Strawberry '+(spots.length+1)+' of 5','The real one teleports to a random spot.');
-      choices.innerHTML='<div class="aim-info"><div><b>Clone Swarm</b><small>Tap five spots at least 75 units apart. Invincible now. Take 50% more damage for up to three turns.</small></div></div>'+(spots.length?action('undo-spot','Undo'):'')+action('back','Back');
+      choices.innerHTML='<div class="aim-info"><div><b>Clone Swarm</b><small>Tap five spots at least 75 units apart. Invincible this turn. Four copies last three more turns.</small></div></div>'+(spots.length?action('undo-spot','Undo'):'')+action('back','Back');
     }else if(phase==='aim'||phase==='dodge'){
       const m=Spatial.move(state,actor,index,staggered?unit(actor).sun:undefined);
       const text={dodge:'Tap where to dodge',teleport:'Tap a landing point',wave:'Aim the wave',beam:'Aim the beam',projectile:'Aim the shot',dash:'Pick a dash endpoint',blast:'Place the blast'}[m.kind];
@@ -8794,7 +8794,7 @@ const Court = (()=>{
     }
     return {title:'Clone Swarm',role:'Strawberry',moves:fighters.strawberry.moves,
       stats:'<div class="stats"><span><b>4</b>Copies</span><span><b>1 HP</b>Each</span><span><b>3</b>Turns</span></div>',
-      passive:{name:'Gold ring',desc:'Marks your real Strawberry, who takes 50% more damage. Copies mirror your movement and aim but deal no damage.'},
+      passive:{name:'Gold ring',desc:'Marks your real Strawberry, who takes normal damage. Copies mirror your movement and aim but deal no damage.'},
       detail:'Mark five positions. The real Strawberry lands on one at random. All five are invincible on placement. Rivals see identical health displays. Only you can identify the real one. One hit removes a copy.'};
   }
   function miniPicker(selected){
@@ -8843,7 +8843,7 @@ const Court = (()=>{
       u.crowdSpent||u.swarmSpent||u.dragonSpent||u.sunSpent?'Ultimate spent for this match.':'Ultimate equipped.';
     const note='<p class="ult-status">'+icon('ultimate')+stateLabel+'</p>';
     if(id==='pear')return note+'<section class="ult-panel"><h3>'+icon('crowd')+'Three’s a Crowd</h3><p>Press <b>F</b> with Pear. Choose a living reserve, then tap a spot on the court. Pear can walk while calling. <b>Only Pear is immune</b> to damage and enemy effects during the activation turn. Immunity ends when the reserve arrives after combat with its own HP and cooldowns.</p><p>Give all three fighters independent orders for <b>three full turns</b>. Only Pear’s original partner can switch during the call. The reserve returns to the bench with any damage it took. A knockout is permanent.</p><p>Protect Pear. If Pear falls, the reserve retreats immediately. Ring Out can end the call early by forcing Pear or the reserve out. Once per match.</p></section>';
-    if(id==='strawberry')return note+'<section class="ult-panel"><h3>'+icon('berry')+'Clone Swarm</h3><p>Press F and mark five spots at least 75 units apart. Strawberry teleports to one at random. The other four are 1 HP decoys with identical health displays.</p><p>All five are invincible on placement. The swarm then lasts three full turns. The gold REAL badge is private. Move once and aim once on subsequent turns. Copies follow the same direction and distance until blocked. Copies mimic the same move toward that point from their own positions, but cannot deal damage or apply effects.</p><p>After placement, the real Strawberry takes 50% more damage until the last copy breaks or the swarm ends. Switching out ends it early. Once per match.</p></section>';
+    if(id==='strawberry')return note+'<section class="ult-panel"><h3>'+icon('berry')+'Clone Swarm</h3><p>Press F and mark five spots at least 75 units apart. Strawberry teleports to one at random. The other four are 1 HP decoys with identical health displays.</p><p>All five are invincible on placement. The swarm then lasts three full turns. The gold REAL badge is private. Move once and aim once on subsequent turns. Copies follow the same direction and distance until blocked. Copies mimic the same move toward that point from their own positions, but cannot deal damage or apply effects.</p><p>After placement, the real Strawberry takes normal damage. Switching out ends it early. Once per match.</p></section>';
     if(id==='grape')return note+`<section class="ult-panel"><h3>${icon('divide')}Divide and Conquer</h3>
       <p>Press F to split in place. All three grapes are invincible that turn. Give them separate orders next turn. Each has 150% of Grape’s speed and 60% of its base attack power.</p>
       <p>Each starts with <b>20 to 40 HP</b>. Multiply Grape’s remaining health fraction by 20, round to the nearest whole number and add 20. At half health, each starts with 30 HP. Healing can restore each to 40 HP.</p>
@@ -8931,7 +8931,7 @@ const Court = (()=>{
       <h3>Ultimates</h3><p>If you equip an Ultimate, the crown stays with that fruit for the whole match. Press <b>F</b> to use it. Last Stand is automatic.</p>
       <p><b>Three’s a Crowd.</b> Only Pear is immune during the activation turn. The reserve arrives after combat at your chosen point and fights for three full turns. Protect Pear to keep the reserve on the field.</p>
       <p><b>Divide and Conquer.</b> Grape splits into three independent fighters. All three are invincible during the split turn. The next reserve replaces the last grape to fall.</p>
-      <p><b>Clone Swarm.</b> All five are invincible on placement. Four 1 HP copies imitate attacks for three more turns. Copies deal no damage. Strawberry takes 50% extra damage while copies remain after placement.</p>
+      <p><b>Clone Swarm.</b> All five are invincible on placement. Four 1 HP copies imitate attacks for three more turns. Copies deal no damage. The real Strawberry takes normal damage after placement.</p>
       <p><b>Last Stand.</b> Coconut normally fires 16 white needles at 15 power each on knockout. With Last Stand, it survives the first lethal hit at 30 HP and fires its single volley at 25 power per needle. It gains 75% movement speed and range and 50% physical damage, loses Anchored and cannot heal.</p>
       <p><b>Twin Suns.</b> Pineapple places a sun and takes 50% less damage through next turn. Use slot 4 next turn to fire two 94-power beams. Press <b>1</b> for Synchronized Fire and aim both at one point, or <b>2</b> for Staggered Fire and aim Pineapple’s shot first, then the sun’s. Crossing the sun before it fires destroys the second beam.</p>
       <p>Dragonfruit can spend one full turn transforming in place with <b>Dragon Form</b>. ${lockMessage} If either fighter falls, both are knocked out immediately.</p>
