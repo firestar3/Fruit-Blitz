@@ -1100,9 +1100,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function aid(name,element,cd,frames,desc,extra) {
     return skill(name,'support','defense',element,0,cd,frames,0,0,0,desc,extra);
   }
-  fruit('apple','Brawler',185,175,'Second Wind','Recover 12 HP when Blaze Rush connects.',[
+  fruit('apple','Brawler',185,175,'Rotten Core','Below 35% HP, gain 25% movement speed and 25% physical damage. Blaze Rush heals 24 HP. Healing above 35% ends the effect. It can trigger again.',[
     skill('Blaze Rush','dash','physical','orchard',47,1,14,775,42,1020,
-      'Rush up to 775 units and punch the first foe. Recover 12 HP on contact.'),
+      'Rush up to 775 units and punch the first foe. Heal 12 HP on contact, or 24 with Rotten Core.',{contactHeal:12}),
     skill('Seed Shot','projectile','ranged','vine',37,0,18,1050,29,860,
       'Shoot a seed straight ahead. +12 power against a foe at half HP or less.',{bonus:'finish'}),
     skill('Heat Wave','wave','special','orchard',34,2,24,755,26,550,
@@ -1110,6 +1110,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     aid('Power Up','orchard',3,17,'Heal 18 HP and deal 50% more damage for the next 2 turns.',
       {heal:18,effect:'power',duration:3})
   ]);
+  const rottenRush={...fighters.apple.moves[0],contactHeal:24,
+    desc:'Rush up to 775 units and punch the first foe. Heal 24 HP on contact while Rotten Core is active.'};
   fruit('pineapple','Blaster',248,282,'Solar Shell','Solar Charge reduces incoming damage by 35% through next turn.',[
     skill('Bolt Kick','dash','physical','citrus',42,1,13,760,36,1100,
       'Kick the first foe in your path up to 760 units away. Push them back 95 units.',{push:95}),
@@ -1461,6 +1463,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (id==='lemon' && index==='dodge') return {...auxiliary.dodge,cd:0};
       return auxiliary[index];
     }
+    if (index===0 && rottenCore(key,state.units[key])) return rottenRush;
     if (id==='pineapple' && index===3 && state.units[key].charged) {
       const u=state.units[key];
       return u.twinReady ? (u.sun ? twinBeam : brokenBeam) : beam;
@@ -1483,8 +1486,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function grapeFactor(u){
     return u?.mini ? 1 + .15*(u.lost||0) : 1;
   }
+  // Exactly 35% preserves the previous state. Only crossing the line toggles it.
+  function rottenCore(key,u) {
+    if (species(key)!=='apple'||!u?.hp) return false;
+    const threshold=health.apple*.35;
+    return u.hp<threshold || (u.hp===threshold && !!u.rotten);
+  }
+  function physicalFactor(key,u,a) {
+    if (a.category!=='physical') return 1;
+    return u.shattered?1.5:rottenCore(key,u)?1.25:1;
+  }
   function speed(state,key) {
-    return fighters[key].speed*mobility(state,key)*(state.units[key].lost===2?1.25:1);
+    const u=state.units[key];
+    return fighters[key].speed*mobility(state,key)*(u.lost===2||rottenCore(key,u)?1.25:1);
   }
   function reach(state,key,index) {
     if (index==='swarm' || index==='divide' || index==='swap' || index==='dragon') return 0;
@@ -1507,6 +1521,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes 50% extra damage after placement. Copies disappear harmlessly when hit.'});
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*15+'%':'Trio',desc:'Strength in Numbers gives the surviving grapes 15% extra damage per lost sibling. The last grape also moves 25% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
+      if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:'+25% movement speed and physical damage. Blaze Rush heals 24 HP on hit.'});
       if(unit.shattered)list.push({name:'Last Stand',desc:'Movement +75%, physical damage +50%. Cannot heal or resist knockback with Anchored.'});
       else if(canStand(state,key))list.push({name:'Shell ready',desc:'Survive the first lethal hit at 30 HP and fire 16 needles with 25 power each.'});
       if(unit.dragon)list.push({name:'Dragon Form',desc:'Deal double damage and take half. Neither ally can switch. If either fighter falls, both are knocked out.'});
@@ -1552,7 +1567,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (species(target)==='avocado') power=Math.max(0,power-5);
     const shieldBonus=id==='purple' && a.kind==='projectile' && (dst.guard||dst.barrier) ? 1.15 : 1;
     const defense=a.breakBarrier?1:(dst.guard?.25:1)*(dst.barrier?(dst.blossomBarrier?.60:.65):1);
-    return Math.round((src.shattered && a.category==='physical'?1.5:1)*power*multiplier(key,target,a)*
+    return Math.round(physicalFactor(key,src,a)*power*multiplier(key,target,a)*
       (src.power?1.5:1)*(src.weak?.7:1)*defense*formFactor(src,dst)*grapeFactor(src)*shieldBonus);
   }
   function preview(state,key,index,target,travel,offset,walked) {
@@ -1647,6 +1662,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function resolve(initial,blue,red,random=Math.random,recordReplay=true) {
     if (initial.winner!==null) throw new Error('This battle has ended.');
     const state=structuredClone(initial);
+    for(const key of ['apple','apple@1']) {
+      const u=state.units[key];
+      if(u)u.rotten=rottenCore(key,u);
+    }
     const list=[...orders(state,0,blue),...orders(state,1,red)];
     const events=[], frames=[], shots=[],stars=[];
     const bombs=state.bombs??=[],gates=state.gates??=[],fields=state.fields??=[];
@@ -1817,6 +1836,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const label=damage<0?' restores '+(-damage)+' HP':damage?' takes '+damage+' damage':' gains '+extra.effect;
       log(p,damage<0?'heal':damage?'hit':'buff',u,name(q.key)+label+'.',
         {damage,target:q.key,ko:!u.hp,...extra});
+      const core=rottenCore(q.key,u);
+      if(core!==!!u.rotten){
+        u.rotten=core;
+        if(u.hp){
+          // Keep the distance already walked. Only future steps change speed.
+          if(q.walking){
+            q.progress??=tick*q.pace;
+            q.pace*=u.rotten?1.25:1/1.25;
+          }
+          log(q,'core',u,name(q.key)+(u.rotten?' activates Rotten Core!':' recovers. Rotten Core ends.'),{target:q.key,active:u.rotten});
+        }
+      }
       if(shatter){
         log(q,'shatter',u,name(q.key)+' triggers Last Stand! 30 HP remaining. Fires 16 Shell Needles.',{target:q.key,element:'shell'});
         launch({key:q.key,side:q.side,u,i:'needles',a:needles,dx:1,dy:0},needles.range);
@@ -1839,6 +1870,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             // This is a linked knockout, not a second attack. Guard, Dodge
             // and shields cannot prevent it or transfer it to a reserve.
             partner.u.hp=0;
+            if(partner.u.rotten)partner.u.rotten=false;
             log(q,'ko',partner.u,name(partner.key)+' falls with '+name(q.key)+' through their link!',
               {target:partner.key,move:'dragon',ability:'dragon',element:'wild',linked:true,ko:true});
           }
@@ -1913,6 +1945,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         u.guard=false;
         log(p,'break',u,name(q.key)+' loses protection!',{target:q.key});
       }
+      // Take both values at impact, before Thorn Armor or the heal changes HP.
+      const contactHeal=a.contactHeal && move(state,p.key,p.i).contactHeal;
       const damage=Math.min(u.hp,damageOf(state,p.key,a,q.key,travel,offset));
       const effect=a.effect && (!u.guard || p.side===q.side) ? a.effect : undefined;
       if (effect) u[effect]=a.duration || 2;
@@ -1934,7 +1968,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         knockback(p,q);
         if (a.forceSwap && !u.mini && !u.guard && !switchLocked(state,q.side)) q.forced=true;
       }
-      if (p.u.hp && id==='apple' && a.kind==='dash') hurt(p,p,-12);
+      if (p.u.hp && contactHeal) hurt(p,p,-contactHeal);
       if (p.u.hp && id==='pear' && a.kind==='dash') {
         p.u.barrier=2;
         log(p,'buff',p.u,name(p.key)+' gains Impact Shield.',{target:p.key,effect:'barrier'});
@@ -2419,7 +2453,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,
-    speed, multiplier,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
+    speed, rottenCore,physicalFactor,multiplier,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
     ultimateFruits,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,grapeFactor,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
   globalThis.Spatial = Spatial;
@@ -2917,7 +2951,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const power = amount + (victim.mark ? bonus : 0);
           const at = move.windup + (move.speed ? travel / move.speed : 0);
           damage[key] = tactical && move.sticky ? {amount:amount*.72,bonus,at:at+3} : {amount,bonus,at};
-          if (fruit === 'apple' && move.kind === 'dash') value += Math.min(12, Spatial.fighters[actor].hp - unit.hp);
+          if (move.contactHeal) value += Math.min(move.contactHeal, Spatial.fighters[actor].hp - unit.hp);
           if (fruit === 'pear' && move.kind === 'dash' && !unit.barrier) value += 13;
           if (move.breakBarrier && victim.barrier) value += 8;
           if(move.poison && !victim.poison) value+=10;
@@ -3585,6 +3619,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 (() => {
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
+  // Both browsers simulate combat. Reject pre-Rotten Core clients before the draft.
+  const opening='coin-v2';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -3655,14 +3691,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         rolls.push(((a^b)>>>0)/4294967296);
       }
       if(!match){
-        if(msg.action?.type!=='coin')throw Error('Wrong game version. Both players need the same build.');
+        if(msg.action?.type!==opening)throw Error('Different game versions. Both players should refresh Fruit Blitz before reconnecting.');
         match=Match.create(random);
       }else match.act(other,msg.action);
       local=remote=null;sent=false;
       update();
     }
     return {
-      start:()=>schedule(()=>commit({type:'coin'})),
+      start:()=>schedule(()=>commit({type:opening})),
       receive:message=>schedule(()=>accept(message)),
       submit(action){
         const choice=structuredClone(action);
@@ -4302,6 +4338,7 @@ globalThis.Fruits = (() => {
 
   function skin(b, key, color, profile) {
     const n = key==='watermelon' ? 40 : 24;
+    const peel = key==='apple' ? [] : null;
     let previous;
     for (let i=0;i<profile.length;i+=2) {
       const row = [];
@@ -4341,7 +4378,45 @@ globalThis.Fruits = (() => {
         }
       }
       previous = row;
+      if(peel)peel.push(row);
     }
+    if(peel)appleCracks(b,peel);
+  }
+
+  // Place tapered splits on the actual peel, including the lobes at the stem.
+  // Each point specifies a column around the fruit, a profile row and a width.
+  function appleCracks(body,peel) {
+    const cracks=new Joint(body,'cracks');
+    cracks.visible=false;
+    const point=(x,y)=>{
+      const i=Math.floor(x), k=Math.floor(y), row=peel[k], next=peel[k+1];
+      const j=(i+row.length)%row.length, h=(j+1)%row.length, u=x-i, v=y-k;
+      // Use the same diagonal as skin() so the ribbon stays flush on each facet.
+      return V(row[j]).multiplyScalar(1-max(u,v)).addScaledVector(V(next[h]),min(u,v))
+        .addScaledVector(V(u>v?row[h]:next[j]),abs(u-v)).multiplyScalar(1.018).toArray();
+    };
+    function split(path){
+      let prev;
+      for(let i=1;i<path.length;i++){
+        for(let j=prev?1:0;j<=4;j++){
+          const [x,y,w]=V(path[i-1]).lerp(V(path[i]),j/4).toArray();
+          const edge=[point(x-w,y),point(x+w,y)];
+          if(prev)cracks.quad(0x680b1b,prev[0],prev[1],edge[1],edge[0]);
+          prev=edge;
+        }
+      }
+    }
+    split([[.1,9,.6],[.75,8,.56],[-.15,7,.36],[.35,6,.25],[-.24,5,0]]);
+    split([[-.15,7,.25],[-1.3,6,0]]);
+    for(const s of [-1,1]){
+      const side=path=>split(path.map(([x,y,w])=>[s*x,y,w]));
+      side([[4+s*.5,9,.2],[4,8,.5],[4.8,7,.36],[3.5,6,.33],[4,5,.31],[3.1,4,.27],[3.4,3,.16],[2,2,0]]);
+      side([[3.1,4,.2],[1.7,3,0]]);
+      side([[3.5,6,.27],[2.8,5,0]]);
+      side([[9,9,.46],[8,8,.62],[8.6,7,.44],[7.3,6,.32],[8,5,.4],[7.2,4,.24],[8.3,3,0]]);
+      side([[8,5,.3],[9,4,.14],[10.4,3,0]]);
+    }
+    split([[12,9,.53],[11.3,8,.42],[12.4,7,.33],[11.5,6,.35],[12.8,5,.25],[12,4,0]]);
   }
 
   // A curled, ridged leaf with a separate bright edge and a pointed tip.
@@ -4693,6 +4768,22 @@ globalThis.Fruits = (() => {
       eye.oval(0x19172c,-s*1.35,.8,5.28,rx*.48,ry*.54,2.1);
       eye.oval(0xffffff,-s*1.3-1.7,3.14,7.15,2.08,2.5,.93);
       eye.oval(white,-s*1.3+1.95,-2,7.21,1.1,1.2,.7);
+      if(key==='apple'){
+        const fire=new Joint(eye,'coreEye'+s);
+        fire.visible=false;
+        fire.oval(0x300920,0,0,0,rx,ry,4.1);
+        fire.oval(0xff7900,0,-.45,.8,rx-1.2,ry-1.6,4.2);
+        fire.oval(0xffdb04,-s*.6,-.65,2.4,6.9,7.4,4);
+        fire.oval(0xfffa81,-s,0,4.4,4.4,6.1,3.1);
+        fire.oval(0xffffeb,-s,.3,5.6,1.7,4.8,2.4);
+        const halo=new Joint(fire,'eyeGlow'+s,0,0,10);
+        const rim=a=>[15*cos(a),16*sin(a),-1];
+        for(let i=0;i<16;i++){
+          halo.vertex(0xffa000,0,0,0);
+          halo.vertex(0,...rim(i*tau/16));
+          halo.vertex(0,...rim((i+1)*tau/16));
+        }
+      }
       for(const d of [-1,1]) {
         closed.rod(ink,[s*(x-5),y-1-5*d,z+4],[s*(x+5),y-1+5*d,z],2);
       }
@@ -5021,6 +5112,16 @@ globalThis.Fruits = (() => {
     face(key,body,y,profile);
     for(const s of [-1,1]) limbs(root,body,key,s,config);
     root.bake();
+    if(key==='apple'){
+      const light=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+      const glow=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.44,depthWrite:false,blending:T.AdditiveBlending});
+      for(const s of [-1,1]){
+        root.getObjectByName('coreEye'+s).children.find(c=>c.isMesh).material=light;
+        const halo=root.getObjectByName('eyeGlow'+s).children[0];
+        halo.castShadow=false;
+        halo.material=glow;
+      }
+    }
     return root;
   }
 
@@ -5042,6 +5143,17 @@ globalThis.Fruits = (() => {
       root.userData.setShattered=active=>{
         husk.visible=!active;
         flesh.visible=active;
+      };
+    }
+    if(key==='apple'){
+      const cracks=find('cracks');
+      const eyes=joints.map(({s,eye})=>({fire:find('coreEye'+s),normal:eye.children.find(c=>c.isMesh)}));
+      root.userData.setRotten=active=>{
+        cracks.visible=active;
+        for(const {normal,fire} of eyes){
+          normal.visible=!active;
+          fire.visible=active;
+        }
       };
     }
     const phase = key.charCodeAt(0) + key.length*1.27;
@@ -5343,8 +5455,14 @@ const Showcase=(()=>{
     if(!reduced||drag)draw(now);
     stamp=now;
   }
-  function show(key,minimal){
-    if(current===key&&minimal===reduced)return;
+  function show(key,minimal,rotten=false){
+    if(current===key&&minimal===reduced){
+      if(key==='apple'){
+        heroes[key].userData.setRotten(rotten);
+        draw(performance.now());
+      }
+      return;
+    }
     reduced=minimal;
     if(current)heroes[current].visible=false;
     if(!heroes[key]){
@@ -5352,6 +5470,7 @@ const Showcase=(()=>{
       if(key==='dragon')heroes[key].scale.setScalar(.63);
       scene.add(heroes[key]);
     }
+    heroes[key].userData.setRotten?.(rotten);
     heroes[key].visible=true;
     current=key;started=performance.now();rotation=.32;updateSize();
     if(!frame)frame=requestAnimationFrame(animate);
@@ -5612,6 +5731,7 @@ globalThis.Attacks = (() => {
   const palette = (...codes) => codes.map(hex => new T.Color(hex));
   const colors = {
     orchard: palette(0x911839,0xfb214a,0xff6170,0xffe0a9),
+    ember: palette(0x8d1020,0xff3510,0xffa108,0xfff58a),
     tropical: palette(0xa5360a,0xf8520c,0xff9632,0xffec9e),
     sunlight: palette(0xcc4a00,0xff7600,0xffc308,0xfffab1),
     citrus: palette(0xb64512,0xff860a,0xffd917,0xffff99),
@@ -6448,6 +6568,41 @@ globalThis.Attacks = (() => {
       }
     }
 
+    // Follow Apple's actual route, including the turn from walking into Blaze
+    // Rush. Sample replay ticks so the fire ages identically at any frame rate.
+    function coreTrail(u,key,frames) {
+      const p=colors.ember;
+      let head=at(u,4),distance=0;
+      for(let i=min(floor(t),frames.length-1);i>=0 && t-i<16;i--){
+        const past=frames[i].units[key];
+        if(!past?.rotten)break;
+        const dx=head[0]-past.x,dy=head[1]-past.y,step=hypot(dx,dy);
+        if(step>=75)break; // Blossom Swap and other instant repositioning
+        if(step<.1)continue;
+        distance+=step;
+        const age=t-i, heat=1-max(age/16,distance/260);
+        if(heat<=0)break;
+        const d=unit(dx,dy),tail=at(past,4);
+        const width=8+17*heat;
+        for(const side of [-1,1]){
+          const rim=side*width,mid=rim*.53;
+          mist.quad(head,tail,along(tail,d,0,mid),along(head,d,0,mid),
+            p[3],heat,p[1],heat*.82);
+          mist.quad(along(head,d,0,mid),along(tail,d,0,mid),along(tail,d,0,rim),along(head,d,0,rim),
+            p[1],heat*.82,p[0],0);
+        }
+        if(!quiet && (step>14 || i%2===0)){
+          const size=(10+5*noise(i))*sqrt(heat), side=sin(i*2.4);
+          const foot=along(tail,d,0,side*7), rise=2.7+.8*sin(t*.53+i);
+          flame(foot,along(foot,d,-size*2.3,side*size,size*rise),size,p);
+          if(step>20)flame(along(foot,d,step*.62,-side*11),up(foot,size*2.1),size*.72,p);
+          const spark=along(foot,d,-age*.8,side*age,16+age*3);
+          lance(spark,up(spark,9*heat),3*heat,p[3],heat);
+        }
+        head=tail;
+      }
+    }
+
     function aura(u,key,events) {
       if(!u.hp)return;
       const o=at(u,5);
@@ -6833,11 +6988,15 @@ globalThis.Attacks = (() => {
       }
     }
     function flush() { core.flush();mist.flush(); }
-    function render(units,shots,events,tick,reduced,board) {
+    function render(units,shots,events,tick,reduced,board,frames) {
       t=tick;
       quiet=!!reduced;
       devices(board);
-      for(const key in units)aura(units[key],key,events);
+      for(const key in units){
+        const u=units[key];
+        if(u.rotten && u.hp && frames)coreTrail(u,key,frames);
+        aura(u,key,events);
+      }
       for(const s of shots)shot(s,units,events);
       for(const e of events)event(e,units);
       flush();
@@ -7366,6 +7525,7 @@ const Court = (()=>{
       let rot=(sideways?-Math.PI/2:0)+(team?-.58:.58);
       if(run&&u.dx*u.dx+u.dy*u.dy>.0001)rot=Math.atan2(u.dx,u.dy);
       fruit.userData.setShattered?.(!!u.shattered);
+      fruit.userData.setRotten?.(Spatial.rottenCore(k,u));
       fruit.position.set(u.x,0,u.y);fruit.rotation.y=rot;
       if(u.dragon){
         const f=run?.morph.has(k)&&!slow?phase(run.time/13):1;
@@ -7446,7 +7606,7 @@ const Court = (()=>{
     }else for(const k of active())units[k]=model.state.units[k];
     poses(units);
     positionSuns(units);
-    if(run)attacks.render(units,list,run.events,run.time,slow,run.frames[Math.min(90,Math.floor(run.time))]);
+    if(run)attacks.render(units,list,run.events,run.time,slow,run.frames[Math.min(90,Math.floor(run.time))],run.frames);
     else attacks.render({},[],[],slow?0:clock*30,slow,model.state);
     renderer.render(scene,camera);
     displayUnits(units);
@@ -7897,9 +8057,8 @@ const Court = (()=>{
   function displayedPower(k,m){
     const u=unit(k);
     if(u.mini)return Math.round(m.power*Spatial.grapeFactor(u));
-    if(u.shattered&&m.category==='physical')return Math.round(m.power*1.3);
     if(u.dragon)return m.power*2;
-    return linkedOrder(k)?Math.round(m.power*1.3):m.power;
+    return Math.round(m.power*Spatial.physicalFactor(k,u,m)*(linkedOrder(k)?1.3:1));
   }
   function formInfo(partner){
     const ally=partner?name(partner):'Active partner';
@@ -7929,7 +8088,7 @@ const Court = (()=>{
     Court.settings(prefs.speed,prefs.reduced);
     document.body.classList.toggle('reduced',prefs.reduced);
     $('utilities').innerHTML='<button class="manual-link" data-action="manual" aria-label="Field manual">'+icon('book')+'<span>Field manual</span></button>'+(phase==='draft'?'':aux('log','Battle log','log'))+aux('mute',prefs.muted?'Enable sound':'Mute sound',prefs.muted?'mute':'sound')+aux('help','How to play','help')+aux('settings','Settings','settings');
-    if(phase==='draft')Showcase.show(previewKey==='dragonfruit'&&$('form-preview').getAttribute('aria-pressed')==='true'?'dragon':previewKey,prefs.reduced);
+    if(phase==='draft')previewForm($('form-preview').getAttribute('aria-pressed')==='true');
     const speed=$('choices').querySelector('[data-action=speed]');
     if(speed)speed.textContent=prefs.speed+'×';
   }
@@ -8079,6 +8238,7 @@ const Court = (()=>{
         suns?'<button data-move="suns" class="dragon-trigger sun-trigger" title="Ultimate · Twin Suns (F)">'+icon('suns')+'Twin Suns</button>':'';
       const linked=linkedOrder(actor);
       const detail=u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':Spatial.canDivide(state,actor)?'Invincible this turn. No switching after splitting.':u.mini?(u.lost===2?'Last grape. +30% damage and +25% speed.':u.lost?'Strength in Numbers grants +15% damage.':'One shared slot. Only your partner can switch.'):u.shattered?'Last Stand active. Shell Bash hits 50% harder. No healing.':
+        Spatial.rottenCore(actor,u)?'Rotten Core · +25% speed and physical damage. Blaze Rush heals 24 HP.':
         Spatial.canStand(state,actor)?'Last Stand saves you at 30 HP and fires 16 needles.':blocked?'Change your partner’s switch order first.':queued?'Transform in place or choose another action.':
         u.dragon?'Dragon Form · 2× damage, 50% less taken.':linked?'Dragon link · +30% damage and 30% less taken.':
         u.twinReady?(u.sun?'Use slot 4 now to fire both beams.':'Sun destroyed. Slot 4 fires one beam.'):
@@ -8281,7 +8441,11 @@ const Court = (()=>{
        <p class="passive" ${u?.shattered?"hidden":""}><b>${f.passive.name}</b> · ${f.passive.desc}</p>
        ${match?Spatial.statuses({units,teams:state.teams},k).map(s=>'<p><b>'+s.name+'</b> '+s.desc+'</p>').join(''):''}
        ${ultimateInfo(k,u)}
-       ${f.moves.map((a,i)=>moveCard(u?.mini?{...a,power:Math.round(a.power*Spatial.grapeFactor(u))}:u?.shattered?(a.category==='physical'?{...a,power:a.power*1.5}:Spatial.move({units},k,i)):a,u?.cd[i])).join('')}
+       ${f.moves.map((a,i)=>{
+         const m=u&&(u.shattered||a.contactHeal)?Spatial.move({units},k,i):a;
+         const factor=u?Spatial.grapeFactor(u)*Spatial.physicalFactor(k,u,m):1;
+         return moveCard(factor===1?m:{...m,power:Math.round(m.power*factor)},u?.cd[i]);
+       }).join('')}
        ${beam?moveCard(beam):''}`;
   }
   function inspect(k){
@@ -8357,16 +8521,20 @@ const Court = (()=>{
       group('Battle speed','speed',[[1,'1×'],[1.5,'1.5×'],[2,'2×']])+group('Motion','reduced',[[false,'Full'],[true,'Reduced']])+group('Sound','muted',[[false,'On'],[true,'Off']])+
       (online?(remoteView?'<h3>Online 1v1</h3>'+action('peer-leave','Leave match'):''):phase==='draft'||(phase==='play'&&mode!=='watch')?'':'<h3>New match</h3><div class="options">'+action('restart','Restart')+match+'</div>'));
   }
+  function previewForm(show){
+    const btn=$('form-preview'),apple=previewKey==='apple',dragon=previewKey==='dragonfruit';
+    btn.hidden=!apple&&!dragon;
+    btn.setAttribute('aria-pressed',String(show));
+    btn.innerHTML=icon(apple?'crack':'dragon')+(show?'Base form':apple?'Preview Rotten Core':'Preview dragon');
+    Showcase.show(show&&dragon?'dragon':previewKey,prefs.reduced,show&&apple);
+  }
   function preview(k){
     previewKey=k;
-    $('form-preview').hidden=k!=='dragonfruit';
-    $('form-preview').setAttribute('aria-pressed','false');
-    $('form-preview').innerHTML=icon('dragon')+'Preview dragon';
     const f=fighters[k];
     $('playerbio').innerHTML=`<div class="identity"><h2>${f.name}</h2><div>${element(f.element)}<span> / </span>${f.role}</div></div>
       ${facts(k)}${matchup(f.element)}<p><b>${f.passive.name}</b> · ${f.passive.desc}</p>
       <button class="abilities" data-action="manual">${f.moves.map(a=>mark(a)).join('')}<span>View moves</span>${icon('next')}</button>`;
-    Showcase.show(k,prefs.reduced);
+    previewForm(false);
   }
   function ultimatePicker(chosen){
     const options=Object.entries(ultimates);
@@ -8567,12 +8735,7 @@ const Court = (()=>{
       return;
     }
     switch(d.action){
-      case 'form-preview':{
-        const show=btn.getAttribute('aria-pressed')!=='true';
-        btn.setAttribute('aria-pressed',String(show));
-        btn.innerHTML=icon('dragon')+(show?'Base form':'Preview dragon');
-        Showcase.show(show?'dragon':'dragonfruit',prefs.reduced);break;
-      }
+      case 'form-preview':previewForm(btn.getAttribute('aria-pressed')!=='true');break;
       case 'transform':
         if(actor===dragonKey()&&phase==='move'&&Spatial.canDragon(state,actor)&&!partnerSwitching()){close();index='dragon';queue()}
         break;
