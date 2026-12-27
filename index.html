@@ -1163,7 +1163,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     aid('Leaf Shield','shell',3,8,'Both active allies take 35% less damage through next turn.',
       {target:'allies',effect:'barrier'})
   ]);
-  fruit('dragonfruit','Diver',205,208,'Dragon Link','Your partner deals 30% more damage and takes 30% less in Dragon Form. Neither can switch until a knockout. If either fighter falls, both are knocked out.',[
+  const linkPercent=20;
+  const dragonLink=Object.freeze({percent:linkPercent,dealt:1+linkPercent/100,taken:1-linkPercent/100});
+  fruit('dragonfruit','Diver',205,208,'Dragon Link',`Your partner deals ${linkPercent}% more damage and takes ${linkPercent}% less in Dragon Form. Neither can switch until a knockout. If either fighter falls, both are knocked out.`,[
     skill('Night Slash','dash','physical','wild',36,0,14,710,36,1010,
       'Rush up to 710 units and slash the first foe you reach.'),
     skill('Soul Flame','projectile','ranged','tropical',38,2,21,950,35,745,
@@ -1375,7 +1377,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     suns:skill('Twin Suns','charge','special','tropical',0,0,25,1150,sunRadius,0,
       'Place a sun and take 50% less damage through next turn. Use slot 4 next turn to fire two 94-power beams together or separately. Enemies can break the sun. Once per match.',{target:'point'}),
     dragon:skill('Dragon Form','dragon','special','wild',0,0,0,0,0,0,
-      'Spend this turn transforming in place. Neither ally can switch while linked. Deal double damage and take half. Your partner deals 30% more and takes 30% less. If either fighter falls, both are knocked out. Once per match.'),
+      `Spend this turn transforming in place. Neither ally can switch while linked. Deal double damage and take half. Your partner deals ${linkPercent}% more and takes ${linkPercent}% less. If either fighter falls, both are knocked out. Once per match.`),
     dodge:skill('Dodge','dodge','movement','citrus',0,1,0,0,0,0,
       'Move 55% farther. Evade all hits from 0.3 to 1.57 seconds.'),
     guard:skill('Guard','guard','defense','shell',0,1,0,0,0,0,
@@ -1461,8 +1463,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   }
   function formFactor(src,dst) {
-    const offense=src?.dragon ? 2 : src?.linked ? 1.3 : 1;
-    const defense=dst.dragon ? .5 : dst.linked ? .7 : 1;
+    const offense=src?.dragon ? 2 : src?.linked ? dragonLink.dealt : 1;
+    const defense=dst.dragon ? .5 : dst.linked ? dragonLink.taken : 1;
     return offense*defense*(dst.swarm?1.5:1);
   }
   function move(state,key,index,sunAim) {
@@ -1544,7 +1546,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(unit.shattered)list.push({name:'Last Stand',desc:'Movement +75%, physical damage +50%. Cannot heal or resist knockback with Anchored.'});
       else if(canStand(state,key))list.push({name:'Shell ready',desc:'Survive the first lethal hit at 30 HP and fire 16 needles with 25 power each.'});
       if(unit.dragon)list.push({name:'Dragon Form',desc:'Deal double damage and take half. Neither ally can switch. If either fighter falls, both are knocked out.'});
-      if(unit.linked)list.push({name:'Linked',desc:'Deal 30% more damage and take 30% less. Neither ally can switch. If either fighter falls, both are knocked out.'});
+      if(unit.linked)list.push({name:'Linked',desc:`Deal ${linkPercent}% more damage and take ${linkPercent}% less. Neither ally can switch. If either fighter falls, both are knocked out.`});
       if(unit.guard)list.push({name:'Guard',desc:'Block debuffs and reduce damage by 75% this turn.'});
       if(unit.slow)list.push({name:'Slow',desc:'Walking and dodge distance reduced by 35%.'});
       if(unit.weak)list.push({name:'Weak',desc:'Deal 30% less damage.'});
@@ -2500,7 +2502,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,
     speed, rottenCore,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
-    ultimateFruits,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
+    ultimateFruits,dragonLink,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
   globalThis.Spatial = Spatial;
 })();
@@ -2778,7 +2780,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // Both must survive the first exchange to make the skipped attack pay off.
       // Either knockout takes both linked fighters out.
       const life = unit.hp - (unit.burn ? 4 : 0);
-      const partnerLife = mate.hp - (mate.burn ? 6 : 0);
+      const partnerLife = mate.hp - (mate.burn ? Math.round(8*Spatial.dragonLink.taken) : 0);
       const remaining = foes.reduce((sum, key) => sum + units[key].hp, 0);
       if (life > 30 && partnerLife > 36 && remaining > 55) {
         const value = Math.min(81, life * 1.15, partnerLife, remaining * .58);
@@ -2940,7 +2942,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         for (const key of move.target === 'self' ? [actor] : allies) {
           const ally = units[key];
           const healing = -Spatial.preview(state, actor, i, key);
-          benefit += healing * (ally.dragon ? 2 : ally.linked ? 1/.7 : 1);
+          benefit += healing * (ally.dragon ? 2 : ally.linked ? 1/Spatial.dragonLink.taken : 1);
           if (move.cleanse && (ally.slow || ally.weak)) benefit += 9;
           if (move.purify) benefit += (ally.burn ? 8 : 0) + (ally.mark ? 10 : 0);
           if (move.effect === 'barrier' && !ally.barrier) benefit += 16;
@@ -3029,8 +3031,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (move.breakBarrier && victim.barrier) value += 8;
           if(move.poison && !victim.poison) value+=10;
           if (move.effect === 'burn' && power < victim.hp) {
-            if (!victim.burn) damage[key].amount += Math.round((unit.linked ? 8*1.3 : 8) *
-              (victim.dragon ? .5 : victim.linked ? .7 : 1));
+            if (!victim.burn) damage[key].amount += Math.round((unit.linked ? 8*Spatial.dragonLink.dealt : 8) *
+              (victim.dragon ? .5 : victim.linked ? Spatial.dragonLink.taken : 1));
             value += 5;
           }
           if (move.drain) value += Math.min(Spatial.fighters[actor].hp - unit.hp, Math.min(victim.hp,power) / 2) * (unit.dragon ? 1.5 : 1);
@@ -3139,7 +3141,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (!activating && !actions.some(o=>['divide','swarm','crowd'].includes(o.command.move)) && canAttack && !actions.some(o => Object.keys(o.damage).length) &&
           (b || (typeof a.command.move !== 'number' && a.command.move !== 'suns' && a.command.move !== 'divide'))) continue;
         // Activation boosts the current partner before it fires.
-        const factor = activating ? 1.3 : 1;
+        const factor = activating ? Spatial.dragonLink.dealt : 1;
         let score = a.value + (b ? b.value : 0) + (third ? third.value : 0);
         let combo;
         const pairs=third?[[a,b],[b,a],[a,third],[third,a],[b,third],[third,b]]:b?[[a,b],[b,a]]:[];
@@ -3300,7 +3302,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         // makes the link dangerous even if the Dragon itself is healthy.
         const ally=units[team.active.find(k=>units[k]?.linked)];
         if(ally){
-          const weaker=Math.min(u.hp*2,ally.hp/.7);
+          const weaker=Math.min(u.hp*2,ally.hp/Spatial.dragonLink.taken);
           value+=Math.min(96,weaker*.9)-Math.max(0,Math.max(u.hp,ally.hp)-weaker)*.6;
         }
       }
@@ -3717,7 +3719,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v7';
+  const opening='coin-v8';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -8165,12 +8167,13 @@ const Court = (()=>{
   }
   const partnerSwitching=()=>cmds[plannedPartner()]?.move==='swap';
   const linkedOrder=k=>plannedPartner()===k&&switchLocked();
+  const linkPercent=Spatial.dragonLink.percent;
   const lockMessage='Neither fighter can switch until one falls.';
   function displayedPower(k,m){
     const u=unit(k);
     if(u.mini)return Math.round(m.power*Spatial.grapeFactor(u));
     if(u.dragon)return m.power*2;
-    return Math.round(m.power*Spatial.physicalFactor(k,u,m)*(linkedOrder(k)?1.3:1));
+    return Math.round(m.power*Spatial.physicalFactor(k,u,m)*(linkedOrder(k)?Spatial.dragonLink.dealt:1));
   }
   function formInfo(partner){
     const ally=partner?name(partner):'Active partner';
@@ -8178,7 +8181,7 @@ const Court = (()=>{
       <div class="form-hero">${portrait('wings')}<div><small>ULTIMATE</small><h3>Dragon Form</h3>
         <b>2× damage dealt</b><br>50% less damage taken<br>Larger hit radius · 32 → 52
       </div></div>
-      <div class="form-ally">${partner?portrait(partner):icon('bond')}<div><b>${ally}</b><br>30% more damage dealt and 30% less taken</div></div>
+      <div class="form-ally">${partner?portrait(partner):icon('bond')}<div><b>${ally}</b><br>${linkPercent}% more damage dealt and ${linkPercent}% less taken</div></div>
       <div class="form-risk"><p><b>If Dragonfruit falls,</b> ${partner?name(partner):'its partner'} falls too, even through Guard.</p>
         <p><b>If ${partner?name(partner):'the partner'} falls first,</b> Dragonfruit falls too, even at full HP.</p></div>
       <p>Once per match, Dragonfruit spends its whole turn transforming in place. This clears its route. <b>${lockMessage}</b> Ring Out still deals damage.</p>
@@ -8380,7 +8383,7 @@ const Court = (()=>{
         u.mini?(u.lost?'Strength in Numbers · '+Spatial.grapeBonus(u)+'.':'One shared slot. Only your partner can switch.'):u.shattered?'Last Stand active. Shell Bash hits 50% harder. No healing.':
         Spatial.rottenCore(actor,u)?`Rotten Core · +25% speed and physical damage. Blaze Rush heals ${move(actor,0).contactHeal} HP.`:
         Spatial.canStand(state,actor)?'Last Stand saves you at 30 HP and fires 16 needles.':blocked?'Change your partner’s switch order first.':queued?'Transform in place or choose another action.':
-        u.dragon?'Dragon Form · 2× damage, 50% less taken.':linked?'Dragon link · +30% damage and 30% less taken.':
+        u.dragon?'Dragon Form · 2× damage, 50% less taken.':linked?`Dragon link · +${linkPercent}% damage and ${linkPercent}% less taken.`:
         u.twinReady?(u.sun?'Use slot 4 this turn to choose a firing mode.':'Sun destroyed. Slot 4 fires one beam.'):
         suns?(movingFoe?'Red paths show enemy plans.':'Twin Suns blocks 50% damage and sets up two beams.'):
         available?(dest?'Choose an action.':'Tap the field to move.'):isFruit&&u.ultimate&&!u.dragonSpent?'Dragon Form needs a partner.':
