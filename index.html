@@ -1488,11 +1488,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (a?.release) return {...a,power:a.power+Math.floor(state.units[key].rage/2)};
     return a;
   }
+  const typeAdvantage=1.25;
   function multiplier(key,target,attack) {
     const element=typeof attack==='number'?fighters[key].moves[attack].element:
       typeof attack==='string'?attack:attack?.element || fighters[key]?.element || key;
     const defense=fighters[target]?.element || target;
-    return strong[element]?.includes(defense)?1.35:strong[defense]?.includes(element)?.75:1;
+    return strong[element]?.includes(defense)?typeAdvantage:strong[defense]?.includes(element)?.75:1;
   }
   function mobility(state,key) {
     const unit=state.units[key];
@@ -2498,7 +2499,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,
-    speed, rottenCore,physicalFactor,multiplier,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
+    speed, rottenCore,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
     ultimateFruits,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
   globalThis.Spatial = Spatial;
@@ -3716,7 +3717,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v6';
+  const opening='coin-v7';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -8550,7 +8551,7 @@ const Court = (()=>{
   const element=e=>`<span class="kind ${e}">${icon(e)} ${cap(e)}</span>`;
   const matchup=e=>`<div class="matchup"><span><b>Strong vs</b> ${Families[e].beats.map(cap).join(', ')}</span><span><b>Weak vs</b> ${Families[e].weak.map(cap).join(', ')}</span></div>`;
   function chart(){
-    return '<table class="chart"><thead><tr><th>Move type</th><th>1.35× damage</th><th>0.75× damage</th></tr></thead><tbody>'+
+    return '<table class="chart"><thead><tr><th>Move type</th><th>'+Spatial.typeAdvantage+'× damage</th><th>0.75× damage</th></tr></thead><tbody>'+
       elements.map(e=>'<tr><td>'+element(e)+'</td><td>'+Families[e].beats.map(cap).join(', ')+'</td><td>'+Families[e].weak.map(cap).join(', ')+'</td></tr>').join('')+'</tbody></table>';
   }
   function moveCard(a,remaining=0){
@@ -8659,7 +8660,7 @@ const Court = (()=>{
       <p>Dragonfruit can spend one full turn transforming in place with <b>Dragon Form</b>. ${lockMessage} If either fighter falls, both are knocked out immediately.</p>
       <h3>Lineup and types</h3><p>Switching brings in a reserve at the same spot. Knockouts are replaced after the turn. Cooldowns keep ticking on the bench.</p>
       <p>Pick five different fruits for each team. ${shared()?'Every fruit can only be picked once in a shared draft.':'Both teams can use the same fruits.'} You can bring several of the same type. The move’s color shows its element. Compare it to the defending fruit’s family.</p>${chart()}
-      <p>Apple is Orchard. Its Blaze Rush hits Vine for 1.35× damage. Seed Shot is a Vine attack, so it does normal damage to Vine.</p>
+      <p>Apple is Orchard. Its Blaze Rush hits Vine for ${Spatial.typeAdvantage}× damage. Seed Shot is a Vine attack, so it does normal damage to Vine.</p>
       <h3>Keyboard</h3><p>Press 1–4 for skills, D for dodge, G for guard, S to switch. Use arrows to position the cursor and Enter to confirm. Hold Shift to fine-tune. Esc goes back.</p>`+action('close','Got it','btn main'));
   }
   function cpuLevels(){
