@@ -1200,7 +1200,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     aid('Leaf Shield','shell',3,8,'Both active allies take 35% less damage through next turn.',
       {target:'allies',effect:'barrier'})
   ]);
-  const linkPercent=20;
+  const linkPercent=30;
   const dragonLink=Object.freeze({percent:linkPercent,dealt:1+linkPercent/100,taken:1-linkPercent/100});
   fruit('dragonfruit','Diver',205,208,'Dragon Link',`Your partner deals ${linkPercent}% more damage and takes ${linkPercent}% less in Dragon Form. Neither can switch until a knockout. If either fighter falls, both are knocked out.`,[
     skill('Night Slash','dash','physical','wild',36,0,14,710,36,1010,
@@ -3826,7 +3826,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v10';
+  const opening='coin-v11';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
