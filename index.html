@@ -1100,9 +1100,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function aid(name,element,cd,frames,desc,extra) {
     return skill(name,'support','defense',element,0,cd,frames,0,0,0,desc,extra);
   }
-  fruit('apple','Brawler',185,175,'Rotten Core','Below 35% HP, gain 25% movement speed and 25% physical damage. Blaze Rush heals 24 HP. Healing above 35% ends the effect. It can trigger again.',[
+  const corePercent=50,coreHeal=30;
+  fruit('apple','Brawler',185,175,'Rotten Core',`Below ${corePercent}% HP, gain 25% movement speed and 25% physical damage. Blaze Rush heals ${coreHeal} HP. Healing above ${corePercent}% ends the effect. It can trigger again.`,[
     skill('Blaze Rush','dash','physical','orchard',47,1,14,775,42,1020,
-      'Rush up to 775 units and punch the first foe. Heal 12 HP on contact, or 24 with Rotten Core.',{contactHeal:12}),
+      `Rush up to 775 units and punch the first foe. Heal 12 HP on contact, or ${coreHeal} with Rotten Core.`,{contactHeal:12}),
     skill('Seed Shot','projectile','ranged','vine',37,0,18,1050,29,860,
       'Shoot a seed straight ahead. +12 power against a foe at half HP or less.',{bonus:'finish'}),
     skill('Heat Wave','wave','special','orchard',34,2,24,755,26,550,
@@ -1110,8 +1111,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     aid('Power Up','orchard',3,17,'Heal 18 HP and deal 50% more damage for the next 2 turns.',
       {heal:18,effect:'power',duration:3})
   ]);
-  const rottenRush={...fighters.apple.moves[0],contactHeal:24,
-    desc:'Rush up to 775 units and punch the first foe. Heal 24 HP on contact while Rotten Core is active.'};
+  const rottenRush={...fighters.apple.moves[0],contactHeal:coreHeal,
+    desc:`Rush up to 775 units and punch the first foe. Heal ${coreHeal} HP on contact while Rotten Core is active.`};
   fruit('pineapple','Blaster',248,282,'Solar Shell','Solar Charge reduces incoming damage by 35% through next turn.',[
     skill('Bolt Kick','dash','physical','citrus',42,1,13,760,36,1100,
       'Kick the first foe in your path up to 760 units away. Push them back 95 units.',{push:95}),
@@ -1486,10 +1487,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function grapeFactor(u){
     return u?.mini ? 1 + .15*(u.lost||0) : 1;
   }
-  // Exactly 35% preserves the previous state. Only crossing the line toggles it.
+  // Exactly at the threshold, preserve the previous state.
   function rottenCore(key,u) {
     if (species(key)!=='apple'||!u?.hp) return false;
-    const threshold=health.apple*.35;
+    const threshold=health.apple*corePercent/100;
     return u.hp<threshold || (u.hp===threshold && !!u.rotten);
   }
   function physicalFactor(key,u,a) {
@@ -1521,7 +1522,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes 50% extra damage after placement. Copies disappear harmlessly when hit.'});
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*15+'%':'Trio',desc:'Strength in Numbers gives the surviving grapes 15% extra damage per lost sibling. The last grape also moves 25% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
-      if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:'+25% movement speed and physical damage. Blaze Rush heals 24 HP on hit.'});
+      if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:`+25% movement speed and physical damage. Blaze Rush heals ${coreHeal} HP on hit.`});
       if(unit.shattered)list.push({name:'Last Stand',desc:'Movement +75%, physical damage +50%. Cannot heal or resist knockback with Anchored.'});
       else if(canStand(state,key))list.push({name:'Shell ready',desc:'Survive the first lethal hit at 30 HP and fire 16 needles with 25 power each.'});
       if(unit.dragon)list.push({name:'Dragon Form',desc:'Deal double damage and take half. Neither ally can switch. If either fighter falls, both are knocked out.'});
@@ -3619,8 +3620,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 (() => {
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
-  // Both browsers simulate combat. Reject pre-Rotten Core clients before the draft.
-  const opening='coin-v2';
+  // Both browsers simulate combat. Reject mismatched rules before the draft.
+  const opening='coin-v3';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -8238,7 +8239,7 @@ const Court = (()=>{
         suns?'<button data-move="suns" class="dragon-trigger sun-trigger" title="Ultimate · Twin Suns (F)">'+icon('suns')+'Twin Suns</button>':'';
       const linked=linkedOrder(actor);
       const detail=u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':Spatial.canDivide(state,actor)?'Invincible this turn. No switching after splitting.':u.mini?(u.lost===2?'Last grape. +30% damage and +25% speed.':u.lost?'Strength in Numbers grants +15% damage.':'One shared slot. Only your partner can switch.'):u.shattered?'Last Stand active. Shell Bash hits 50% harder. No healing.':
-        Spatial.rottenCore(actor,u)?'Rotten Core · +25% speed and physical damage. Blaze Rush heals 24 HP.':
+        Spatial.rottenCore(actor,u)?`Rotten Core · +25% speed and physical damage. Blaze Rush heals ${move(actor,0).contactHeal} HP.`:
         Spatial.canStand(state,actor)?'Last Stand saves you at 30 HP and fires 16 needles.':blocked?'Change your partner’s switch order first.':queued?'Transform in place or choose another action.':
         u.dragon?'Dragon Form · 2× damage, 50% less taken.':linked?'Dragon link · +30% damage and 30% less taken.':
         u.twinReady?(u.sun?'Use slot 4 now to fire both beams.':'Sun destroyed. Slot 4 fires one beam.'):
