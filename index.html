@@ -330,6 +330,43 @@ h3:first-child{margin-top:0}
 #previewArt{flex:1;position:relative;background:linear-gradient(#66c5f3,#caf5ff 56%,#6cc8dd);min-height:0}
 #diorama{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
 #diorama:active{cursor:grabbing}
+.preview-still{position:absolute;inset:0;width:100%;height:100%}
+/* The same rotatable model moves between the draft and the field manual. */
+#manual-art{position:relative;height:clamp(175px,30dvh,300px);overflow:hidden;background:linear-gradient(#66c5f3,#caf5ff 56%,#6cc8dd);border-radius:8px}
+.bio:has(.preview-toggle){flex-wrap:wrap;margin-bottom:12px}
+.preview-toggle{margin-left:auto;white-space:nowrap;padding:.66em .95em;background:#56277b;color:#fff;gap:6px;border-radius:6px;font-size:.9em;font-weight:950}
+.preview-toggle:hover{background:#7d2d93}
+#manual-form-bio>h3{margin:16px 0 8px;font:400 1.5em/1.15 var(--title)}
+#manual-form-bio .stats{flex-wrap:wrap}
+#playerbio.alternate .identity h2{font-size:clamp(34px,3.5vw,72px)}
+.mini-picker{display:flex;gap:6px;max-width:420px;margin:0 0 .72em}
+.mini-picker button{flex:1;min-width:0;gap:4px;justify-content:center;font-size:.93em;font-weight:950;color:var(--dark);background:#e2ebec;border:2px solid transparent;border-radius:6px;padding:.19em .4em;line-height:1.1}
+.mini-picker button[aria-pressed=true]{background:#ffdb61;border-color:#ffb638}
+.mini-picker button:hover{border-color:#ed9b23}
+.mini-picker .portrait{width:2.15em;height:2.15em;object-fit:contain}
+#playerbio .mini-picker button[aria-pressed=false]{color:white;background:#355465}
+#playerbio.alternate .stats{gap:1.25em}
+#form-preview{z-index:1}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #playerbio.alternate .identity{align-items:flex-start;flex-direction:column}
+ #playerbio.alternate .identity h2{font-size:clamp(23px,6.8vw,42px)}
+ #playerbio.alternate .identity>div{display:none}
+ #playerbio.alternate .stats{gap:.3em}
+ #playerbio .mini-picker{gap:3px}
+ #playerbio .mini-picker button{font-size:1em;min-height:36px;padding:.23em .06em}
+ #playerbio .mini-picker .portrait{display:none}
+ #previewArt #form-preview{padding:7px 6px;gap:3px;font-size:clamp(10px,2.85vw,13px);max-width:97%}
+ #previewArt #form-preview .icon{width:1.15em;height:1.15em}
+ .bio .preview-toggle{flex-basis:100%;justify-content:center;min-height:40px}
+ #manual-form-bio .stats{gap:.75em}
+ #manual-form-bio .mini-picker button{min-height:42px;padding:.23em .15em}
+ #manual-form-bio .mini-picker .portrait{width:1.7em;height:1.7em}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #playerbio.alternate .identity h2{font-size:min(3.2vw,32px)}
+ #playerbio .mini-picker{margin-bottom:.4em}
+ #playerbio .mini-picker button{min-height:28px}
+}
 #playerbio{padding:clamp(16px,2.5vh,40px) 3.2vw clamp(20px,3vh,54px);font-size:clamp(15px,1.21vw,24px)}
 .identity,.abilities,.stats,.pick-head,.pick-tools,.start-row,.opponent{display:flex;align-items:center}
 .identity{justify-content:space-between;gap:8px}
@@ -5597,58 +5634,151 @@ const Showcase=(()=>{
       if(j%4===0)add(blob,j%3?'#fffdd9':'#ffe144',x,6,z,2.4,2.2,2);
     }
   }
-  const heroes={};
-  let current='',frame=0,started=0,stamp=0,reduced=false,rotation=.32,drag=null;
+  // Keep the formation facing the camera. Dragging turns each fighter in
+  // place, so a clone or a grape can never hide behind its neighbor.
+  function formation(swarm){
+    const group=new T.Group();
+    const slots=swarm?
+      [[0,38],[-26,-33],[26,-33],[-50,20],[50,20]]:
+      [[-50,-12],[0,21],[50,-12]];
+    const models=slots.map(([x,z],i)=>{
+      const model=Fruits.create(swarm?'strawberry':Spatial.minis[i]);
+      model.position.set(x,1,z);
+      group.add(model);
+      return model;
+    });
+    const marker=new T.Group();
+    group.add(marker);
+    for(const [inner,outer,color] of [[18,23,0x8b4708],[19,22,0xffcc20],[20,21,0xfff7a2]]){
+      const hoop=new T.Mesh(new T.RingGeometry(inner,outer,64),new T.MeshBasicMaterial({color}));
+      hoop.rotation.x=-Math.PI/2;
+      hoop.position.y=1.5+(inner-18)*.1;
+      marker.add(hoop);
+    }
+    group.userData.pose=(t,f,angle,lift,focus)=>{
+      const lead=swarm?0:Math.max(0,Spatial.minis.indexOf(focus));
+      marker.position.set(slots[lead][0],0,slots[lead][1]);
+      marker.scale.setScalar(swarm?1:1.22);
+      models.forEach((model,i)=>{
+        const active=i===lead;
+        model.scale.setScalar(swarm?.47:active?.64:.5);
+        model.position.y=1+((active||swarm)?lift*.6:0);
+        model.rotation.y=angle-model.position.x*.005;
+        model.userData.animate(t+i*.24,(active||swarm)&&f<1?'shoot':'idle',f);
+      });
+    };
+    return group;
+  }
+  function lastStand(){
+    const model=Fruits.create('coconut');
+    model.userData.setShattered(true);
+    const volley=new T.Group();
+    const white=new T.MeshBasicMaterial({color:0xffffff,transparent:true});
+    const tail=new T.MeshBasicMaterial({color:0x6dfbff,transparent:true});
+    const spike=new T.ConeGeometry(3.6,21,6).rotateX(Math.PI/2);
+    const trail=new T.ConeGeometry(2,24,6).rotateX(-Math.PI/2).translate(0,0,-20);
+    for(let i=0;i<Spatial.needleCount;i++){
+      const ray=new T.Group();
+      ray.rotation.y=i*Math.PI*2/Spatial.needleCount;
+      ray.add(new T.Mesh(spike,white),new T.Mesh(trail,tail));
+      volley.add(ray);
+    }
+    model.add(volley);
+    model.userData.volley=age=>{
+      const progress=reduced?.33:Math.min(1,Math.max(0,(age-100)/820));
+      volley.visible=reduced||age>=100&&progress<1;
+      if(!volley.visible)return;
+      volley.rotation.y=-model.rotation.y;
+      const radius=32+90*progress;
+      for(const ray of volley.children)
+        ray.position.set(Math.sin(ray.rotation.y)*radius,39,Math.cos(ray.rotation.y)*radius);
+      white.opacity=Math.min(1,(1-progress)*3);
+      tail.opacity=.72*white.opacity;
+    };
+    return model;
+  }
+  const home=canvas.parentElement,heroes={};
+  let current='',focus='',frame=0,started=0,stamp=0,reduced=false,rotation=.32,drag=null;
+  function mount(host){
+    const target=host||home;
+    if(canvas.parentElement===target)return;
+    drag=null;
+    // Keep the current draft scene behind the dialog without allocating
+    // another WebGL context or animating the background.
+    if(host&&current&&home.clientWidth){
+      draw(performance.now());
+      const still=document.createElement('canvas');
+      still.className='preview-still';
+      still.width=canvas.width;still.height=canvas.height;
+      still.getContext('2d').drawImage(canvas,0,0);
+      home.prepend(still);
+    }else home.querySelector('.preview-still')?.remove();
+    target.prepend(canvas);
+    updateSize();
+  }
   function updateSize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const ratio=Math.min(1.75,devicePixelRatio,1200/Math.max(w,h));
     renderer.setSize(w*ratio,h*ratio,false);
-    const size=Math.max(152,150*h/w),width=size*w/h;
+    const party=current==='swarm'||current==='split';
+    const size=party?Math.max(122,168*h/w):Math.max(152,150*h/w),width=size*w/h;
+    cam.position.set(0,current==='swarm'?266:190,393);
+    cam.lookAt(0,party?25:48,0);
     Object.assign(cam,{left:-width*.5,right:width*.5,top:size*.5,bottom:-size*.5});
     cam.updateProjectionMatrix();draw(performance.now());
   }
   function draw(now){
     if(!current)return;
     const hero=heroes[current],t=reduced?0:now*.001;
-    const f=Math.min(1,(now-started)/470);
-    hero.position.y=reduced?1:1+7*Math.sin(Math.PI*f);
-    hero.rotation.y=rotation+(reduced?0:Math.sin(t*1.18)*.1);
-    hero.userData.animate(t,!reduced&&f<1?'shoot':'idle',f);
+    const f=reduced?1:Math.min(1,(now-started)/470);
+    const lift=7*Math.sin(Math.PI*f),angle=rotation+(reduced?0:Math.sin(t*1.18)*.1);
+    if(hero.userData.pose)hero.userData.pose(t,f,angle,lift,focus);
+    else{
+      hero.position.y=1+lift;
+      hero.rotation.y=angle;
+      hero.userData.animate(t,f<1?'shoot':'idle',f);
+      hero.userData.volley?.(now-started);
+    }
     renderer.render(scene,cam);
   }
   function animate(now){
     if(!current)return;
     frame=requestAnimationFrame(animate);
-    if((!drag&&now-stamp<42)||document.getElementById('panel').open)return;
+    if((!drag&&now-stamp<42)||(canvas.parentElement===home&&document.getElementById('panel').open))return;
     if(!reduced||drag)draw(now);
     stamp=now;
   }
-  function show(key,minimal,rotten=false){
-    if(current===key&&minimal===reduced){
+  function show(key,minimal,rotten=false,focusKey='purple'){
+    if(current===key&&minimal===reduced&&focus===focusKey){
       if(key==='apple'){
         heroes[key].userData.setRotten(rotten);
         draw(performance.now());
       }
       return;
     }
-    reduced=minimal;
+    reduced=minimal;focus=focusKey;
     if(current)heroes[current].visible=false;
     if(!heroes[key]){
-      heroes[key]=Fruits.create(key);
+      heroes[key]=key==='split'||key==='swarm'?formation(key==='swarm'):
+        key==='shattered'?lastStand():Fruits.create(key);
       if(key==='dragon')heroes[key].scale.setScalar(.63);
       scene.add(heroes[key]);
     }
     heroes[key].userData.setRotten?.(rotten);
     heroes[key].visible=true;
-    current=key;started=performance.now();rotation=.32;updateSize();
+    if(current!==key)rotation=heroes[key].userData.pose?0:.32;
+    current=key;started=performance.now();updateSize();
     if(!frame)frame=requestAnimationFrame(animate);
   }
   canvas.onpointerdown=e=>{drag={start:e.clientX,angle:rotation};canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(drag)rotation=drag.angle+(e.clientX-drag.start)*.016};
+  canvas.onpointermove=e=>{if(drag){
+    rotation=drag.angle+(e.clientX-drag.start)*.016;
+    if(reduced)draw(performance.now());
+  }};
   canvas.onlostpointercapture=()=>{drag=null};
   new ResizeObserver(updateSize).observe(canvas);
-  return {show,hide(){if(current)heroes[current].visible=false;current='';cancelAnimationFrame(frame);frame=0}};
+  return {show,mount,hide(){if(current)heroes[current].visible=false;current='';drag=null;cancelAnimationFrame(frame);frame=0}};
 })();
 
 </script>
@@ -8129,6 +8259,13 @@ const Court = (()=>{
     dragonfruit:{name:'Dragon Form',icon:'dragon'}
   };
   const ultimatePicks=[null,null];
+  // Preview state belongs to the viewer, never to a draft or a live unit.
+  const forms={
+    grape:{model:'split',label:'Split Grapes'},
+    coconut:{model:'shattered',label:'Last Stand'},
+    strawberry:{model:'swarm',label:'Clone Swarm'}
+  };
+  let draftMini='purple';
   let state=Spatial.create(),teams,actor,phase,player,index,dest,cmds,locked,cpuOrders=[],draft=[],history=[];
   let previewKey='apple',firstPick=null,redPicks=[],mode='draft',watchPaused=false;
   const roster=['orchard','citrus','berry','tropical','wild','shell','vine'].flatMap(e=>Families[e].members);
@@ -8601,6 +8738,7 @@ const Court = (()=>{
     if(a)$('notice').textContent=(typeof i==='string'&&i.length>1?'':cap(a.element)+' · ')+a.desc+(a.cd?' Cooldown '+a.cd+' turn'+(a.cd>1?'s':'')+'.':'');
   }
   function modal(title,body){
+    releaseManualPreview();
     $('notice').textContent='';
     panel.classList.toggle('guide',title==='Field manual');
     panel.innerHTML='<header><h2 id="panel-title">'+title+'</h2>'+aux('close','Close','close')+'</header><div class="body">'+body+'</div>';
@@ -8608,7 +8746,13 @@ const Court = (()=>{
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
   }
-  function close(){if(panel.open)panel.close();Court.pause(watchPaused)}
+  function close(){
+    if(panel.open){
+      panel.close();
+      releaseManualPreview();
+    }
+    Court.pause(watchPaused);
+  }
   const pauseLabel=()=>watchPaused?icon('play')+'Resume':icon('pause')+'Pause';
   function toggleWatch(){
     if(mode!=='watch'||phase!=='play')return;
@@ -8617,9 +8761,9 @@ const Court = (()=>{
     $('choices').querySelector('[data-action=pause]').innerHTML=pauseLabel();
     $('prompt').querySelector('span').textContent=watchPaused?'Paused':'';
   }
-  function facts(k,units){
+  function facts(k,units,hp){
     const f=fighters[k];
-    return `<div class="stats"><span><b>${f.hp}</b>HP</span><span><b>${units?+Spatial.speed({units},k).toFixed(2):f.speed}</b>Speed</span><span><b>${units?Spatial.reach({units},k):f.stride}</b>Move range</span></div>`;
+    return `<div class="stats"><span><b>${hp??f.hp}</b>HP</span><span><b>${units?+Spatial.speed({units},k).toFixed(2):f.speed}</b>Speed</span><span><b>${units?Spatial.reach({units},k):f.stride}</b>Move range</span></div>`;
   }
   const elements=Object.keys(Families);
   const element=e=>`<span class="kind ${e}">${icon(e)} ${cap(e)}</span>`;
@@ -8631,6 +8775,62 @@ const Court = (()=>{
   function moveCard(a,remaining=0){
     return `<div class="entry">${mark(a)}<div><b>${a.name}</b> <span class="type-label">${cap(a.element)} · ${cap(a.category)}</span>
      <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.count?' × '+a.count:'')+' · ':''}${a.range?a.range+' range · ':''}${Number(a.windup.toFixed(2))}s cast · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
+  }
+  function formData(id,mini){
+    if(id==='grape'){
+      const f=fighters[mini];
+      return {title:f.name,role:f.role,stats:facts(mini,null,'20–40'),passive:f.passive,moves:f.moves,
+        detail:'Each starts with 20–40 HP based on Grape’s remaining health. Give all three separate orders after the split turn. Each lost sibling adds 10% damage. The last survivor also moves 20% faster.'};
+    }
+    if(id==='coconut'){
+      const u={hp:30,shattered:true},units={coconut:u};
+      const moves=fighters.coconut.moves.map((_,i)=>{
+        const m=Spatial.move({units},id,i);
+        return {...m,power:Math.round(m.power*Spatial.physicalFactor(id,u,m))};
+      });
+      return {title:'Last Stand',role:'Coconut',stats:facts(id,units,u.hp),moves,
+        passive:{name:'Shattered',desc:'16 spikes at 25 power each. Shell Bash gains 50% damage. No healing or knockback immunity.'},
+        detail:'The first lethal hit leaves Coconut at 30 HP. Movement speed and range increase by 75%. Ice Armor still shields. The next knockout ends Last Stand without a second volley.'};
+    }
+    return {title:'Clone Swarm',role:'Strawberry',moves:fighters.strawberry.moves,
+      stats:'<div class="stats"><span><b>4</b>Copies</span><span><b>1 HP</b>Each</span><span><b>3</b>Turns</span></div>',
+      passive:{name:'Gold ring',desc:'Marks your real Strawberry, who takes 50% more damage. Copies mirror your movement and aim but deal no damage.'},
+      detail:'Mark five positions. The real Strawberry lands on one at random. All five are invincible on placement. Rivals see identical health displays. Only you can identify the real one. One hit removes a copy.'};
+  }
+  function miniPicker(selected){
+    return '<div class="mini-picker" role="group" aria-label="Choose a split Grape">'+Spatial.minis.map(k=>
+      `<button data-mini="${k}" aria-pressed="${k===selected}">${portrait(k)}${cap(k)}</button>`).join('')+'</div>';
+  }
+  function formSummary(id,mini,inManual){
+    const f=formData(id,mini);
+    const title=inManual?`<h3>${f.title}</h3>`:
+      `<div class="identity"><h2>${f.title}</h2><div>${element(fighters[id].element)}<span> / </span>${f.role}</div></div>`;
+    const passive=`<p><b>${f.passive.name}</b> · ${f.passive.desc}</p>`;
+    const more=inManual?`<p>${f.detail}</p><h3>${id==='strawberry'?'Real Strawberry’s moves':f.title+' moves'}</h3>${f.moves.map(m=>moveCard(m)).join('')}`:
+      `<button class="abilities" data-action="manual">${f.moves.map(a=>mark(a)).join('')}<span>View moves</span>${icon('next')}</button>`;
+    return title+f.stats+(id==='grape'?miniPicker(mini):'')+passive+more;
+  }
+  function manualPreviewButton(id){
+    if(!forms[id])return '';
+    return `<button class="preview-toggle" data-action="manual-form" data-form="${id}" aria-expanded="false" aria-controls="form-detail">${icon(ultimates[id].icon)}Preview ${forms[id].label}</button>`;
+  }
+  function releaseManualPreview(){
+    if(!$('manual-art')?.contains($('diorama')))return;
+    Showcase.mount(null);
+    if(phase==='draft')showDraftModel();
+    else Showcase.hide();
+  }
+  function manualPreview(id,on,mini='purple'){
+    const btn=panel.querySelector('[data-action="manual-form"]');
+    if(!btn)return;
+    btn.setAttribute('aria-expanded',String(on));
+    btn.innerHTML=icon(ultimates[id].icon)+(on?'Back to '+name(id):'Preview '+forms[id].label);
+    $('form-detail').hidden=!on;
+    $('regular-profile').hidden=on;
+    if(!on){releaseManualPreview();return}
+    $('manual-form-bio').innerHTML=formSummary(id,mini,true);
+    Showcase.mount($('manual-art'));
+    Showcase.show(forms[id].model,prefs.reduced,false,mini);
   }
   function ultimateInfo(k,u){
     const id=species(k),ult=ultimates[id];
@@ -8666,7 +8866,9 @@ const Court = (()=>{
     const units=match?{...state.units,...Court.frameUnits()}:null;
     const u=units?.[k];
     const beam=species(k)==='pineapple'?Spatial.move({units:{[k]:{charged:true}}},k,3):null;
-    return `<div class="bio">${portrait(u?.dragon?'dragon':k)}<div><h3>${f.name}</h3>${element(f.element)} · ${f.role} ${match?' · '+u.hp+'/'+(u.divided?120:f.hp)+' HP':''}</div></div>
+    return `<div class="bio">${portrait(u?.dragon?'dragon':k)}<div><h3>${f.name}</h3>${element(f.element)} · ${f.role} ${match?' · '+u.hp+'/'+(u.divided?120:f.hp)+' HP':''}</div>${manualPreviewButton(species(k))}</div>
+       ${forms[species(k)]?'<div id="form-detail" hidden><div id="manual-art"></div><div id="manual-form-bio"></div></div>':''}
+       <div id="regular-profile">
        ${u?.divided?'<p>Shared slot &middot; '+Object.keys(units).filter(id=>units[id].mini===k).map(id=>name(id)+' '+units[id].hp+'/40').join(' &middot; ')+'</p>':facts(k,units)}
        ${matchup(f.element)}
        <p class="passive" ${u?.shattered?"hidden":""}><b>${f.passive.name}</b> · ${f.passive.desc}</p>
@@ -8677,7 +8879,7 @@ const Court = (()=>{
          const factor=u?Spatial.grapeFactor(u)*Spatial.physicalFactor(k,u,m):1;
          return moveCard(factor===1?m:{...m,power:Math.round(m.power*factor)},u?.cd[i]);
        }).join('')}
-       ${beam?moveCard(beam):''}`;
+       ${beam?moveCard(beam):''}</div>`;
   }
   function inspect(k){
     const owner=unit(k)?.mini||Court.frameUnits()?.[k]?.mini||k;
@@ -8685,13 +8887,14 @@ const Court = (()=>{
     const prefix=otherCopy?sides[teams[0].includes(owner)?0:1]+' · ':'';
     modal(prefix+name(k),profile(k,true));
   }
-  function manual(k){
+  function manual(k,showForm=false){
     k=species(k);
     const list=roster.map(id=>`<button data-guide="${id}" aria-pressed="${k===id}">${portrait(id)}${name(id)}</button>`).join('');
     modal('Field manual',`<div class="guide-layout"><nav aria-label="Fighter guide"><button data-guide="rules" aria-pressed="${k==='rules'}">${icon('book')} Type chart</button>${list}</nav>
       <div id="manual-page">${k==='rules'?guideBasics():profile(k)}</div></div>`);
     const target=panel.querySelector('[aria-pressed=true]');
     if(target){target.parentElement.scrollLeft=target.offsetLeft-55;target.parentElement.scrollTop=target.offsetTop-220}
+    if(showForm&&forms[k])manualPreview(k,true,draftMini);
   }
   const draftRules=`<h3>Draft vs CPU</h3>
     <p>Choose the difficulty and press <b>Start draft</b>. A coin flip decides who goes first. The other side picks twice, then you alternate until both teams have five. Locking a fruit takes it off the board for both teams.</p>
@@ -8752,19 +8955,35 @@ const Court = (()=>{
       group('Battle speed','speed',[[1,'1×'],[1.5,'1.5×'],[2,'2×']])+group('Motion','reduced',[[false,'Full'],[true,'Reduced']])+group('Sound','muted',[[false,'On'],[true,'Off']])+
       (online?(remoteView?'<h3>Online 1v1</h3>'+action('peer-leave','Leave match'):''):phase==='draft'||(phase==='play'&&mode!=='watch')?'':'<h3>New match</h3><div class="options">'+action('restart','Restart')+match+'</div>'));
   }
-  function previewForm(show){
-    const btn=$('form-preview'),apple=previewKey==='apple',dragon=previewKey==='dragonfruit';
-    btn.hidden=!apple&&!dragon;
-    btn.setAttribute('aria-pressed',String(show));
-    btn.innerHTML=icon(apple?'crack':'dragon')+(show?'Base form':apple?'Preview Rotten Core':'Preview dragon');
-    Showcase.show(show&&dragon?'dragon':previewKey,prefs.reduced,show&&apple);
+  function showDraftModel(){
+    const show=$('form-preview').getAttribute('aria-pressed')==='true';
+    const model=show?(forms[previewKey]?.model||(previewKey==='dragonfruit'?'dragon':previewKey)):previewKey;
+    Showcase.show(model,prefs.reduced,show&&previewKey==='apple',draftMini);
   }
-  function preview(k){
-    previewKey=k;
+  function previewForm(show){
+    const k=previewKey,btn=$('form-preview'),apple=k==='apple',dragon=k==='dragonfruit';
+    btn.hidden=!apple&&!dragon&&!forms[k];
+    show=show&&!btn.hidden;
+    btn.setAttribute('aria-pressed',String(show));
+    if(!btn.hidden){
+      const label=apple?'Rotten Core':dragon?'dragon':forms[k].label;
+      btn.innerHTML=icon(apple?'crack':ultimates[k].icon)+(show?'Base form':'Preview '+label);
+    }
+    showDraftModel();
+    const expanded=show&&!!forms[k];
+    $('playerbio').classList.toggle('alternate',expanded);
+    if(expanded){
+      $('playerbio').innerHTML=formSummary(k,draftMini,false);
+      return;
+    }
     const f=fighters[k];
     $('playerbio').innerHTML=`<div class="identity"><h2>${f.name}</h2><div>${element(f.element)}<span> / </span>${f.role}</div></div>
       ${facts(k)}${matchup(f.element)}<p><b>${f.passive.name}</b> · ${f.passive.desc}</p>
       <button class="abilities" data-action="manual">${f.moves.map(a=>mark(a)).join('')}<span>View moves</span>${icon('next')}</button>`;
+  }
+  function preview(k){
+    previewKey=k;
+    draftMini='purple';
     previewForm(false);
   }
   function ultimatePicker(chosen){
@@ -8890,9 +9109,13 @@ const Court = (()=>{
       <button class="btn main" data-action="new" ${draft.length===5?'':'disabled'}>${nextLabel} ${icon('next')}</button></div>`;
     preferences();preview(previewKey);
   }
+  // Crossing other cards on the way to the preview must keep a clicked
+  // fruit selected. Hover browsing resumes on re-entering the roster.
+  let keepPreview=false;
+  $('selection').addEventListener('pointerleave',()=>{keepPreview=false});
   $('selection').addEventListener('pointerover',e=>{
     const k=e.target.closest('[data-pick]')?.dataset.pick;
-    if(k&&k!==previewKey&&e.pointerType==='mouse')preview(k);
+    if(!keepPreview&&k&&k!==previewKey&&e.pointerType==='mouse')preview(k);
   });
   $('selection').addEventListener('focusin',e=>{
     const k=e.target.dataset.pick;
@@ -8900,9 +9123,18 @@ const Court = (()=>{
   });
   function apply(btn){
     const d=btn.dataset;
+    if(d.pick||d.ultimate)keepPreview=true;
     if(d.action&&online?.handle(d.action))return;
     if(d.info)return inspect(d.info);
     if(d.guide)return manual(d.guide);
+    if(d.mini){
+      const inManual=panel.contains(btn);
+      if(inManual)manualPreview('grape',true,d.mini);
+      else{draftMini=d.mini;previewForm(true)}
+      const root=inManual?panel:$('playerbio');
+      root.querySelector('[data-mini="'+d.mini+'"]').focus({preventScroll:true});
+      return;
+    }
     if(d.pickactor||d.edit)return select(d.pickactor||d.edit);
     if(d.move!=null)return choose(/^\d$/.test(d.move)?+d.move:d.move);
     if(d.fire&&phase==='fire'){
@@ -8977,6 +9209,7 @@ const Court = (()=>{
     }
     switch(d.action){
       case 'form-preview':previewForm(btn.getAttribute('aria-pressed')!=='true');break;
+      case 'manual-form':manualPreview(d.form,btn.getAttribute('aria-expanded')!=='true');break;
       case 'transform':
         if(actor===dragonKey()&&phase==='move'&&Spatial.canDragon(state,actor)&&!partnerSwitching()){close();index='dragon';queue()}
         break;
@@ -8994,7 +9227,7 @@ const Court = (()=>{
       case 'mute':prefs.muted=!prefs.muted;preferences();break;
       case 'settings':settings();break;
       case 'draft-help':case 'help':rules();break;
-      case 'manual':manual(phase==='draft'?previewKey:actor||'rules');break;
+      case 'manual':manual(phase==='draft'?previewKey:actor||'rules',phase==='draft'&&$('form-preview').getAttribute('aria-pressed')==='true');break;
       case 'undo-spot':spots.pop();show();break;
       case 'close':close();break;
       case 'log':modal('Battle log',history.map(item=>'<h3>Turn '+item.turn+'</h3>'+item.events.map(e=>'<div class="record"><time>'+(e.tick/30).toFixed(2)+'s</time>'+e.text+'</div>').join('')).join('')||'<p>No turns played yet. Choose both actions and press Battle!</p>');break;
