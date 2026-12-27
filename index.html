@@ -1325,6 +1325,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   // Miniatures are combatants, never draft candidates.
   const minis=['purple','green','red'];
+  const damagePerSibling=10, lastGrapeSpeed=1.2;
+  // Scale starting health only. A wounded mini can still be healed to 40 HP.
+  const splitHP=hp=>20+Math.round(20*hp/health.grape);
   const pop=skill('Red Pop','blast','special','vine',50,0,0,0,145,0,'Deal 50 power to nearby enemies when knocked out.');
   for(const color of minis){
     const moves=fighters.grape.moves.map(a=>({...a,power:Math.round(a.power*.60)}));
@@ -1358,7 +1361,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     swarm:skill('Clone Swarm','swarm','special','berry',0,0,0,0,0,0,
       'Mark five spots. All five are invincible on placement. Copies mimic attacks for three more turns. Strawberry takes 50% extra damage while copies remain.'),
     divide:skill('Divide and Conquer','divide','special','vine',0,0,0,0,0,0,
-      'Split in place into three 40 HP grapes, invincible for this turn. Give each its own orders next turn.'),
+      'Split into three grapes with 20 to 40 HP each based on remaining HP. All three are invincible this turn. Give each its own orders next turn.'),
     suns:skill('Twin Suns','charge','special','tropical',0,0,25,1150,sunRadius,0,
       'Charge and place a sun anywhere on the court. Next turn, aim two 94-power beams with slot 4. Enemies can run through the sun to break it. Once per match.',{target:'point'}),
     dragon:skill('Dragon Form','dragon','special','wild',0,0,0,0,0,0,
@@ -1484,7 +1487,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return (unit?.shattered?1.75:1)*(unit?.slow ? .65 : 1)*(unit?.haste ? 1.35 : 1);
   }
   function grapeFactor(u){
-    return u?.mini ? 1 + .15*(u.lost||0) : 1;
+    return u?.mini ? 1 + damagePerSibling*(u.lost||0)/100 : 1;
+  }
+  function grapeBonus(u){
+    return '+'+damagePerSibling*u.lost+'% damage'+(u.lost===2?' and +20% speed':'');
   }
   // Exactly at the threshold, preserve the previous state.
   function rottenCore(key,u) {
@@ -1498,7 +1504,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function speed(state,key) {
     const u=state.units[key];
-    return fighters[key].speed*mobility(state,key)*(u.lost===2||rottenCore(key,u)?1.25:1);
+    return fighters[key].speed*mobility(state,key)*(u.lost===2?lastGrapeSpeed:rottenCore(key,u)?1.25:1);
   }
   function reach(state,key,index) {
     if (index==='swarm' || index==='divide' || index==='swap' || index==='dragon') return 0;
@@ -1519,7 +1525,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       if(unit.entangled)list.push({name:'Entangled',desc:'Movement range reduced by 25%.'});
       if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes 50% extra damage after placement. Copies disappear harmlessly when hit.'});
-      if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*15+'%':'Trio',desc:'Strength in Numbers gives the surviving grapes 15% extra damage per lost sibling. The last grape also moves 25% faster.'});
+      if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*damagePerSibling+'%':'Trio',desc:'Strength in Numbers gives each survivor 10% extra damage per lost sibling. The last grape also moves 20% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
       if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:`+25% movement speed and physical damage. Blaze Rush heals ${coreHeal} HP on hit.`});
       if(unit.shattered)list.push({name:'Last Stand',desc:'Movement +75%, physical damage +50%. Cannot heal or resist knockback with Anchored.'});
@@ -1763,14 +1769,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if(list.some(p=>p.i==='swarm'))separate(list);
     // Expand one roster slot into three field actors before anyone attacks.
     for(const p of [...list])if(p.i==='divide'){
-      const parent=p.key,t=state.teams[p.side],u=p.u;
+      const parent=p.key,t=state.teams[p.side],u=p.u,hp=splitHP(u.hp);
       u.divided=true;u.splitSide=p.side;
-      log(p,'divide',u,name(parent)+' uses Divide and Conquer! All three grapes are invincible this turn.');
+      log(p,'divide',u,name(parent)+' uses Divide and Conquer! The three grapes start with '+hp+' HP each and are invincible this turn.');
       const children=minis.map((color,i)=>{
         const key=color+(parent.endsWith('@1')?'@1':'');
         const angle=i*2*Math.PI/3+(p.side?Math.PI:0);
         const child=state.units[key]={...u,...inside(u.x+51*Math.cos(angle),u.y+51*Math.sin(angle)),
-          hp:40,cd:[0,0,0,0],mini:parent,lost:0,ultimate:false,divided:false};
+          hp,cd:[0,0,0,0],mini:parent,lost:0,ultimate:false,divided:false};
         // Protection belongs to this turn's order, never to the persistent unit.
         return {...p,key,u:child,cast:-1,impulses:[],splitShield:true};
       });
@@ -1880,8 +1886,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           for(const sibling of list){
             if(sibling.u.mini!==u.mini || !sibling.u.hp)continue;
             const last=++sibling.u.lost===2;
-            if(last)sibling.pace*=1.25;
-            log(sibling,'strength',sibling.u,name(sibling.key)+' gains Strength in Numbers. '+(last?'+30% damage and +25% speed.':'+15% damage.'),{target:sibling.key});
+            if(last)sibling.pace*=lastGrapeSpeed;
+            log(sibling,'strength',sibling.u,name(sibling.key)+' gains Strength in Numbers. '+grapeBonus(sibling.u)+'.',{target:sibling.key});
           }
         }
         if(species(q.key)==='red'){
@@ -2454,7 +2460,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,
     speed, rottenCore,physicalFactor,multiplier,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
-    ultimateFruits,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,grapeFactor,validateOrders:orders};
+    ultimateFruits,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
   globalThis.Spatial = Spatial;
 })();
@@ -3620,7 +3626,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v4';
+  const opening='coin-v5';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -8237,7 +8243,9 @@ const Court = (()=>{
         '<button data-move="dragon" class="dragon-trigger" '+(blocked?'disabled title="Change your partner’s switch order first."':'title="Ultimate · Dragon Form (F)"')+'>'+icon('dragon')+'Dragon Form</button>':
         suns?'<button data-move="suns" class="dragon-trigger sun-trigger" title="Ultimate · Twin Suns (F)">'+icon('suns')+'Twin Suns</button>':'';
       const linked=linkedOrder(actor);
-      const detail=u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':Spatial.canDivide(state,actor)?'Invincible this turn. No switching after splitting.':u.mini?(u.lost===2?'Last grape. +30% damage and +25% speed.':u.lost?'Strength in Numbers grants +15% damage.':'One shared slot. Only your partner can switch.'):u.shattered?'Last Stand active. Shell Bash hits 50% harder. No healing.':
+      const detail=u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':
+        Spatial.canDivide(state,actor)?'Split now for '+Spatial.splitHP(u.hp)+' HP each. Invincible this turn.':
+        u.mini?(u.lost?'Strength in Numbers · '+Spatial.grapeBonus(u)+'.':'One shared slot. Only your partner can switch.'):u.shattered?'Last Stand active. Shell Bash hits 50% harder. No healing.':
         Spatial.rottenCore(actor,u)?`Rotten Core · +25% speed and physical damage. Blaze Rush heals ${move(actor,0).contactHeal} HP.`:
         Spatial.canStand(state,actor)?'Last Stand saves you at 30 HP and fires 16 needles.':blocked?'Change your partner’s switch order first.':queued?'Transform in place or choose another action.':
         u.dragon?'Dragon Form · 2× damage, 50% less taken.':linked?'Dragon link · +30% damage and 30% less taken.':
@@ -8299,7 +8307,7 @@ const Court = (()=>{
       choices.innerHTML=active(player).map(k=>{
         const c=cmds[k],m=move(k,c.move);
         const walk=Math.round(Math.hypot(c.dest.x-unit(k).x,c.dest.y-unit(k).y));
-        const info=c.move==='crowd'?name(c.target)+' at '+coord(c.aim):c.move==='swarm'?'5 positions set':c.move==='divide'?'Invincible this turn':c.move==='dragon'?'Transform in place':c.spots?c.spots.length+' positions set':c.target?(m.target==='partner'?'With ':'Send in ')+name(c.target):(walk?'Move '+walk:'Hold position')+(c.aim?(c.move==='suns'?' · Sun at ':' · Aim ')+coord(c.aim):'');
+        const info=c.move==='crowd'?name(c.target)+' at '+coord(c.aim):c.move==='swarm'?'5 positions set':c.move==='divide'?Spatial.splitHP(unit(k).hp)+' HP each · Invincible':c.move==='dragon'?'Transform in place':c.spots?c.spots.length+' positions set':c.target?(m.target==='partner'?'With ':'Send in ')+name(c.target):(walk?'Move '+walk:'Hold position')+(c.aim?(c.move==='suns'?' · Sun at ':' · Aim ')+coord(c.aim):'');
         return `<button class="slot" data-edit="${k}">${c.move==='dragon'?portrait('dragon'):formPicture(k)}<span><b>${m.name}</b><small>${info}</small></span>${icon('edit')}</button>`;
       }).join('')+action('go',online||mode==='local'&&!player?'Lock in':'Battle!','btn main');
     }
@@ -8420,7 +8428,12 @@ const Court = (()=>{
     const note='<p class="ult-status">'+icon('ultimate')+stateLabel+'</p>';
     if(id==='pear')return note+'<section class="ult-panel"><h3>'+icon('crowd')+'Three’s a Crowd</h3><p>Press <b>F</b> with Pear. Choose a living reserve, then tap a spot on the court. Pear can walk while calling. <b>Only Pear is immune</b> to damage and enemy effects during the activation turn. Immunity ends when the reserve arrives after combat with its own HP and cooldowns.</p><p>Give all three fighters independent orders for <b>three full turns</b>. Only Pear’s original partner can switch during the call. The reserve returns to the bench with any damage it took. A knockout is permanent.</p><p>Protect Pear. If Pear falls, the reserve retreats immediately. Ring Out can end the call early by forcing Pear or the reserve out. Once per match.</p></section>';
     if(id==='strawberry')return note+'<section class="ult-panel"><h3>'+icon('berry')+'Clone Swarm</h3><p>Press F and mark five spots at least 75 units apart. Strawberry teleports to one at random. The other four are 1 HP decoys with identical health displays.</p><p>All five are invincible on placement. The swarm then lasts three full turns. The gold REAL badge is private. Move once and aim once on subsequent turns. Copies follow the same direction and distance until blocked. Copies mimic the same move toward that point from their own positions, but cannot deal damage or apply effects.</p><p>After placement, the real Strawberry takes 50% more damage until the last copy breaks or the swarm ends. Switching out ends it early. Once per match.</p></section>';
-    if(id==='grape')return note+'<section class="ult-panel"><h3>'+icon('divide')+'Divide and Conquer</h3><p>Press F to split in place. All three grapes are invincible for the entire split turn. Each grape has 40 HP, 150% speed and 60% base attack power. Give them separate orders next turn.</p><p><b>Purple</b> pierces and deals 15% extra projectile damage against Guard or Barrier. <b>Green</b> poisons for 10 base damage twice. <b>Red</b> teleports with Pop Warp and explodes on defeat for 50 power within 145 units.</p><p><b>Strength in Numbers</b> gives two survivors +15% damage each. The last survivor gets +30% total damage and +25% movement speed.</p><p>The three share one slot and cannot switch or be forced out. Your partner can switch. Only the last grape to fall brings in a reserve.</p></section>';
+    if(id==='grape')return note+`<section class="ult-panel"><h3>${icon('divide')}Divide and Conquer</h3>
+      <p>Press F to split in place. All three grapes are invincible that turn. Give them separate orders next turn. Each has 150% of Grape’s speed and 60% of its base attack power.</p>
+      <p>Each starts with <b>20 to 40 HP</b>. Multiply Grape’s remaining health fraction by 20, round to the nearest whole number and add 20. At half health, each starts with 30 HP. Healing can restore each to 40 HP.</p>
+      <p><b>Purple</b> pierces and deals 15% extra projectile damage against Guard or Barrier. <b>Green</b> poisons for 10 base damage twice. <b>Red</b> teleports with Pop Warp and explodes on defeat for 50 power within 145 units.</p>
+      <p><b>Strength in Numbers</b> grants 10% more damage per lost sibling. The last survivor gets +20% total damage and +20% movement speed.</p>
+      <p>The three share one slot and cannot switch or be forced out. Your partner can switch. Only the last grape to fall brings in a reserve.</p></section>`;
     if(id==='coconut')return note+'<section class="ult-panel"><h3>'+icon('crack')+'Last Stand</h3><p>The first lethal hit breaks the shell and leaves Coconut at <b>30 HP</b>. It automatically fires <b>16 white needles</b> in all directions. Each has 25 power. Several can hit at close range.</p><p>Gain <b>75% speed and movement range</b>. Shell Bash hits 50% harder. Coconut loses Anchored and cannot heal. Ice Armor still shields. A second hit can finish it immediately.</p></section>';
     if(id==='dragonfruit')return note+formInfo()+'<p>Choose <b>Dragon Form</b> or press <b>F</b> with a living partner. Transformation starts before attacks.</p>';
     return note+`<section class="ult-panel"><h3>${icon('suns')}Twin Suns</h3>
