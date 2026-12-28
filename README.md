@@ -24,7 +24,7 @@ Select Grape, Coconut or Strawberry and press **Preview** under its model. Drag 
 
 ## Balance changes
 
-- **Dragon Form** gives Dragonfruit’s linked partner 30% more damage dealt and 30% less damage taken, starting on the transformation turn.
+- **Dragon Form** gives Dragonfruit’s linked partner 25% more damage dealt and 25% less damage taken, starting on the transformation turn.
 - **Strawberry** takes normal damage while Clone Swarm is active. All five remain invincible on the placement turn.
 - **Peach** heals each active teammate within 340 units for 10 HP at turn end. If any are in range, Peach heals 6 HP once. Blossom Swap gives both fruits a 50% barrier for the turn. Attraction has 30 power.
 - **Avocado** fires Vine Hook at 900 units per second and pulls up to 230 units. Root Quake has a 200-unit radius and slows movement by 45% next turn.
