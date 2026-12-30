@@ -1164,7 +1164,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const families={
     orchard:{members:['apple','pear','peach'],style:'Control close fights with contact bonuses and partner support.'},
-    vine:{members:['grape','watermelon','passionfruit'],style:'Control distance with hooks, traps and long shots.'},
+    vine:{members:['grape','watermelon','passionfruit'],style:'Seed targets, soak up damage and strike from range.'},
     tropical:{members:['pineapple','mango'],style:'Set up a strong second turn with charge or burn.'},
     berry:{members:['blueberry','strawberry','cherry'],style:'Control space with team healing or delayed blasts.'},
     wild:{members:['dragonfruit','kiwi','starfruit'],style:'Exploit marks, timing and unusual attack angles.'},
@@ -1203,7 +1203,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const strong=Object.fromEntries(Object.entries(families).map(([id,f])=>[id,f.beats]));
-  const health={durian:145,passionfruit:106,cherry:108,peach:105,starfruit:92,apple:120,pear:121,pineapple:110,mango:109,lemon:96,orange:97,lime:99,
+  const health={durian:145,passionfruit:112,cherry:108,peach:105,starfruit:92,apple:120,pear:121,pineapple:110,mango:109,lemon:96,orange:97,lime:99,
     blueberry:98,strawberry:112,avocado:132,coconut:135,dragonfruit:106,kiwi:101,grape:109,watermelon:138};
   const fighters={};
   // Battle commands identify a particular fighter. Rules shared by both
@@ -1438,14 +1438,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     skill('Rotten Ground','blast','special','shell',12,2,9,1150,165,0,
       'Poison a 165-unit circle for three turns including this one. Foes inside take a hit once each turn and walk 30% slower.',{rot:true})
   ]);
-  fruit('passionfruit','Grappler',205,185,'Entangled','Pulling an enemy with Tendril Hook cuts their movement range by 25% next turn.',[
-    skill('Tendril Hook','projectile','ranged','vine',28,0,6,990,23,1200,
-      'Hook the first foe in your lane and pull them up to 300 units toward you. Guard and Anchored block the pull.',{push:-300,hook:true}),
-    skill('Grapple Swing','dash','movement','vine',32,1,8,780,37,1190,
-      'Swing to the selected point and hit every enemy you cross once.',{pierce:true,swing:true}),
-    skill('Tangled Web','blast','special','vine',18,2,4,1150,8,0,
-      'Connect two points for this turn and next. The first crossing per enemy each turn deals damage and stops movement. Dodge or teleport across safely.',{spots:2,web:true}),
-    aid('Lifeline','vine',3,5,'Pull an ally up to 600 units toward you, cleanse negative effects and give them a 35% barrier through next turn.',{target:'partner',lifeline:true})
+  const bloom=Object.freeze({bonus:16,heal:10});
+  fruit('passionfruit','Cultivator',215,210,'Cross-Pollination',
+    `Hits seed foes through next turn. Your team’s next direct hit, including yours, spends the seed for +${bloom.bonus} power and heals the hitter ${bloom.heal} HP. Guard blocks both effects.`,[
+    skill('Thornline','projectile','ranged','vine',32,0,6,1100,30,1220,
+      'Fire a piercing thorn. Line up several foes to seed them before an ally attacks.',{pierce:true}),
+    skill('Petal Step','teleport','movement','berry',38,2,10,540,126,0,
+      'Blink up to 540 units and hit nearby foes. Spend a seed to use Petal Step again next turn.',{refreshBloom:true}),
+    skill('Twin Bloom','blast','special','vine',27,2,15,1150,125,0,
+      'Place two flowers. They burst at 0.5s and 1.3s. Overlap their circles to plant and burst a seed.',{spots:2,twinBloom:true,secondWindup:1.3}),
+    aid('Briar Ward','vine',2,4,'Heal yourself or one ally for 18 HP. Cut the next direct hit this turn by 60% and seed the attacker.',
+      {target:'partner',selfAllowed:true,ward:true,heal:18,reduction:.6})
   ]);
   // Keep one draft entry per fruit but allow direct lookup by
   // either instance key. Mutable match data lives in state.units.
@@ -1657,7 +1660,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function reach(state,key,index) {
     if (index==='swarm' || index==='divide' || index==='swap' || index==='dragon') return 0;
-    const base = fighters[key].stride*(state.units[key]?.entangled?.75:1);
+    const base = fighters[key].stride;
     return Math.round(base * mobility(state,key) * (index === 'dodge' ? 1.55 : 1));
   }
   function walkFraction(state,key,index,seconds) {
@@ -1672,7 +1675,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const call=state.teams?.find(t=>t.crowd?.key===key||t.crowd?.pear===key)?.crowd;
         if(call)list.push({name:'Trio '+call.turns,desc:'Three fighters for '+call.turns+' more turn(s). If Pear falls the reinforcement leaves.'});
       }
-      if(unit.entangled)list.push({name:'Entangled',desc:'Movement range reduced by 25%.'});
+      if(unit.bud)list.push({name:'Seeded',desc:`The next direct hit against you gains ${bloom.bonus} power and heals the attacker ${bloom.heal} HP. Guard blocks it. ${unit.bud===1?'Expires this turn.':'Expires after next turn.'}`});
+      if(unit.ward)list.push({name:'Briar Ward',desc:'Take 60% less damage from the next direct hit this turn and seed the attacker.'});
       if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes normal damage after placement. Copies disappear harmlessly when hit.'});
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*damagePerSibling+'%':'Trio',desc:'Strength in Numbers gives each survivor 10% extra damage per lost sibling. The last grape also moves 20% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
@@ -1704,6 +1708,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const barrier=!u.barrier ? 1 : u.solarBarrier || u.blossomBarrier ? .5 : .65;
     return (u.guard ? .25 : 1)*barrier;
   }
+  // Fields and knockout volleys never spend a seed or a one-hit ward.
+  // Burn, poison and reflections bypass direct hit resolution entirely.
+  const directHit=a=>a.power>0&&!a.rot&&!a.radial&&a!==pop;
   function damageOf(state,key,a,target,travel,offset,walked) {
     const src=state.units[key], dst=state.units[target];
     if (!dst?.hp || src.clone || (dst.clone&&!a.power)) return 0;
@@ -1717,6 +1724,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       (a.bonus==='clutch' && src.hp*2<=fighters[key].hp) ||
       (a.bonus==='punish' && (dst.slow || dst.weak));
     let power=a.power+(bonus?12:0)+(dst.mark?8:0);
+    if(dst.bud&&(!dst.guard||a.breakBarrier)&&directHit(a))power+=bloom.bonus;
     if (id==='orange' && (walked===undefined?src.momentum:walked>=140)) power+=13;
     if (id==='grape' && a.kind==='projectile') {
       const d=travel ?? Math.max(0,distance(src,dst)-a.radius-radius(dst));
@@ -1726,8 +1734,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (species(target)==='avocado') power=Math.max(0,power-5);
     const shieldBonus=id==='purple' && a.kind==='projectile' && (dst.guard||dst.barrier) ? 1.15 : 1;
     const defense=a.breakBarrier?1:defenseFactor(dst);
+    const ward=dst.ward&&directHit(a)?1-fighters.passionfruit.moves[3].reduction:1;
     return Math.round(physicalFactor(key,src,a)*power*multiplier(key,target,a)*
-      (src.power?1.5:1)*(src.weak?.7:1)*defense*formFactor(src,dst)*grapeFactor(src)*shieldBonus);
+      (src.power?1.5:1)*(src.weak?.7:1)*defense*formFactor(src,dst)*grapeFactor(src)*shieldBonus*ward);
   }
   function preview(state,key,index,target,travel,offset,walked) {
     return damageOf(state,key,move(state,key,index),target,travel,offset,walked);
@@ -1762,7 +1771,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (!valid(pt)||pt.x<0||pt.x>1000||pt.y<0||pt.y>600) throw Error('Aim the sun at a point on the court.');
       }
       if(a.spots&&(!Array.isArray(cmd.spots)||cmd.spots.length!==a.spots||!cmd.spots.every((p,j)=>validSpot(cmd.spots.slice(0,j),p,a.gate?110:75))))throw Error('Choose separate positions.');
-      if(a.target==='partner'&&(!active.includes(cmd.target)||cmd.target===key))throw Error('Choose an active ally.');
+      if(a.target==='partner'&&(!active.includes(cmd.target)||(!a.selfAllowed&&cmd.target===key)))throw Error('Choose an active ally.');
       if(a.detonate&&!state.bombs?.some(b=>b.key===key))throw Error('No explosives to detonate.');
       if (!a.spots&&(a.power || a.target==='point') && !valid(cmd.aim)) throw new Error('Choose a point to aim at.');
       if(i==='swarm'){
@@ -1938,6 +1947,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const angle=i*2*Math.PI/3+(p.side?Math.PI:0);
         const child=state.units[key]={...u,...inside(u.x+51*Math.cos(angle),u.y+51*Math.sin(angle)),
           hp,cd:[0,0,0,0],mini:parent,lost:0,ultimate:false,divided:false};
+        // A seed on Grape follows the regular slot, never all three siblings.
+        if(i){delete child.bud;delete child.budOwner}
         // Protection belongs to this turn's order, never to the persistent unit.
         return {...p,key,u:child,cast:-1,impulses:[],splitShield:true};
       });
@@ -2103,13 +2114,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     function knockback(p,q) {
       if (!p.a.push || q.u.guard || (species(q.key)==='coconut' && !q.u.shattered)) return;
-      const center=p.a.hook?p.u:p.center || p.origin;
+      const center=p.center || p.origin;
       let x=q.u.x-center.x, y=q.u.y-center.y;
       const d=Math.hypot(x,y);
       if (d>0) {x/=d;y/=d;} else {x=p.dx;y=p.dy;}
       const amount=Math.max(p.a.push,-Math.max(0,d-(p.a.attract?0:radius(p.u)+radius(q.u))));
       if (!amount) return;
-      if(p.a.hook)q.u.entangled=2;
       if (q.dashing) {
         for (const s of shots) if (s.p===q) s.ended=true;
         q.dashing=false;
@@ -2117,6 +2127,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       q.impulses.push({x:x*amount,y:y*amount,left:6});
       log(p,'push',q.u,name(q.key)+(amount>0?' is knocked back.':' is pulled in.'),
         {target:q.key,amount,dx:x,dy:y});
+    }
+    function plant(owner,q){
+      const u=q.u;
+      if(!u.hp||u.guard||u.clone||immune(q))return;
+      u.bud=2;
+      u.budOwner=owner;
+      log({key:owner,i:'bud',a:{kind:'bud',element:'vine'}},'bud',u,name(q.key)+' is seeded.',{target:q.key});
     }
     function apply(p,q,travel,offset) {
       const a=p.a, u=q.u;
@@ -2132,6 +2149,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // Take both values at impact, before Thorn Armor or the heal changes HP.
       const contactHeal=a.contactHeal && move(state,p.key,p.i).contactHeal;
       const damage=Math.min(u.hp,damageOf(state,p.key,a,q.key,travel,offset));
+      // Consume before resolving knockouts so that only one projectile gets
+      // the bonus, even if another hit arrives on this exact tick.
+      const attack=p.side!==q.side&&directHit(a);
+      const burst=attack&&u.bud&&!u.guard&&!u.clone;
+      if(burst){
+        delete u.bud;delete u.budOwner;
+        if(a.refreshBloom)p.u.cd[p.i]=0;
+        log(p,'bloom',u,name(p.key)+' triggers Cross-Pollination on '+name(q.key)+'!'+(a.refreshBloom?' Petal Step refreshed.':''),{target:q.key,power:bloom.bonus});
+      }
+      if(attack&&u.ward){
+        const owner=u.ward;
+        delete u.ward;
+        log({key:owner,i:3,a:fighters[owner].moves[3]},'wardBreak',u,'Briar Ward protects '+name(q.key)+'!',{target:q.key});
+        plant(owner,p);
+      }
       const effect=a.effect && (!u.guard || p.side===q.side) ? a.effect : undefined;
       if (effect) u[effect]=a.duration || 2;
       // A normal Slow can't overwrite Root Quake on the same turn.
@@ -2149,6 +2181,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const reflected=species(q.key)==='durian'&&a.category==='physical'&&p.side!==q.side ?
         Math.round((q.counter?Math.round(damage*.4):damage)*.2):0;
       hurt(p,q,damage,{effect:effect || (marked?'mark':undefined),multiplier:multiplier(p.key,q.key,a)});
+      if(attack&&!burst&&id==='passionfruit')plant(p.key,q);
+      if(burst&&p.u.hp&&!p.u.shattered&&p.u.hp<fighters[p.key].hp){
+        hurt(p,p,-bloom.heal,{effect:'Cross-Pollination'});
+      }
       if(reflected&&p.u.hp&&!immune(p))hurt(q,p,reflected,{effect:'Thorn Armor',element:'shell'});
       if (u.hp && p.side!==q.side) {
         knockback(p,q);
@@ -2188,8 +2224,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         log(p,'buff',u,'Counter Stance!',{target:key,effect:'barrier'});
         return;
       }
-      if(a.rot||a.web){
-        fields.push({key,side:p.side,move:p.i,turn:state.turn,spots:a.web?p.spots.map(point):[limit(u,aim,a.range)]});
+      if(a.rot){
+        fields.push({key,side:p.side,move:p.i,turn:state.turn,spots:[limit(u,aim,a.range)]});
         return;
       }
       if(a.detonate){
@@ -2204,21 +2240,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         gates.push({key,side:p.side,turn:state.turn,spots:p.spots.map(point)});
         return;
       }
-      if(a.stars){
-        p.spots.forEach((spot,j)=>stars.push({p,spot,tick:tick+j*9}));
+      if(a.stars||a.twinBloom){
+        p.spots.forEach((spot,j)=>stars.push({p,spot,tick:a.twinBloom&&j?Math.round(a.secondWindup*rate):tick+j*9}));
         return;
       }
       if(a.target==='partner'){
         const q=p.ally;
         if(!q?.u.hp||!list.includes(q))return;
-        if(a.lifeline){
-          const v=q.u;
-          v.weak=v.slow=v.rootSlow=v.poison=v.burn=v.mark=v.entangled=0;
-          v.barrier=Math.max(2,v.barrier);
-          q.walking=false;q.impulses=[];
-          const d=distance(v,u),length=Math.min(600,d-radius(v)-radius(u));
-          if(length>0)q.impulses.push({x:(u.x-v.x)*length/d,y:(u.y-v.y)*length/d,left:6});
-          log(p,'buff',v,name(q.key)+' is rescued!',{target:q.key,effect:'barrier'});
+        if(a.ward){
+          q.u.ward=key;
+          hurt(p,q,-a.heal);
+          log(p,'ward',q.u,name(q.key)+' gains Briar Ward.',{target:q.key});
         }else if(a.embrace){
           q.u.barrier=Math.max(q.u.barrier,2);
           q.u.power=Math.max(q.u.power,2);
@@ -2481,7 +2513,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       for (const p of list) if (p.cast===tick && p.u.hp && !p.a.twin) cast(p);
       for(const star of stars)if(star.tick===tick){
         const {p,spot}=star;
-        log(p,'blast',spot,'Starfall strikes!',{radius:p.a.radius});
+        log(p,'blast',spot,p.a.name+' strikes!',{radius:p.a.radius});
         for(const q of list)if(q.side!==p.side&&q.u.hp&&distance(spot,q.u)<=p.a.radius+radius(q.u)){
           if(dodging(q))evade(p,q);else queue.push([p,q,0,distance(spot,q.u)]);
         }
@@ -2521,18 +2553,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(bombs.length)devices();
       for(const f of fields){
         if(!triggered.has(f))triggered.set(f,new Set());
-        const seen=triggered.get(f),[a,b]=f.spots;
+        const seen=triggered.get(f),[a]=f.spots;
         const source={key:f.key,i:f.move,u:state.units[f.key],side:f.side,a:fighters[f.key].moves[f.move]};
         for(const q of list){
           if(q.side===f.side||!q.u.hp||seen.has(q.key)||immune(q)||dodging(q))continue;
-          if(b){
-            if(q.i==='dodge'||distance(q.prev,q.u)<.001)continue;
-            const dx=b.x-a.x,dy=b.y-a.y;
-            const t=clamp(((q.u.x-a.x)*dx+(q.u.y-a.y)*dy)/(dx*dx+dy*dy),0,1);
-            if(Math.hypot(a.x+dx*t-q.u.x,a.y+dy*t-q.u.y)>radius(q.u)+source.a.radius)continue;
-            q.walking=false;q.impulses=[];q.dashing=false;
-            for(const shot of shots)if(shot.p===q&&shot.sprite.kind==='dash')shot.ended=true;
-          }else if(distance(a,q.u)>source.a.radius)continue;
+          if(distance(a,q.u)>source.a.radius)continue;
           seen.add(q.key);
           queue.push([source,q,0]);
         }
@@ -2666,7 +2691,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     for (const u of Object.values(state.units)) {
       u.guard=false;
-      if(u.entangled)u.entangled--;
+      if(u.ward)delete u.ward;
+      if(u.bud&&!--u.bud){delete u.bud;delete u.budOwner}
       u.momentum=false;
       for (const key of ['guardCd','dodgeCd','weak','slow','rootSlow','power','barrier','blossomBarrier','solarBarrier','haste','mark','burn','poison']) if (u[key]) u[key]--;
       u.cd=u.cd.map(n=>Math.max(0,n-1));
@@ -2678,7 +2704,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return {state,frames,events};
   }
 
-  const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,
+  const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,bloom,
     speed, rottenCore,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
     ultimateFruits,dragonLink,dragonPartners,needlePower,needleCount:needles.count,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
@@ -2849,7 +2875,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(move.power){
           for(const k of foes){
             const hit=Spatial.preview(state,key,i,k,600);
-            const power=hit*(move.count?Math.min(3,move.count):move.mines?2:1);
+            const power=hit*(move.count?Math.min(3,move.count):move.mines?2:move.twinBloom?1.7:1);
             bestAttack=Math.max(bestAttack,Math.min(power,units[k].hp+10));
           }
         }else if(move.target==='allies'){
@@ -2863,10 +2889,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           support=Math.max(support,gain);
         }
       }
-      const partners=allies.map(Spatial.species);
-      const pairing=partners.includes('passionfruit')&&['cherry','durian','watermelon'].includes(fruit)||
-        fruit==='passionfruit'&&partners.some(id=>['cherry','durian','watermelon'].includes(id));
-      const score=.65*bestAttack+.65*support+Math.min(30,u.hp*.3)+(pairing?20:0)-
+      const planter=allies.find(k=>Spatial.species(k)==='passionfruit');
+      const follow=planter?[key]:fruit==='passionfruit'?allies:[];
+      const pairing=follow.some(k=>Spatial.fighters[k].moves.some((a,i)=>
+        !units[k].cd[i]&&a.power&&a.windup>=.45&&(a.pierce||a.kind==='wave'||a.kind==='blast')));
+      const score=.65*bestAttack+.65*support+Math.min(30,u.hp*.3)+(pairing?14:0)-
         (u.hp<40?35:0)+(u.charged?24:0)+(fruit==='cherry'?12:0)+
         random()*(level===levels.easy?40:level.variety);
       if(choice&&choice.score>=score)continue;
@@ -2895,6 +2922,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const unit = units[actor];
     const fruit = Spatial.species(actor);
     const hasKiwi = allies.some(key => Spatial.species(key) === 'kiwi');
+    const planter=allies.find(k=>Spatial.species(k)==='passionfruit');
+    // Separate one-use bonuses from the move's ordinary damage. One pellet
+    // can spend a bud or Kiwi mark even if the rest of a spread also hits.
+    function hitEstimate(i,key,at,count=1,travel,offset,walked){
+      const victim=units[key];
+      const preview=target=>Spatial.preview(target===victim?state:
+        {...state,units:{...units,[key]:target}},actor,i,key,travel,offset,walked);
+      const fresh=victim.bud?{...victim,bud:0}:victim;
+      const base=preview(fresh);
+      const bonus=hasKiwi||victim.mark?Math.abs(base-preview({...fresh,mark:victim.mark?0:1})):0;
+      const hit={amount:count*(victim.mark?base-bonus:base),bonus,at};
+      if((planter||victim.bud)&&!Spatial.move(state,actor,i).rot){
+        hit.bloom=preview(victim.bud?victim:{...victim,bud:2,budOwner:planter})-base;
+      }
+      return hit;
+    }
     const crowd=state.teams[side].crowd;
     const leading=crowd?.pear===actor;
     const mateKey = crowd&&!leading?crowd.pear:state.draft7?
@@ -2999,24 +3042,37 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         continue;
       }
-      if(move.web){
-        // A line through the targets catches strafes before a partner fires.
-        for(const k of foes){
-          const v=units[k],other=units[foes.find(id=>id!==k)];
-          const angle=other?heading(v,other):heading(unit,v)+Math.PI/2;
-          const ends=[Spatial.limit(v,along(v,angle,-270),270),
-            Spatial.limit(other||v,along(other||v,angle,270),270)];
-          if(distance(...ends)<76)continue;
+      if(move.twinBloom){
+        // Center the first burst on a rival or between clustered rivals.
+        // Try an overlapping follow-up or cover an independent second lane.
+        const centers=foes.map(k=>units[k]);
+        if(tactical)for(let j=0;j<foes.length;j++)for(let k=0;k<j;k++){
+          if(distance(centers[j],centers[k])<move.radius*2)centers.push(mix(centers[j],centers[k],.5));
+        }
+        const pt=v=>Spatial.limit(v,v,0);
+        const early=centers.map(pt);
+        const late=early.map(v=>{
+          const angle=heading(v,unit);
+          return [0,1,-1,2,-2,3].map(j=>pt(along(v,angle+j*Math.PI/3,94)))
+            .find(p=>Spatial.validSpot([v],p));
+        });
+        for(let j=0;j<early.length;j++)for(let k=0;k<late.length;k++){
+          const first=early[j],second=j===k?late[k]:early[k];
+          if(!second||!Spatial.validSpot([first],second))continue;
           const damage={};
-          for(const j of foes){
-            const u=units[j];
-            if(u!==v && u!==other)continue;
-            damage[j]={amount:Spatial.preview(state,actor,i,j),at:move.windup,bonus:0};
+          let risk=0;
+          for(const target of foes){
+            const v=units[target],radius=move.radius+Spatial.radius(v);
+            const a=distance(first,v)<=radius,b=distance(second,v)<=radius;
+            if(!a&&!b)continue;
+            const hit=damage[target]=hitEstimate(i,target,a?move.windup:move.secondWindup);
+            if(a&&b)hit.second={...hit,at:move.secondWindup};
+            // Mobile targets have time to leave before the second pulse.
+            if(b&&(!a||hit.amount<v.hp))risk+=v.slow?4:Spatial.speed(state,target)>235?15:10;
           }
-          const beamReady=allies.some(id=>units[id].charged);
-          offer(i,dest,v,beamReady?45:other?9:2,damage);
-          offers.at(-1).command.spots=ends;
-          break;
+          if(!Object.keys(damage).length)continue;
+          offer(i,dest,first,-risk,damage);
+          offers.at(-1).command.spots=[first,second];
         }
         continue;
       }
@@ -3031,17 +3087,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           dest=Spatial.limit(unit,mix(mate,dest,300/distance(dest,mate)),reach);
       }
       if(move.target==='partner'){
-        for(const key of allies)if(key!==actor){
+        for(const key of allies)if(key!==actor||move.selfAllowed){
           const ally=units[key];
-          if(move.lifeline){
-            const cleanse=(ally.burn?12:0)+(ally.poison?14:0)+(ally.mark?9:0)+
-              (ally.slow||ally.weak||ally.entangled?11:0);
-            const safer=distance(unit,foe)>distance(ally,foe)+120;
-            const urgent=ally.hp<45||beam;
-            if(urgent||cleanse||safer){
-              const score=cleanse+(urgent?32:0)+(safer?16:0)+(ally.barrier?0:15);
-              offer(i,unit,ally,score,{},unit,key);
+          if(move.ward){
+            const heal=ally.shattered?0:Math.min(move.heal,Spatial.fighters[key].hp-ally.hp);
+            let threat=0;
+            for(const {key:foeKey,move:a} of attacks){
+              if(a.rot||a.windup<move.windup&&a.kind==='teleport')continue;
+              if(distance(units[foeKey],ally)>a.range+a.radius+Spatial.radius(ally))continue;
+              const incoming=a.power*Spatial.multiplier(foeKey,key,a)*(units[foeKey].dragon?2:1);
+              threat=Math.max(threat,incoming*(ally.barrier?.65:1)*(ally.dragon?.5:ally.linked?Spatial.dragonLink.taken:1));
             }
+            if(!heal&&!threat)continue;
+            const lifesaving=threat>=ally.hp&&threat*(1-move.reduction)<ally.hp+heal;
+            const value=heal+threat*move.reduction*.74+(lifesaving?38:0)+(ally.hp<42?12:0)+(ally.linked||ally.dragon?10:0);
+            offer(i,dest,ally,value,{},dest,key);
           }else if(move.embrace){
             const value=(ally.power?0:27)+(ally.barrier?0:20)+(ally.hp<42?9:0);
             const end=tactical?dest:Spatial.limit(unit,ally,reach);
@@ -3064,10 +3124,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(tactical){
           const damage={};
           for(const k of foes){
-            let amount=0;
-            for(const b of placed)if(distance(b,units[k])<=b.radius+Spatial.radius(units[k]))
-              amount+=Spatial.preview(state,actor,b.move,k);
-            if(amount)damage[k]={amount,bonus:0,at:move.windup};
+            for(const b of placed)if(distance(b,units[k])<=b.radius+Spatial.radius(units[k])){
+              const hit=hitEstimate(b.move,k,move.windup);
+              if(damage[k])damage[k].amount+=hit.amount;
+              else damage[k]=hit;
+            }
           }
           if(Object.keys(damage).length)offer(i,dest,foe,6,damage);
         }else if(hits.length)offer(i,dest,foe,46*hits.length);
@@ -3089,7 +3150,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               if(distance(pt,v)>move.radius+Spatial.radius(v))continue;
               weight+=move.mines?(trigger?.68:.27)*(j?1.2:1):(.87-j*.127);
             }
-            if(weight)damage[k]={amount:Math.round(weight*Spatial.preview(state,actor,i,k)),bonus:0,at:move.windup};
+            if(weight){
+              damage[k]=hitEstimate(i,k,move.windup,weight);
+              damage[k].amount=Math.round(damage[k].amount);
+            }
           }
           offer(i,dest,center,0,damage);
           offers.at(-1).command.spots=spots;
@@ -3190,29 +3254,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const victim = units[key];
           const gap = distance(from, victim);
           if(move.rot)value+=victim.slow?4:10;
-          if((move.hook || move.drain && move.push<0) && (Spatial.species(key)!=='coconut'||victim.shattered)){
+          if(move.drain && move.push<0 && (Spatial.species(key)!=='coconut'||victim.shattered)){
             const pulled=Spatial.limit(victim,from,Math.min(-move.push,Math.max(0,gap-Spatial.radius(unit)-Spatial.radius(victim))));
             const nearPath=(pt,r)=>distance(pt,pulled)<r || distance(pt,victim)+distance(pt,pulled)<distance(victim,pulled)+12;
             if(state.bombs?.some(b=>b.side===side&&nearPath(b,65)))value+=65;
             if(state.fields?.some(f=>f.side===side&&f.spots.length===1&&nearPath(f.spots[0],165)))value+=22;
-            if(move.hook&&gap>200)value+=7;
           }
           if(move.category==='physical'&&Spatial.species(key)==='durian')value-=move.power*.2;
           const travel = Math.max(0, gap - move.radius - Spatial.radius(victim));
           const offset = distance(Spatial.limit(from, aim, move.range), victim);
-          const preview = board => Spatial.preview(board, actor, i, key, travel, offset, walked);
-          const base = preview(state);
-          let bonus = 0;
-          // A Kiwi mark is consumed by one hit, including a single pellet of
-          // a spread. Estimate its value on each target before pairing orders.
-          if (victim.mark || hasKiwi) {
-            const other = {...victim,mark:victim.mark ? 0 : 1};
-            bonus = Math.abs(base - preview({...state, units:{...units, [key]:other}}));
-          }
-          const amount = hits[key] * (victim.mark ? base - bonus : base);
-          const power = amount + (victim.mark ? bonus : 0);
           const at = lane&&!lane.early[key]?lane.at:move.windup + (move.speed ? travel / move.speed : 0);
-          damage[key] = tactical && move.sticky ? {amount:amount*.72,bonus,at:at+3} : {amount,bonus,at};
+          const hit=damage[key]=hitEstimate(i,key,at,hits[key],travel,offset,walked);
+          const power=hit.amount+(victim.mark?hit.bonus:0)+(victim.bud?hit.bloom||0:0);
+          if(tactical&&move.sticky){hit.amount*=.72;hit.at+=3}
           if (move.contactHeal) value += Math.min(move.contactHeal, Spatial.fighters[actor].hp - unit.hp);
           if (fruit === 'pear' && move.kind === 'dash' && !unit.barrier) value += 13;
           if (move.breakBarrier && victim.barrier) value += 8;
@@ -3301,7 +3355,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (!allies.length || !foes.length) return [];
     // Draft sevens coordinate the entire formation, including reinforcements
     // and split grapes. Doubles retain their original grouping and RNG order.
-    if(state.draft7){
+    if(state.draft7 || allies.length>2&&allies.some(k=>Spatial.species(k)==='passionfruit')){
       const sets=allies.map(k=>options(state,side,k,allies,foes,level,random));
       return planGroup(state,allies,foes,sets,level,random);
     }
@@ -3338,7 +3392,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const targets=Object.keys(o.damage);
       for(const key of targets){
         const h=o.damage[key],u=state.units[key];
-        const power=h.amount+(u.mark?h.bonus:0);
+        const power=h.amount+(u.mark?h.bonus:0)+(u.bud||h.second?h.bloom||0:0)+(h.second?.amount||0);
         score+=Math.min(u.hp,power)+(power>=u.hp?level.finish:0);
       }
       o.rating=score;
@@ -3366,7 +3420,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function* formations(sets,draft){
     if(!draft){
       for(const a of sets[0])for(const b of sets[1]||[null])for(const c of sets[2]||[null]){
-        if(b&&a.command.target&&a.command.target===b.command.target)continue;
+        if(b&&a.command.target&&a.command.target===b.command.target&&
+            (a.command.move==='swap'||a.command.move==='crowd'))continue;
         yield c?[a,b,c]:b?[a,b]:[a];
       }
       return;
@@ -3385,7 +3440,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     yield* add(0);
   }
   function planGroup(state,allies,foes,sets,level,random){
-    if(state.draft7&&sets.length>1){
+    const fullGroup=state.draft7||sets.length>3;
+    if(fullGroup&&sets.length>1){
       const width=sets.length>3?2:sets.length===3?3:5;
       sets=sets.map(set=>shortlist(state,set,width,level));
     }
@@ -3396,7 +3452,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const enemyCrowd=state.teams.find(team=>team.crowd&&foes.includes(team.crowd.pear))?.crowd;
     let best = -Infinity;
     let selected;
-    for(const actions of formations(sets,state.draft7)){
+    for(const actions of formations(sets,fullGroup)){
         const [a,b,third]=actions;
         const activating = actions.find(o => o.command.move === 'dragon');
         if (activating && actions.some(o => o.command.move === 'swap')) continue;
@@ -3415,8 +3471,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(b&&level!==levels.easy)for(const [hook,follow] of pairs){
           const h=hook.command,c=follow.command;
           const fruit=Spatial.species(h.actor);
-          if(fruit==='passionfruit'&&h.move===3&&h.target===c.actor&&['swap','divide','swarm'].includes(c.move))score-=90;
-          if(!(fruit==='passionfruit'&&h.move===0 || fruit==='avocado'&&h.move===1))continue;
+          if(fruit==='passionfruit'&&h.move===3&&h.target===c.actor&&['swap','divide','crowd','swarm','guard','dodge'].includes(c.move))score-=75;
+          if(fruit!=='avocado'||h.move!==1)continue;
           const victim=Object.keys(hook.damage)[0],v=state.units[victim];
           if(!v||Spatial.species(victim)==='coconut'&&!v.shattered)continue;
           const other=Spatial.species(c.actor),caster=state.units[h.actor];
@@ -3475,16 +3531,33 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         let dragonDamage = 0, partnerDamage = 0;
         for (const key of foes) {
           const hp = state.units[key].hp;
-          const strikes = actions.filter(o => o.damage[key])
-            .sort((x,y) => x.damage[key].at - y.damage[key].at);
+          const strikes = actions.filter(o => o.damage[key]);
+          // An ally can pop a bud between Twin Bloom's two bursts. Score
+          // actual impact order, including when all three mini grapes fire.
+          const second=strikes.find(o=>o.damage[key].second);
+          if(second)strikes.push({command:second.command,damage:{[key]:second.damage[key].second}});
+          strikes.sort((x,y) => x.damage[key].at - y.damage[key].at);
           let marked = state.units[key].mark;
+          let bud = state.units[key].bud;
           let damage = 0;
           for (const strike of strikes) {
             const hit = strike.damage[key];
-            const factor=activating&&(!boosted||boosted===strike.command.actor)?Spatial.dragonLink.dealt:1;
-            damage += Math.round((hit.amount + (marked ? hit.bonus : 0)) * factor);
-            marked = Spatial.species(strike.command.actor) === 'kiwi';
+            const actor=strike.command.actor,id=Spatial.species(actor);
+            const factor=activating&&(!boosted||boosted===actor)?Spatial.dragonLink.dealt:1;
+            const pops=bud&&hit.bloom&&damage<hp;
+            if(pops){
+              const u=state.units[actor];
+              if(!u.shattered)score+=Math.min(Spatial.bloom.heal,Spatial.fighters[actor].hp-u.hp);
+              // On a lethal combo prefer the charged or doubled hit while
+              // the bud is up, before a delayed second burst can spend it.
+              if(u.dragon||u.charged&&strike.command.move===3)score+=10*level.combo;
+              if(id==='passionfruit'&&strike.command.move===1)score+=8;
+              bud=false;
+            }else if(id==='passionfruit')bud=true;
+            damage += Math.round((hit.amount+(marked?hit.bonus:0)+(pops?hit.bloom:0))*factor);
+            marked = id==='kiwi';
           }
+          if(bud&&damage>0&&damage<hp)score+=7;
           if (marked && damage > 0 && damage < hp) score += 6;
           score += Math.min(hp, damage);
           if(enemyCrowd?.pear===key && damage>0){
@@ -3576,7 +3649,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(u.charged)value+=u.sun?59:35;
       if(!team.active.includes(key))continue;
       value+=(u.solarBarrier?20:u.barrier?14:0)+u.power*15+u.haste*4+(u.rage||0)*.25;
-      value-=(u.rootSlow?8:u.slow?6:0)+(u.weak?11:0)+(u.burn?6:0)+(u.poison?8:0)+(u.mark?6:0);
+      value-=(u.rootSlow?8:u.slow?6:0)+(u.weak?11:0)+(u.burn?6:0)+(u.poison?8:0)+(u.mark?6:0)+(u.bud?12:0);
       value-=u.cd.reduce((a,b)=>a+b,0)*1.4;
       if(u.swarm)value+=u.swarm*5;
       if(u.dragon){
@@ -3687,13 +3760,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <script>
 (() => {
   'use strict';
-  const {fighters,ultimateFruits}=globalThis.Spatial || require('./spatial.js');
+  const {fighters,ultimateFruits,multiplier}=globalThis.Spatial || require('./spatial.js');
   const {weights:w}=globalThis.DraftModel || require('./draft-model.js');
   const pool=Object.keys(fighters);
   const eligible=k=>ultimateFruits.includes(k);
   const open=(crown,count)=>!crown&&count<2;
   const pair=(a,b)=>a<b?a+'+'+b:b+'+'+a;
-  const healers=['blueberry','mango','lime','avocado'];
+  const healers=['blueberry','mango','lime','avocado','passionfruit'];
   // A crowned fighter and an ordinary copy have different learned matchups.
   const variants=[...pool,...ultimateFruits.map(k=>k+'*')].map((tag,i)=>{
     const k=tag.replace('*','');
@@ -3707,6 +3780,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     v.ally=variants.map(f=>w['T'+pair(v.tag,f.tag)]||0);
     v.counter=variants.map(f=>w['C'+v.tag+'>'+f.tag]||0);
     v.opening=variants.map(f=>w['D'+v.tag+'>'+f.tag]||0);
+  }
+  // The learned table describes the old hook kit. Use a neutral prior for
+  // the new kit and value allies who can cash in a seed after Thornline.
+  const planter=byTag.passionfruit;
+  planter.start=planter.bench=0;
+  planter.slot.fill(0);
+  for(const f of variants){
+    if(f===planter)continue;
+    const setup=f.tag==='grape*'||f.tag==='dragonfruit*'||f.k==='pineapple';
+    const follow=fighters[f.k].moves.some(a=>a.power&&a.windup>=.45&&
+      (a.pierce||a.kind==='wave'||a.kind==='blast'));
+    const synergy=setup?.015:follow?.008:.002;
+    f.partner[planter.i]=planter.partner[f.i]=synergy;
+    f.ally[planter.i]=planter.ally[f.i]=synergy*.25;
+    for(const [from,to] of [[planter,f],[f,planter]]){
+      const attacks=fighters[from.k].moves.filter(a=>a.power);
+      const advantage=attacks.reduce((sum,a)=>sum+multiplier(from.k,to.k,a)-1,0)/attacks.length;
+      from.counter[to.i]=.02*advantage;
+      from.opening[to.i]=.04*advantage;
+    }
   }
   const permutations=a=>a.length?a.flatMap(i=>permutations(a.filter(j=>i!==j)).map(rest=>[i,...rest])):[[]];
   const orders=permutations([0,1,2,3,4]);
@@ -4056,7 +4149,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v13';
+  const opening='coin-v14';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -6270,6 +6363,7 @@ globalThis.Attacks = (() => {
     citrus: palette(0xb64512,0xff860a,0xffd917,0xffff99),
     berry: palette(0x143d93,0x2583ec,0x39baff,0xbaffff),
     vine: palette(0x115640,0x1eac47,0x8dd224,0xe7ff6a),
+    passion: palette(0x45144b,0x8431aa,0xd676ff,0xffecff),
     wild: palette(0x261045,0x6930c5,0xcd43ff,0xffacff),
     pitaya: palette(0x6f0a5e,0xf51073,0xff76ba,0xfde7fb),
     shell: palette(0x0a4755,0x009d93,0x3ce3bd,0xbffff1),
@@ -6284,13 +6378,14 @@ globalThis.Attacks = (() => {
   const husk = palette(0x763923,0xb65e2d,0xfff2cd);
   const white = new T.Color(0xfffef2);
   const move = e => Spatial.fighters[e.actor]?.moves[e.move];
-  const tint = e => e.move==='pop'||Spatial.species(e.actor)==='red'?colors.juice:Spatial.species(e.actor)==='purple'?colors.wild:colors[e.element] || colors[move(e)?.element] ||
+  const tint = e => Spatial.species(e.actor)==='passionfruit'&&typeof e.move==='number'?colors.passion:
+    e.move==='pop'||Spatial.species(e.actor)==='red'?colors.juice:Spatial.species(e.actor)==='purple'?colors.wild:colors[e.element] || colors[move(e)?.element] ||
     colors[Spatial.fighters[e.actor]?.element] || colors.citrus;
 
   // Silhouettes follow the move independently of the type palette. Each row
   // matches the four move slots in Spatial.fighters.
   const motifs = {
-    durian:['earth','leaf','spark','leaf'],passionfruit:['leaf','leaf','leaf','leaf'],
+    durian:['earth','leaf','spark','leaf'],passionfruit:['thorn','leaf','leaf','leaf'],
     cherry:['fire','fire','fire','fire'],peach:['leaf','leaf','wind','leaf'],starfruit:['star','star','spark','star'],
     apple:['fire','leaf','fire','fire'],
     pineapple:['spark','spark','ice','spark'],
@@ -6515,11 +6610,27 @@ globalThis.Attacks = (() => {
           lance(q(-1.7),q(1.6),11,colors.vine[2]);
           lance(q(.5),q(1.9),6,colors.sunlight[3]);
           break;
-        case 'passionfruit':
-          bar([s.ox,s.oy,41],o,4,colors.vine[1]);
-          for(const side of [-1,1])lance(q(.5),q(-.6,side*.77),9,colors.vine[3]);
-          spark(o,11,colors.pitaya[2]);
+        case 'passionfruit': {
+          // A gold-tipped thorn with three swept purple barbs. The green
+          // spiral tapers off behind it and never follows the caster.
+          const twist=quiet?0:rotation*.56;
+          lathe(q(-1.65),q(1.25),[0,0,.43,r*.33,1,0],[colors.vine[0],colors.vine[1],p[0]],6,twist);
+          lathe(q(-.16),q(1.58),[0,0,.28,r*.4,1,0],[colors.sunlight[2],white,colors.sunlight[1]],6,twist);
+          for(let i=0;i<3;i++){
+            const a=twist+i*TAU/3;
+            const fin=q(-1.05,.91*cos(a),.91*sin(a));
+            lathe(q(.48),fin,[0,0,.53,r*.31,1,0],[p[1],p[2],p[3]],5,a,1,.56);
+            if(quiet)continue;
+            let tail=fin;
+            for(let j=1;j<=8;j++){
+              const f=j/8,u=a+f*4;
+              const pos=q(-1.05-min(s.distance/r,4)*f,.91*cos(u),.91*sin(u));
+              bar(tail,pos,3.1*(1-.75*f),colors.vine[i===2?3:1],.93*(1-f*.9));
+              tail=pos;
+            }
+          }
           break;
+        }
         case 'starfruit':
           for(let i=0;i<5;i++){
             const a=rotation+i*TAU/5;
@@ -7136,6 +7247,139 @@ globalThis.Attacks = (() => {
       }
     }
 
+    // Two whorls of folded petals, a striped corona and five gold stamens.
+    // A closed bud uses the same joints as a fully opened flower.
+    function passionFlower(o,r,open,alpha=1){
+      if(r<2||alpha<.03)return;
+      const p=colors.passion,gold=colors.sunlight;
+      const out=alpha===1?core:mist;
+      const reach=.26+.74*open, rise=.8-.7*open;
+      for(let i=0;i<10;i++){
+        const a=i*PI/5,front=i%2,x=front?.93:1;
+        const base=polar(o,a,.07*r,front*r*.035);
+        const tip=polar(o,a,x*r*reach,r*(rise+.09*front));
+        const mid=polar(o,a,.54*r*reach,r*(.47*rise+.11*front+.05));
+        const ridge=up(mid,-r*.08);
+        for(const sign of [-1,1]){
+          const side=polar(o,a+sign*.46,.68*r*reach,r*(rise*.68+.11*front+.15));
+          const edge=polar(o,a+sign*.17,.92*r*reach,r*(rise+.09*front+.05));
+          out.tri(base,ridge,side,p[front],alpha,p[1+front]);
+          out.quad(ridge,side,edge,tip,p[1+front],alpha,p[2+front]);
+        }
+      }
+      if(open<.34)return;
+      const h=up(o,r*(.16+.44*(1-open)));
+      ring(h,.44*r,.22*r,p[0],alpha);
+      for(let i=0;i<20;i++){
+        const a=i*PI/10;
+        const start=polar(h,a,.17*r,.025*r),mid=polar(h,a,.38*r,.09*r);
+        out.tri(start,polar(h,a+.16,.18*r,.02*r),mid,p[2],alpha,white);
+        out.tri(mid,polar(h,a+.13,.37*r,.09*r),polar(h,a+.05,r*(i%2?.53:.61),.14*r),white,alpha,p[3]);
+      }
+      const head=up(h,r*.15);
+      gem(head,r*.14,gold[2],alpha);
+      for(let i=0;i<5;i++){
+        const tip=polar(head,i*TAU/5,r*.23,r*.13);
+        bar(head,tip,r*.026,gold[3],alpha);
+        gem(tip,r*.065,gold[2],alpha);
+      }
+    }
+
+    function petals(o,r,f){
+      if(quiet||f>=1)return;
+      for(let i=0;i<10;i++){
+        const a=i*TAU/10+.45*f;
+        const q=polar(o,a,r*(.44+.68*f),r*(.18+pulse(f)*(.43+.36*noise(i))));
+        const size=min(14,r*.2)*(1-f);
+        if(i%3===0)spark(q,size,colors.sunlight[2]);
+        else leaf(q,[cos(a+f*5),sin(a+f*5)],size,colors.passion);
+      }
+    }
+
+    function flowerBurst(e,age){
+      const o=at(e,6),r=e.radius||move(e).radius,p=colors.passion;
+      const teleport=e.kind==='teleport';
+      if(age<0){
+        if(teleport)return;
+        const charge=quiet?.6:clamp(1+age/13);
+        ring(o,r,4,p[0],.8);
+        ring(up(o,1),r,2,colors.sunlight[2],.9,-PI/2,TAU*charge);
+        passionFlower(o,16+18*charge,.14);
+        return;
+      }
+      if(age>=18)return;
+      const f=age/18,h=1-f,fade=clamp(h*1.6);
+      const spread=quiet?1:1-Math.pow(1-clamp(f*2.7),3);
+      ring(o,r,5,p[0],fade*.8);
+      ring(up(o,1),r,2,colors.sunlight[3],fade);
+      passionFlower(up(o,3),r*(.45+.5*spread),spread,fade);
+      petals(o,r,f);
+      if(teleport){
+        const old=[e.ox,e.oy,5];
+        ring(old,45,6*h,p[3],.84);
+        passionFlower(old,55*h,quiet?.7:h,fade);
+      }
+    }
+
+    function briarWard(o,r){
+      const vine=colors.vine,spin=quiet?0:.025*t;
+      ring(o,r,5,vine[0]);
+      for(let i=0;i<5;i++){
+        const a=TAU*i/5+spin;
+        let left,right;
+        for(let j=0;j<=6;j++){
+          const f=j/6,h=pulse(f);
+          const v=polar(o,a+f*1.25,r*(.82+.24*h),8+52*f);
+          const w=up(v,8+10*h);
+          if(j){
+            mist.quad(left,v,w,right,vine[1],.4,vine[3],.13);
+            bar(left,v,3,vine[0]);
+            bar(up(left,2),up(v,2),1.7,vine[2]);
+          }
+          if(j===2||j===4)lance(v,polar(v,a+1,13,19),5,vine[3]);
+          left=v;right=w;
+        }
+        passionFlower(left,16,.38);
+      }
+    }
+
+    function bloomEvent(e,age,units){
+      if(age<0||age>=15)return;
+      const f=age/15,h=1-f,p=colors.passion,o=at(e,6);
+      if(e.kind==='bloom'){
+        ring(o,quiet?67:44+48*f,7*h,colors.sunlight[3],.85);
+        passionFlower(o,quiet?68:51+32*f,1,clamp(2*h));
+        petals(o,76,f);
+      }else if(e.kind==='bud'){
+        ring(o,quiet?45:82-38*f,5*h,p[3],.91);
+      }else if(e.kind==='wardBreak'){
+        ring(o,55+29*f,9*h,colors.vine[3],.87);
+        petals(up(o,31),73,f);
+      }else if(e.kind==='ward'&&!quiet&&e.actor!==e.target&&units[e.actor]){
+        const a=at(units[e.actor],42),b=at(units[e.target]||e,38);
+        const tip=up(between(a,b,clamp(f*1.6)),36*pulse(clamp(f*1.6)));
+        spark(tip,16*pulse(f),colors.sunlight[3]);
+        if(f<.64)passionFlower(tip,20,.45);
+      }
+    }
+
+    function bloomStatus(u){
+      if(!u?.hp)return;
+      const o=at(u,6);
+      if(u.ward)briarWard(o,Spatial.radius(u)+22);
+      if(!u.bud)return;
+      const r=Spatial.radius(u)+11;
+      ring(o,r,5,colors.passion[0]);
+      ring(up(o,1),r-1,2,colors.sunlight[2]);
+      for(let i=0;i<3;i++){
+        const a=i*TAU/3+(quiet?0:t*.022);
+        const point=polar(o,a,r,2);
+        leaf(point,[cos(a),sin(a)],12,colors.vine);
+        passionFlower(up(point,3),17,.45);
+        gem(up(point,15),4,colors.sunlight[2]);
+      }
+    }
+
     function aura(u,key,events) {
       if(!u.hp)return;
       const o=at(u,5);
@@ -7144,7 +7388,6 @@ globalThis.Attacks = (() => {
         ring(o,58,7,colors.sunlight[2],1,0,TAU*(u.stored||1)/75);
         guard(o,colors.shell,.76);
       }
-      if(u.entangled)ring(up(o,12),39,6,colors.vine[2]);
       if(u.splitShield||u.callImmune)guard(o,colors.sunlight,.51);
       else if(u.guard)guard(o,colors.guard,1);
       else if(u.barrier) {
@@ -7296,12 +7539,7 @@ globalThis.Attacks = (() => {
         return;
       }
       const p=tint(e);
-      if(age>=0&&age<7&&(move(e)?.lifeline&&e.kind==='buff'||move(e)?.hook&&e.kind==='push')&&units[e.actor]&&units[e.target]){
-        const a=at(units[e.actor],38),b=at(units[e.target],38);
-        bar(a,b,5,colors.vine[0]);
-        bar(up(a,3),up(b,3),3,colors.vine[3]);
-        ring(b,37,5,colors.heal[2]);
-      }
+      if(e.kind==='bud'||e.kind==='bloom'||e.kind==='ward'||e.kind==='wardBreak')return bloomEvent(e,age,units);
       if(e.kind==='bounce'||e.kind==='gate'){
         if(age>=0&&age<8)spark(at(e,38),32*(1-age/8),colors.sunlight[3]);
         return;
@@ -7325,6 +7563,7 @@ globalThis.Attacks = (() => {
       }
       const dragon=!!units[e.actor]?.dragon;
       if(e.kind==='blast'||e.kind==='teleport') {
+        if(Spatial.species(e.actor)==='passionfruit')return flowerBurst(e,age);
         if(age<16)blast(e,p,age,e.radius||move(e).radius,e.kind==='teleport',dragon);
         return;
       }
@@ -7444,11 +7683,6 @@ globalThis.Attacks = (() => {
         solar(s,d,s.fromSun?colors.sunlight:p,t-s.born);
       } else if(s.kind==='dash'){
         const current=units[s.actor]?at(units[s.actor],43):pos;
-        if(Spatial.species(s.actor)==='passionfruit'){
-          const anchor=along([s.ox,s.oy,8],d,s.range);
-          bar(current,anchor,4,colors.vine[1]);
-          ring(anchor,24,5,colors.vine[3]);
-        }
         wake(current,d,min(217,distance),dragon?r*1.58:r,p,s,true);
         rush(s,p,current,d,dragon?r*1.54:r);
         if(dragon)for(const side of [-1,1]) {
@@ -7477,29 +7711,13 @@ globalThis.Attacks = (() => {
     }
     function devices(board){
       for(const f of board.fields||[]){
-        const [a,b]=f.spots,o=at(a,5),team=f.side?colors.juice:colors.berry;
-        if(b){
-          const end=at(b,5);
-          for(const pt of [o,end]){
-            ring(pt,24,6,team[1]);
-            bar(pt,up(pt,36),7,colors.vine[0]);
-            spark(up(pt,37),13,team[2]);
-          }
-          bar(up(o,17),up(end,17),6,colors.vine[0]);
-          bar(up(o,21),up(end,21),3,colors.vine[3]);
-          const count=Math.ceil(hypot(a.x-b.x,a.y-b.y)/38);
-          for(let j=1;j<count;j++){
-            const pt=between(o,end,j/count);
-            lance(up(pt,15),shift(pt,j%2?9:-9,0,35),6,colors.pitaya[2]);
-          }
-        }else{
-          ring(o,165,165,colors.vine[0],.3);
-          ring(up(o,1),165,5,team[1]);
-          for(let j=0;j<13;j++){
-            const pt=polar(o,j*2.4,145*sqrt((j+.5)/13),3);
-            ring(pt,10+4*sin(t*.12+j),3,colors.vine[2],.85);
-            spark(up(pt,10+6*sin(t*.15+j)),7,colors.vine[3]);
-          }
+        const o=at(f.spots[0],5),team=f.side?colors.juice:colors.berry;
+        ring(o,165,165,colors.vine[0],.3);
+        ring(up(o,1),165,5,team[1]);
+        for(let j=0;j<13;j++){
+          const pt=polar(o,j*2.4,145*sqrt((j+.5)/13),3);
+          ring(pt,10+4*sin(t*.12+j),3,colors.vine[2],.85);
+          spark(up(pt,10+6*sin(t*.15+j)),7,colors.vine[3]);
         }
       }
       for(const b of board.bombs||[]){
@@ -7524,8 +7742,14 @@ globalThis.Attacks = (() => {
       t=tick;
       quiet=!!reduced;
       devices(board);
+      // Mirror visible effects across decoys, just like their health displays.
+      for(const key in units){
+        const u=units[key],owner=u.clone&&units[u.clone];
+        bloomStatus(owner?{...owner,x:u.x,y:u.y}:u);
+      }
       for(const key in units){
         const u=units[key];
+        if(!frames)continue;
         if(u.rotten && u.hp && frames)coreTrail(u,key,frames);
         aura(u,key,events);
       }
@@ -7806,9 +8030,25 @@ const Court = (()=>{
     if(twin)trace(center,'#713719aa',4,[8,7]);
     trace(center,color,2,[8,7]);
   }
+  function bloomMarker(spot,a,i,preview=false,valid=true){
+    const zone=arc(spot,a.radius);
+    const dark=valid?'#50116c':'#7e1d33';
+    const color=!valid?'#ff8774':i===0?'#ffe77b':'#ffc3ff';
+    const dash=preview?[6,5]:[];
+    trace(zone,dark,4,dash,valid?'#961caa38':'#dc242632');
+    trace(zone,color,2,dash);
+    const center=screen(spot,5);
+    for(let k=0;k<5;k++){
+      const angle=Math.PI*(.4*k-.5);
+      dot(shift(center,{x:Math.cos(angle),y:Math.sin(angle)},7),4,color,dark);
+    }
+    dot(center,4,'#ffc449',dark);
+    const at=i===0?a.windup:a.secondWindup;
+    label(at.toFixed(1)+'s',{x:center.x,y:center.y+(i===0?-22:22)},limit(16*scale,12,19),color);
+  }
   function swarmMarkers(spots,a){
-    if(a?.web&&spots.length===2)trace(spots.map(p=>screen(p,4)),'#a6ff47',5);
     spots.forEach((p,i)=>{
+      if(a?.twinBloom)return bloomMarker(p,a,i);
       if(a?.spots)trace(arc(p,a.radius),'#fff18b',2,[5,4],'#fff18b24');
       trace(arc(p,37.5),'#142138',5,[],'#9de5ff66');
       trace(arc(p,37.5),'#eafcff',2);
@@ -7829,6 +8069,14 @@ const Court = (()=>{
   function trajectory(cmd,color,aiming=false){
     if(cmd.spots){swarmMarkers(cmd.spots,Spatial.move(model.state,cmd.actor,cmd.move));return}
     const u=model.state.units[cmd.actor];
+    if(cmd.target&&Spatial.move(model.state,cmd.actor,cmd.move)?.ward){
+      const ally=model.state.units[cmd.target],r=Spatial.radius(ally)+22;
+      const target=arc(ally,r);
+      trace(target,'#3e165c',5,[],'#a1faab35');
+      trace(target,'#d5ff7c',2,[7,4]);
+      label('Ward',screen(ally,-20),limit(16*scale,12,19),'#d5ff7c');
+      return;
+    }
     if(!u||!cmd.aim)return;
     if(cmd.move==='crowd'){
       const point=Spatial.limit(cmd.aim,cmd.aim,0);
@@ -7956,8 +8204,11 @@ const Court = (()=>{
       if(mode==='aim'&&(index==='swarm'||Spatial.move(state,actor,index)?.spots)){
         const a=Spatial.move(state,actor,index);
         swarmMarkers(model.spots,a);
-        if(a.web&&hover&&model.spots.length)trace([screen(model.spots[0],4),screen(hover,4)],'#bbff57',4,[8,4]);
-        if(hover)trace(arc(hover,a.radius||37.5),Spatial.validSpot(model.spots,hover,a.gate?110:75)?'#fff34e':'#ff624e',2,[5,4]);
+        if(hover){
+          const valid=Spatial.validSpot(model.spots,hover,a.gate?110:75);
+          if(a.twinBloom)bloomMarker(hover,a,model.spots.length,true,valid);
+          else trace(arc(hover,a.radius||37.5),valid?'#fff34e':'#ff624e',2,[5,4]);
+        }
       }else if(mode==='aim')trajectory(aimingOrder(),'#fff34e',true);
     }
     ink.restore();
@@ -8125,6 +8376,15 @@ const Court = (()=>{
   function floatingText(e,t){
     if(e.kind==='hit'&&e.target?.includes('#'))return;
     const q=phase(t), hit=e.kind==='hit'||e.kind==='burn', ko=e.kind==='ko';
+    if(e.kind==='bloom'||e.kind==='wardBreak'){
+      const v=screen(e,56),burst=e.kind==='bloom';
+      const text=burst?(Spatial.fighters[e.actor]?.moves[e.move]?.refreshBloom?'STEP READY':'BLOOM'):'WARD';
+      const size=limit(18*scale,12,25);
+      ink.globalAlpha=phase((1-q)*4);
+      label(text,{x:limit(v.x,size*3,width-size*3),y:limit(v.y-44*q-size*1.6,14,height-12)},size,burst?'#ffeb79':'#ceff88');
+      ink.globalAlpha=1;
+      return;
+    }
     const amount=e.damage||0;
     const message=e.kind==='crowd'?'JOINED!':e.kind==='retreat'?'RETREAT':e.kind==='popClone'?'POP!':e.kind==='divide'?'DIVIDE!':e.kind==='shatter'?'LAST STAND':e.kind==='sunBreak'?'SUN BROKEN':e.kind==='revert'?'FORM LOST'+(amount?' −'+amount:''):ko?e.linked?'LINK K.O.!':'K.O.!':hit?'−'+amount:e.kind==='heal'?'+'+(-amount):e.kind==='miss'?'MISS':e.kind==='dodge'?'DODGE':e.kind==='buff'?e.effect?.toUpperCase():null;
     if(message){
@@ -8172,7 +8432,7 @@ const Court = (()=>{
     poses(units);
     positionSuns(units);
     if(run)attacks.render(units,list,run.events,run.time,slow,run.frames[Math.min(run.lastTick,Math.floor(run.time))],run.frames);
-    else attacks.render({},[],[],slow?0:clock*30,slow,model.state);
+    else attacks.render(units,[],[],slow?0:clock*30,slow,model.state);
     renderer.render(scene,camera);
     displayUnits(units);
     if(run){
@@ -8740,7 +9000,7 @@ const Court = (()=>{
   function blockedSkill(k,i){
     const a=move(k,i);
     if(a?.detonate&&!state.bombs?.some(b=>b.key===k))return 'No bombs placed';
-    if(a?.target==='partner'&&active(player).length<2)return 'Needs an ally';
+    if(a?.target==='partner'&&!a.selfAllowed&&active(player).length<2)return 'Needs an ally';
     return '';
   }
   function pick(p){
@@ -8859,6 +9119,7 @@ const Court = (()=>{
         '<button data-move="dragon" class="dragon-trigger" '+(blocked?'disabled title="Cancel all switch orders first."':'title="Ultimate · Dragon Form (F)"')+'>'+icon('dragon')+'Dragon Form</button>':
         suns?'<button data-move="suns" class="dragon-trigger sun-trigger" title="Ultimate · Twin Suns (F)">'+icon('suns')+'Twin Suns</button>':'';
       const linked=linkedOrder(actor);
+      const seeded=active(1-player).some(k=>unit(k).bud);
       const detail=u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':
         Spatial.canDivide(state,actor)?'Split now for '+Spatial.splitHP(u.hp)+' HP each. Invincible this turn.':
         u.mini?(u.lost?'Strength in Numbers · '+Spatial.grapeBonus(u)+'.':'One shared slot. Mini grapes cannot switch.'):u.shattered?'Last Stand active. Shell Bash hits 50% harder. No healing.':
@@ -8868,6 +9129,8 @@ const Court = (()=>{
         u.twinReady?(u.sun?'Use slot 4 this turn to choose a firing mode.':'Sun destroyed. Slot 4 fires one beam.'):
         suns?(movingFoe?'Red paths show enemy plans.':'Twin Suns blocks 50% damage and sets up two beams.'):
         available?(dest?'Choose an action.':'Tap the field to move.'):isFruit&&u.ultimate&&!u.dragonSpent?'Dragon Form needs a partner.':
+        seeded?'Hit a seeded foe for +'+Spatial.bloom.bonus+' power and '+Spatial.bloom.heal+' HP. Guard blocks the bloom.':
+        species(actor)==='passionfruit'?'Plant seeds before your teammates hit. Briar Ward can protect you, too.':
         dest?'Choose an action or tap the field to change course.':movingFoe?'Tap the field to move, then choose an action. Red paths show enemy plans.':'Tap the field to move, then choose an action. Pick an action first to stay put.';
       const callHint=canCall?(options().length?'Immune on activation. Call a reserve for three turns.':'A teammate already claimed the last reserve.'):
         crowd?(crowd.turns===1?'Last turn for ':crowd.turns+' turns left for ')+name(crowd.key)+'. Protect Pear.':'';
@@ -8876,7 +9139,7 @@ const Court = (()=>{
         const m=move(actor,i),cd=cooldown(actor,i);
         const power=displayedPower(actor,m);
         const blocked=blockedSkill(actor,i);
-        const meta=blocked||(cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
+        const meta=blocked||(cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
         return `<button class="skill${m.twin?' twin-ready':''}" data-move="${i}" ${cd||blocked?'disabled':''} aria-label="${m.name}. ${m.element} ${meta}. ${m.desc}">
           ${art(actor,i)}<span><b>${m.name}</b><small>${meta}</small></span><kbd>${i+1}</kbd></button>`;
       }).join('')+'<div class="aux">'+['dodge','guard','swap'].map(i=>{
@@ -8895,7 +9158,8 @@ const Court = (()=>{
       choices.innerHTML='<div class="aim-info">'+portrait(reserve)+'<div><b>'+name(reserve)+' · '+unit(reserve).hp+' HP</b><small>Pear is immune this turn. Your reserve joins for the next three turns.</small></div></div>'+action('back','Back');
     }else if(phase==='aim'&&move(actor,index)?.spots){
       const a=move(actor,index);
-      title(a.name+' · Place '+(spots.length+1)+' of '+a.spots,'Tap the court. Leave '+(a.gate?110:75)+' units between spots.');
+      if(a.twinBloom)title('Twin Bloom · '+(spots.length?'1.3s':'0.5s'),spots.length?'Place the second burst at least 75 units away.':'Place the first burst. Overlap both circles for a combo.');
+      else title(a.name+' · Place '+(spots.length+1)+' of '+a.spots,'Tap the court. Leave '+(a.gate?110:75)+' units between spots.');
       choices.innerHTML='<div class="aim-info">'+art(actor,index)+'<div><b>'+a.name+'</b><small>'+a.desc+'</small></div></div>'+(spots.length?action('undo-spot','Undo'):'')+action('back','Back');
     }else if(phase==='aim'&&index==='swarm'){
       title('Place Strawberry '+(spots.length+1)+' of 5','The real one teleports to a random spot.');
@@ -8905,6 +9169,7 @@ const Court = (()=>{
       const text={dodge:'Tap where to dodge',teleport:'Tap a landing point',wave:'Aim the wave',beam:'Aim the beam',projectile:'Aim the shot',dash:'Pick a dash endpoint',blast:'Place the blast'}[m.kind];
       const hint={dodge:'The larger circle shows your boosted range.',teleport:'The impact hits enemies inside the landing circle.',wave:'Tap anywhere to send a wave through the cone.',beam:'Tap anywhere to fire through everything in that line.',projectile:'Tap any point on the field. Lead a moving target.',dash:'Tap a point on the field to dash there.',blast:'Tap the ground where you expect the enemy to be.'}[m.kind];
       if(index==='suns')title('Place your sun','Tap the court. Enemies can break it by crossing its ring.');
+      else if(m.refreshBloom)title('Land Petal Step','Hit a seeded enemy to reset the cooldown.');
       else if(staggered)title(firstAim?'Aim the sun · 2/2':'Aim Pineapple · 1/2',firstAim?'Tap where the second beam should pass at 1.8s.':'Tap where the first beam should pass at 0.6s.');
       else if(m.twin&&unit(actor).sun)title('Aim both beams','Tap where the two beams should cross at 0.6s.');
       else if(m.twin)title('Aim Solar Beam','The sun broke. Only Pineapple fires.');
@@ -8921,9 +9186,9 @@ const Court = (()=>{
     if(phase==='swap'){
       const ally=move(actor,index)?.target==='partner';
       if(index==='crowd')title('Three’s a Crowd','Choose a reserve for the next three turns.');
-      else if(ally)title(move(actor,index).name,'Choose an active ally.');
+      else if(ally)title(move(actor,index).name,move(actor,index).selfAllowed?'Protect yourself or a teammate. Heal 18 HP and block 60% of one hit.':'Choose an active ally.');
       else title('Switch '+name(actor),'Your substitute enters at the current spot.');
-      choices.innerHTML=(ally?active(player).filter(k=>k!==actor):options()).map(k=>`<button class="slot" data-target="${k}">${formPicture(k)}<span><b>${name(k)}</b><small>${unit(k).dragon?'Dragon Form':cap(fighters[k].element)} · ${unit(k).hp} HP</small></span></button>`).join('')+action('back','Back');
+      choices.innerHTML=(ally?active(player).filter(k=>k!==actor||move(actor,index).selfAllowed):options()).map(k=>`<button class="slot" data-target="${k}">${formPicture(k)}<span><b>${name(k)}</b><small>${unit(k).dragon?'Dragon Form':cap(fighters[k].element)} · ${unit(k).hp} HP</small></span></button>`).join('')+action('back','Back');
     }
     if(phase==='review'){
       const bond=plannedPartner();
@@ -8933,7 +9198,7 @@ const Court = (()=>{
         const c=cmds[k],m=move(k,c.move);
         const walk=Math.round(Math.hypot(c.dest.x-unit(k).x,c.dest.y-unit(k).y));
         const twin=hasTwin(k,c.move);
-        const info=c.move==='crowd'?name(c.target)+' at '+coord(c.aim):c.move==='swarm'?'5 positions set':c.move==='divide'?Spatial.splitHP(unit(k).hp)+' HP each · Invincible':c.move==='dragon'?'Link with '+name(bond):c.spots?c.spots.length+' positions set':c.target?(m.target==='partner'?'With ':'Send in ')+name(c.target):(walk?'Move '+walk:'Hold position')+(c.aim?(c.move==='suns'?' · Sun at ':' · Aim ')+coord(c.aim):'');
+        const info=c.move==='crowd'?name(c.target)+' at '+coord(c.aim):c.move==='swarm'?'5 positions set':c.move==='divide'?Spatial.splitHP(unit(k).hp)+' HP each · Invincible':c.move==='dragon'?'Link with '+name(bond):m.twinBloom?'0.5s + 1.3s':c.spots?c.spots.length+' positions set':c.target?(m.ward?'Protect ':m.target==='partner'?'With ':'Send in ')+name(c.target):(walk?'Move '+walk:'Hold position')+(c.aim?(c.move==='suns'?' · Sun at ':' · Aim ')+coord(c.aim):'');
         return `<button class="slot${twin?' twin-order':''}" data-edit="${k}">${c.move==='dragon'?portrait('dragon'):formPicture(k)}<span><b>${twin?fireName(c.sunAim):m.name}</b><small>${info}${c.sunAim?' · Sun '+coord(c.sunAim):''}</small></span>${icon('edit')}</button>`;
       }).join('')+action('go',online||mode==='local'&&!player?'Lock in':'Battle!','btn main');
     }
@@ -8988,7 +9253,8 @@ const Court = (()=>{
       const soundType={orchard:'flame',tropical:'flame',vine:'leaf',citrus:'volt',berry:'frost',shell:'frost',wild:'shade'};
       const spec={element:soundType[event.element||fighters[event.actor].element],direction:teams[0].includes(sim.frames[0].units[event.actor]?.mini||event.actor)?1:-1,kind,
         to:[{damage:event.damage||0,ko:event.ko}]};
-      if(event.kind==='swarm'||event.kind==='crowd')Sound.ui('lock');
+      if(event.kind==='bloom')Sound.hit({...spec,element:'leaf',kind:'support'});
+      else if(event.kind==='swarm'||event.kind==='crowd')Sound.ui('lock');
       else if(event.kind==='divide')Sound.sun(false,event.x);
       else if(event.kind==='shatter'||event.kind==='needles')Sound.sun(true,event.x);
       else if(event.kind==='dragon')Sound.dragon();
@@ -9047,7 +9313,7 @@ const Court = (()=>{
   }
   function moveCard(a,remaining=0){
     return `<div class="entry">${mark(a)}<div><b>${a.name}</b> <span class="type-label">${cap(a.element)} · ${cap(a.category)}</span>
-     <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.count?' × '+a.count:'')+' · ':''}${a.range?a.range+' range · ':''}${Number(a.windup.toFixed(2))}s cast · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
+     <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.twinBloom?' × 2':a.count?' × '+a.count:'')+' · ':''}${a.twinBloom?'125 radius · 0.5s / 1.3s':(a.range?a.range+' range · ':'')+Number(a.windup.toFixed(2))+'s cast'} · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
   }
   function formData(id,mini){
     if(id==='grape'){
@@ -9152,7 +9418,8 @@ const Court = (()=>{
          const factor=u?Spatial.grapeFactor(u)*Spatial.physicalFactor(k,u,m):1;
          return moveCard(factor===1?m:{...m,power:Math.round(m.power*factor)},u?.cd[i]);
        }).join('')}
-       ${beam?moveCard(beam):''}</div>`;
+       ${beam?moveCard(beam):''}
+       ${species(k)==='passionfruit'?'<h3>Combos</h3><p>Overlap both bursts of Twin Bloom for 27 + 27 + 16 = <b>70 power</b> before defenses and type bonuses. The first burst must seed the target.</p><p>Seed a line before Solar Beam, let a wounded mini grape trigger a seed to recover 10 HP, or give a transformed Dragonfruit 32 extra power. Each seed triggers once. Burn, poison, field damage and knockout effects leave seeds intact.</p>':''}</div>`;
   }
   function inspect(k){
     const owner=unit(k)?.mini||Court.frameUnits()?.[k]?.mini||k;

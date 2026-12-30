@@ -108,7 +108,7 @@ Each fruit has one family. Teams can include several members of a family and one
 | Family | Fruits | Strong against | Resisted by | Team strategy |
 |---|---|---|---|---|
 | Orchard | Apple, Pear, Peach | Vine, Tropical | Shell, Citrus | Control close fights with contact bonuses and partner support. |
-| Vine | Grape, Watermelon, Passionfruit | Tropical, Berry | Citrus, Orchard | Control distance with hooks, traps and long shots. |
+| Vine | Grape, Watermelon, Passionfruit | Tropical, Berry | Citrus, Orchard | Seed targets, soak up damage and strike from range. |
 | Tropical | Pineapple, Mango | Berry, Wild | Orchard, Vine | Set up a strong second turn with charge or burn. |
 | Berry | Blueberry, Strawberry, Cherry | Wild, Shell | Vine, Tropical | Control space with team healing or delayed blasts. |
 | Wild | Dragonfruit, Kiwi, Starfruit | Shell, Citrus | Tropical, Berry | Exploit marks, timing and unusual attack angles. |
@@ -124,7 +124,8 @@ The symbol shape identifies a move’s category. Its color identifies its elemen
 | Effect | What changes |
 |---|---|
 | Power | Deal 50% more damage for the next two turns. |
-| Entangled | Tendril Hook cuts movement range by 25% next turn. Lifeline clears it. |
+| Seeded | Your next unguarded direct hit taken gains 16 power. The attacker heals 10 HP. Seeds expire at the end of the following turn. |
+| Briar Ward | Cut the next direct hit this turn by 60% and seed the attacker. |
 | Counter Stance | Durian prevents 60% of incoming damage. The ring shows how far the return wave reaches. |
 | Barrier | Take 35% less damage through the next turn. Blossom Swap grants 50% for the current turn. Twin Suns grants 50% through the next turn. Only the strongest active barrier applies. |
 | Weak | Deal 30% less damage from impact through the next turn. |
@@ -153,7 +154,7 @@ Slots 1 and 3 take the flanks. Slot 2 starts further forward in the center. Slot
 | Ability | How it works with three starters |
 |---|---|
 | Team support | Blueberry’s heals, Avocado’s Leaf Shield, Lime’s Tailwind and Mango’s Soot Veil affect every active ally, including Pear’s guest and each mini grape. Decoys and benched fruits receive none. Peach heals all teammates within 340 units and itself once. |
-| Single-ally support | Pick one teammate for Sweet Embrace, Blossom Swap or Lifeline. The effect follows that slot if the target switches. If Grape splits that turn, Purple receives the assist. |
+| Single-ally support | Pick one teammate for Sweet Embrace or Blossom Swap. Briar Ward can protect yourself or a teammate. The effect follows that slot if the target switches. If Grape splits that turn, Purple receives the assist. |
 | Shots and areas | Ordinary shots still stop at the first enemy. Piercing attacks and Twin Suns can cross every foe in a line. Waves, blasts, mines and fields check every eligible target. Coconut’s 16 needles travel individually. |
 | Dragon Form | Choose one of the other starters to share the 25% bonuses and linked knockout. The third fighter survives the link breaking. No ally can switch or be forced out while the link holds. |
 | Three’s a Crowd | One extra reserve makes four active fighters for three turns. That fruit cannot be used for another substitution on the same turn. |
@@ -174,7 +175,7 @@ Give every active fighter a separate order for the **next three full turns**. Pe
 
 At expiry or when Pear falls, the reinforcement returns to its place on the bench with any damage taken. If the reinforcement falls, its temporary slot closes and the knockout is permanent. Normal replacements still apply. When regular positions outnumber the other survivors, the guest fills a vacant position.
 
-Try calling Cherry beside Passionfruit for a hook into mines. A wounded team can bring in Blueberry to heal all regular fighters.
+Try bringing in Passionfruit to seed a line of opponents before a teammate’s wave. A wounded team can bring in Blueberry to heal all regular fighters.
 
 ### Clone Swarm
 
@@ -267,7 +268,7 @@ Both fighters stay on the field from activation until one of them falls. Nobody 
 | [Peach](#peach) | Enchanter | Orchard | 105 | 175 | 190 | 295 |
 | [Starfruit](#starfruit) | Trickster | Wild | 92 | 230 | 245 | 380 |
 | [Durian](#durian) | Sentinel | Shell | 145 | 135 | 150 | 233 |
-| [Passionfruit](#passionfruit) | Grappler | Vine | 106 | 185 | 205 | 318 |
+| [Passionfruit](#passionfruit) | Cultivator | Vine | 112 | 210 | 215 | 333 |
 
 Cast times use seconds from the start of the turn. Cooldowns use full turns. Range, radius and speed use court units. Power for a volley is per projectile. A dash or shot can connect if its path comes within the listed radius plus the target’s body radius (32 units normally, 52 in Dragon Form).
 
@@ -693,22 +694,24 @@ Cast times use seconds from the start of the turn. Cooldowns use full turns. Ran
 
 ### Passionfruit
 
-**Grappler** · Vine · 106 HP · 185 speed · 205 move range
+**Cultivator** · Vine · 112 HP · 210 speed · 215 move range
 
-**Entangled** · Pulling an enemy with Tendril Hook cuts their movement range by 25% next turn.
+**Cross-Pollination** · An attack plants a visible seed on each unseeded enemy it hits. The next direct hit from Passionfruit or a teammate consumes that seed, adds 16 power before multipliers and heals the hitter for 10 HP. A hit that consumes a seed cannot plant another on that enemy.
+
+A seed expires at the end of the following turn. Guard blocks planting and triggering while it holds. Burn, poison, field damage, reflections and knockout effects leave seeds and wards intact. Healing is capped at maximum HP. A shattered Coconut cannot heal.
 
 | Slot | Move | Element | Category | Power | Cast | Range | Cooldown |
 |---|---|---|---|---:|---:|---:|---:|
-| 1 | Tendril Hook | Vine | Ranged | 28 | 0.2s | 990 | 0 |
-| 2 | Grapple Swing | Vine | Movement | 32 | 0.27s | 780 | 1 |
-| 3 | Tangled Web | Vine | Special | 18 | 0.13s | 1150 | 2 |
-| 4 | Lifeline | Vine | Defense | N/A | 0.17s | N/A | 3 |
+| 1 | Thornline | Vine | Ranged | 32 | 0.2s | 1100 | 0 |
+| 2 | Petal Step | Berry | Movement | 38 | 0.33s | 540 | 2 |
+| 3 | Twin Bloom | Vine | Special | 27 × 2 | 0.5s and 1.3s | Court | 2 |
+| 4 | Briar Ward | Vine | Defense | 18 heal | 0.13s | Any active ally or self | 2 |
 
-- **Tendril Hook** · Hook the first foe in your lane and pull them up to 300 units toward you. Guard and Anchored block the pull. (1200 units/s, 23-unit hit radius)
-- **Grapple Swing** · Swing to the selected point and hit every enemy you cross once. (1190 units/s, 37-unit hit radius)
-- **Tangled Web** · Connect two points for this turn and next. The first crossing per enemy each turn deals damage and stops movement. Dodge or teleport across safely.
-- **Lifeline** · Pull an ally up to 600 units toward you, cleanse negative effects and give them a 35% barrier through next turn.
+- **Thornline** · A piercing thorn travels at 1,220 units per second with a 30-unit hit radius. Each foe on the line can be seeded or trigger a bloom.
+- **Petal Step** · Teleport and strike in a 126-unit radius at the destination. Consume any seed on landing to reset the cooldown immediately.
+- **Twin Bloom** · Mark two points at least 75 units apart. Both explosions have a 125-unit radius. Catch an unseeded foe in both bursts for 27 + 27 + 16 = 70 power before modifiers. You can also cover a dodge route with the second burst.
+- **Briar Ward** · Select yourself or one active teammate. Immediately heal 18 HP and cut the next direct hit this turn by 60%. That hit also plants or refreshes a seed on the attacker. The ward expires at turn end even if untouched.
 
-**Court tip** · Pull a foe into a friendly mine cluster or Rotten Ground. Run a tripwire through a target before your partner fires Solar Beam.
+**Court tip** · Fire Thornline before Pineapple’s Solar Beam or plant seeds the turn before a charged shot. A mini grape that triggers a bloom can recover 10 HP. A transformed Dragonfruit doubles the bonus to 32 power before type and defense modifiers. Each seed pays out once, so stagger your attacks.
 
 [Back to fighter guide](#fighter-guide)

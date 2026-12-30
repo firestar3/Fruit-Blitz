@@ -4,6 +4,17 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
+## Passionfruit rework
+
+[Passionfruit](Field%20Manual.md#passionfruit) is now a Vine Cultivator with 112 HP, 210 speed and 215 movement range. **Cross-Pollination** lets you plant seeds that last through the next turn. The next direct hit from your team consumes a seed for 16 extra power and heals the hitter for 10 HP. Guard blocks planting and triggering.
+
+- **Thornline** pierces a line of enemies.
+- **Petal Step** teleports and resets its cooldown when it triggers a seed.
+- **Twin Bloom** bursts at two chosen points at 0.5 and 1.3 seconds. An unseeded enemy caught in both can take 70 power before modifiers.
+- **Briar Ward** heals you or one active teammate for 18 HP. It cuts the next direct hit this turn by 60% and seeds the attacker.
+
+The [Passionfruit comparison](https://firestar3.github.io/Fruit-Blitz/Passionfruit-comparison.html) breaks down the two versions across 10,000 matched Hard vs Hard games per format. Expand the teammate tables to see how often each fruit triggered a seed. [Download the results by starting position](Passionfruit-results.csv) or [by teammate](Passionfruit-teammates.csv).
+
 ## 7v7 draft modifier
 
 Enable **7v7 · 3 starters** before starting a CPU draft. For an online draft, the host enables it before creating a room or manual invite. Both players need this version. The modifier starts off and is available only in shared drafts.
@@ -12,7 +23,7 @@ The opening side picks once, the other picks twice, then the sides alternate unt
 
 Blueberry and other team supports reach all active teammates. Select one ally for targeted assists or Dragon Form. Only the linked pair shares the knockout, but the entire team is locked against switching during the link. Pear can add a fourth fighter. Grape can split to create five separate orders. Strawberry’s copies still mirror one.
 
-### 7v7 rankings
+### 7v7 rankings before the Passionfruit rework
 
 The [interactive tier list](https://firestar3.github.io/Fruit-Blitz/7v7-Tier-list.html) ranks all 26 forms across 100,000 Hard vs Hard games. Select **Starter** or **Bench** to compare lineup roles. The simulations used randomized legal drafts and lineup orders. Each side with an eligible fruit in its first two picks had a 50% chance of equipping one Ultimate. Draws count as half a win.
 
