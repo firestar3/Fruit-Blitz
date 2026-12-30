@@ -6,9 +6,9 @@
 
 ## Start a match
 
-1. Open **Fruit Blitz.html** in a browser with WebGL enabled. The game works offline.
-2. The game opens in [Draft vs CPU](#draft-vs-cpu). Choose the difficulty, press **Start draft** and build a five-fruit team. In **Vs CPU** and **Local 1v1**, each side can use the full roster. Try **Quick pick** for a random five or **Copy P1** to mirror a local opponent.
-3. Check your lineup and any equipped [Ultimate](#ultimates). The first two slots start on the court. Select **Start battle**. Tap the ground to mark a route. Pick an action first if you want to stay put.
+1. [Play Fruit Blitz](https://firestar3.github.io/Fruit-Blitz/) in a browser with WebGL enabled. For offline play, open **Fruit Blitz.html** or the repository’s **index.html**.
+2. The game opens in [Draft vs CPU](#draft-vs-cpu). Choose the difficulty. Leave the modifier off for five fruits or enable **7v7 · 3 starters** for seven. Press **Start draft**. In **Vs CPU** and **Local 1v1**, each side can use the full roster. Try **Quick pick** for a random five or **Copy P1** to mirror a local opponent.
+3. Check your lineup and any equipped [Ultimate](#ultimates). The first two slots start in standard play and the first three start in 7v7. Select **Start battle**. Tap the ground to mark a route. Pick an action first if you want to stay put.
 4. Aim at a point on the ground. Drag to preview, then release to confirm. A tap on a fruit aims at its feet. Drag or hold Shift to aim past it. Repeat for each remaining fighter, including reinforcements and mini grapes. Select any order to revise it, then press **Battle!** to play the turn. With one fighter left, you only need one order.
 
 The CPU plans its turn before you give orders. Only **Easy** shows routes as red dashed lines. Changing difficulty while planning gives the CPU a new plan and keeps your orders.
