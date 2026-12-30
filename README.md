@@ -1,8 +1,22 @@
 # Fruit Blitz
 
-[Play Fruit Blitz](https://firestar3.github.io/Fruit-Blitz/)
+[Play Fruit Blitz](https://firestar3.github.io/Fruit-Blitz/) · [Field manual](Field%20Manual.md) · [7v7 tier list](https://firestar3.github.io/Fruit-Blitz/7v7-Tier-list.html)
 
-Draft five fruits, choose your starting pair, and aim your moves on a shared battlefield. Both teams act at once.
+Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
+
+## 7v7 draft modifier
+
+Enable **7v7 · 3 starters** before starting a CPU draft. For an online draft, the host enables it before creating a room or manual invite. Both players need this version. The modifier starts off and is available only in shared drafts.
+
+The opening side picks once, the other picks twice, then the sides alternate until each has seven different fruits. You can equip an Ultimate only on your own first or second pick. Reorder after the draft to choose three starters and four reserves. Slot 2 plays forward in the center.
+
+Blueberry and other team supports reach all active teammates. Select one ally for targeted assists or Dragon Form. Only the linked pair shares the knockout, but the entire team is locked against switching during the link. Pear can add a fourth fighter. Grape can split to create five separate orders. Strawberry’s copies still mirror one.
+
+### 7v7 rankings
+
+The [interactive tier list](https://firestar3.github.io/Fruit-Blitz/7v7-Tier-list.html) ranks all 26 forms across 100,000 Hard vs Hard games. Select **Starter** or **Bench** to compare lineup roles. The simulations used randomized legal drafts and lineup orders. Each side with an eligible fruit in its first two picks had a 50% chance of equipping one Ultimate. Draws count as half a win.
+
+[Tier chart](7v7-Tier-list.png) · [Rankings CSV](https://firestar3.github.io/Fruit-Blitz/7v7-Tier-list.csv) · [Match log CSV, 25.8 MB](https://firestar3.github.io/Fruit-Blitz/7v7-100000-matches.csv)
 
 ## Play a friend
 
@@ -14,7 +28,7 @@ After a balance update, refresh the game on both devices before connecting. If y
 
 In both online and CPU drafts, each player can equip one Ultimate on their own first or second pick. To take a crowned fruit in its regular form, choose **Save for pick 2** on pick one or **Skip Ultimate** on pick two. After two picks without a crown, you can still draft any available fruit, but you play the match without an Ultimate.
 
-Set your starting pair and bench before locking your lineup. Each turn, the two sets of orders stay private until both players lock in.
+Set your starters and bench order before locking your lineup. Each turn, the two sets of orders stay private until both players lock in.
 
 Room codes are easy to guess. Only play with people you trust. PeerJS Cloud introduces the browsers, which use a direct WebRTC connection for the match. The other player may see your IP address. If the room service is unavailable, choose **Use manual pairing** to exchange connection details yourself. Some networks block direct connections.
 
