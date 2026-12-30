@@ -1203,7 +1203,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const strong=Object.fromEntries(Object.entries(families).map(([id,f])=>[id,f.beats]));
-  const health={durian:145,passionfruit:112,cherry:108,peach:105,starfruit:92,apple:120,pear:121,pineapple:110,mango:109,lemon:96,orange:97,lime:99,
+  const health={durian:145,passionfruit:102,cherry:108,peach:105,starfruit:92,apple:120,pear:121,pineapple:110,mango:109,lemon:96,orange:97,lime:99,
     blueberry:98,strawberry:112,avocado:132,coconut:135,dragonfruit:106,kiwi:101,grape:109,watermelon:138};
   const fighters={};
   // Battle commands identify a particular fighter. Rules shared by both
@@ -1439,6 +1439,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       'Poison a 165-unit circle for three turns including this one. Foes inside take a hit once each turn and walk 30% slower.',{rot:true})
   ]);
   const bloom=Object.freeze({bonus:10,heal:5});
+  const twinBloomGap=125;
   const briar=Object.freeze({heal:14,reduction:.5});
   fruit('passionfruit','Cultivator',215,210,'Cross-Pollination',
     `Hits seed foes through next turn. Your team’s next direct hit, including yours, spends the seed for +${bloom.bonus} power and heals the hitter ${bloom.heal} HP. Guard blocks both effects.`,[
@@ -1447,7 +1448,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     skill('Petal Step','teleport','movement','berry',32,2,10,540,126,0,
       'Blink up to 540 units and hit nearby foes. Spend a seed to use Petal Step again next turn.',{refreshBloom:true}),
     skill('Twin Bloom','blast','special','vine',22,2,15,1150,110,0,
-      'Place two flowers. They burst at 0.5s and 1.3s. Overlap their circles to plant and burst a seed.',{spots:2,twinBloom:true,secondWindup:1.3}),
+      `Place two flowers at least ${twinBloomGap} units apart. They burst at 0.5s and 1.3s. Overlap their circles to plant and burst a seed.`,{spots:2,spotGap:twinBloomGap,twinBloom:true,secondWindup:1.3}),
     aid('Briar Ward','vine',2,4,`Heal yourself or one ally for ${briar.heal} HP. Cut the next direct hit this turn by ${briar.reduction*100}% and seed the attacker.`,
       {target:'partner',selfAllowed:true,ward:true,...briar})
   ]);
@@ -1566,6 +1567,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const u=state.units[key];
     return species(key)==='strawberry' && !!u?.ultimate && !u.swarmSpent && u.hp>0 &&
       state.winner===null && state.teams.some(t=>t.active.includes(key));
+  }
+  function spotGap(a){
+    return a.spotGap??(a.gate?110:75);
   }
   function validSpot(spots,p,gap=75){
     return valid(p)&&p.x>=45&&p.x<=955&&p.y>=45&&p.y<=555&&spots.every(q=>distance(q,p)>=gap);
@@ -1771,7 +1775,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const pt=cmd.sunAim;
         if (!valid(pt)||pt.x<0||pt.x>1000||pt.y<0||pt.y>600) throw Error('Aim the sun at a point on the court.');
       }
-      if(a.spots&&(!Array.isArray(cmd.spots)||cmd.spots.length!==a.spots||!cmd.spots.every((p,j)=>validSpot(cmd.spots.slice(0,j),p,a.gate?110:75))))throw Error('Choose separate positions.');
+      if(a.spots&&(!Array.isArray(cmd.spots)||cmd.spots.length!==a.spots||!cmd.spots.every((p,j)=>validSpot(cmd.spots.slice(0,j),p,spotGap(a)))))throw Error('Choose separate positions.');
       if(a.target==='partner'&&(!active.includes(cmd.target)||(!a.selfAllowed&&cmd.target===key)))throw Error('Choose an active ally.');
       if(a.detonate&&!state.bombs?.some(b=>b.key===key))throw Error('No explosives to detonate.');
       if (!a.spots&&(a.power || a.target==='point') && !valid(cmd.aim)) throw new Error('Choose a point to aim at.');
@@ -2707,7 +2711,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,bloom,
     speed, rottenCore,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
-    ultimateFruits,dragonLink,dragonPartners,needlePower,needleCount:needles.count,wallHit,sunRadius,minis,canDivide,canSwarm,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
+    ultimateFruits,dragonLink,dragonPartners,needlePower,needleCount:needles.count,wallHit,sunRadius,minis,canDivide,canSwarm,spotGap,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
   globalThis.Spatial = Spatial;
 })();
@@ -3052,14 +3056,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         const pt=v=>Spatial.limit(v,v,0);
         const early=centers.map(pt);
+        const gap=Spatial.spotGap(move);
         const late=early.map(v=>{
           const angle=heading(v,unit);
-          return [0,1,-1,2,-2,3].map(j=>pt(along(v,angle+j*Math.PI/3,94)))
-            .find(p=>Spatial.validSpot([v],p));
+          // Aim just beyond the minimum so rounding can't invalidate a diagonal.
+          return [0,1,-1,2,-2,3].map(j=>pt(along(v,angle+j*Math.PI/3,gap+1)))
+            .find(p=>Spatial.validSpot([v],p,gap));
         });
         for(let j=0;j<early.length;j++)for(let k=0;k<late.length;k++){
           const first=early[j],second=j===k?late[k]:early[k];
-          if(!second||!Spatial.validSpot([first],second))continue;
+          if(!second||!Spatial.validSpot([first],second,gap))continue;
           const damage={};
           let risk=0;
           for(const target of foes){
@@ -3165,7 +3171,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const spots=[];
         function add(pt){
           const q=Spatial.limit(pt,pt,0);
-          if(spots.length<move.spots&&Spatial.validSpot(spots,q,move.gate?110:75))spots.push(q);
+          if(spots.length<move.spots&&Spatial.validSpot(spots,q,Spatial.spotGap(move)))spots.push(q);
         }
         if(move.gate){
           // Redirect a teammate's firing lane to a distant enemy.
@@ -4150,7 +4156,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v15';
+  const opening='coin-v16';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -8206,7 +8212,7 @@ const Court = (()=>{
         const a=Spatial.move(state,actor,index);
         swarmMarkers(model.spots,a);
         if(hover){
-          const valid=Spatial.validSpot(model.spots,hover,a.gate?110:75);
+          const valid=Spatial.validSpot(model.spots,hover,Spatial.spotGap(a));
           if(a.twinBloom)bloomMarker(hover,a,model.spots.length,true,valid);
           else trace(arc(hover,a.radius||37.5),valid?'#fff34e':'#ff624e',2,[5,4]);
         }
@@ -9015,7 +9021,7 @@ const Court = (()=>{
       return;
     }
     if(phase==='aim'&&spotCount()){
-      const gap=move(actor,index).gate?110:75;
+      const gap=Spatial.spotGap(move(actor,index));
       const spot={x:Math.min(955,Math.max(45,p.x)),y:Math.min(555,Math.max(45,p.y))};
       if(!Spatial.validSpot(spots,spot,gap)){
         $('prompt').querySelector('strong').textContent='Leave '+gap+' units between spots';
@@ -9159,8 +9165,8 @@ const Court = (()=>{
       choices.innerHTML='<div class="aim-info">'+portrait(reserve)+'<div><b>'+name(reserve)+' · '+unit(reserve).hp+' HP</b><small>Pear is immune this turn. Your reserve joins for the next three turns.</small></div></div>'+action('back','Back');
     }else if(phase==='aim'&&move(actor,index)?.spots){
       const a=move(actor,index);
-      if(a.twinBloom)title('Twin Bloom · '+(spots.length?'1.3s':'0.5s'),spots.length?'Place the second burst at least 75 units away.':'Place the first burst. Overlap both circles for a combo.');
-      else title(a.name+' · Place '+(spots.length+1)+' of '+a.spots,'Tap the court. Leave '+(a.gate?110:75)+' units between spots.');
+      if(a.twinBloom)title('Twin Bloom · '+(spots.length?'1.3s':'0.5s'),spots.length?'Place the second burst at least '+Spatial.spotGap(a)+' units away.':'Place the first burst. Overlap both circles for a combo.');
+      else title(a.name+' · Place '+(spots.length+1)+' of '+a.spots,'Tap the court. Leave '+Spatial.spotGap(a)+' units between spots.');
       choices.innerHTML='<div class="aim-info">'+art(actor,index)+'<div><b>'+a.name+'</b><small>'+a.desc+'</small></div></div>'+(spots.length?action('undo-spot','Undo'):'')+action('back','Back');
     }else if(phase==='aim'&&index==='swarm'){
       title('Place Strawberry '+(spots.length+1)+' of 5','The real one teleports to a random spot.');

@@ -268,7 +268,7 @@ Both fighters stay on the field from activation until one of them falls. Nobody 
 | [Peach](#peach) | Enchanter | Orchard | 105 | 175 | 190 | 295 |
 | [Starfruit](#starfruit) | Trickster | Wild | 92 | 230 | 245 | 380 |
 | [Durian](#durian) | Sentinel | Shell | 145 | 135 | 150 | 233 |
-| [Passionfruit](#passionfruit) | Cultivator | Vine | 112 | 210 | 215 | 333 |
+| [Passionfruit](#passionfruit) | Cultivator | Vine | 102 | 210 | 215 | 333 |
 
 Cast times use seconds from the start of the turn. Cooldowns use full turns. Range, radius and speed use court units. Power for a volley is per projectile. A dash or shot can connect if its path comes within the listed radius plus the target’s body radius (32 units normally, 52 in Dragon Form).
 
@@ -694,7 +694,7 @@ Cast times use seconds from the start of the turn. Cooldowns use full turns. Ran
 
 ### Passionfruit
 
-**Cultivator** · Vine · 112 HP · 210 speed · 215 move range
+**Cultivator** · Vine · 102 HP · 210 speed · 215 move range
 
 **Cross-Pollination** · An attack plants a visible seed on each unseeded enemy it hits. The next direct hit from Passionfruit or a teammate consumes that seed, adds 10 power before multipliers and heals the hitter for 5 HP. A hit that consumes a seed cannot plant another on that enemy.
 
@@ -709,7 +709,7 @@ A seed expires at the end of the following turn. Guard blocks planting and trigg
 
 - **Thornline** · A piercing thorn travels at 1,220 units per second with a 30-unit hit radius. Each foe on the line can be seeded or trigger a bloom.
 - **Petal Step** · Teleport and strike in a 126-unit radius at the destination. Consume any seed on landing to reset the cooldown immediately.
-- **Twin Bloom** · Mark two points at least 75 units apart. Both explosions have a 110-unit radius. Catch an unseeded foe in both bursts for 22 + 22 + 10 = 54 power before modifiers. You can also cover a dodge route with the second burst.
+- **Twin Bloom** · Mark two points at least 125 units apart. Both explosions have a 110-unit radius. Catch an unseeded foe in both bursts for 22 + 22 + 10 = 54 power before modifiers. You can also cover a dodge route with the second burst.
 - **Briar Ward** · Select yourself or one active teammate. Immediately heal 14 HP and cut the next direct hit this turn by 50%. That hit also plants or refreshes a seed on the attacker. The ward expires at turn end even if untouched.
 
 **Court tip** · Fire Thornline before Pineapple’s Solar Beam or plant seeds the turn before a charged shot. A mini grape that triggers a bloom can recover 5 HP. A transformed Dragonfruit doubles the bonus to 20 power before type and defense modifiers. Each seed pays out once, so stagger your attacks.
