@@ -1,0 +1,7 @@
+﻿Format,Group,Matched games,Before nerfs wins,Before nerfs draws,Before nerfs losses,Before nerfs rate,After nerfs wins,After nerfs draws,After nerfs losses,After nerfs rate,Change (pp),Paired 95% lower (pp),Paired 95% upper (pp)
+5v5,all,10000,7114,117,2769,71.73%,6034,167,3799,61.18%,-10.55,-11.60,-9.50
+5v5,starter,3968,2987,44,937,75.83%,2448,73,1447,62.61%,-13.22,-15.05,-11.39
+5v5,bench,6032,4127,73,1832,69.02%,3586,94,2352,60.23%,-8.79,-10.05,-7.54
+7v7,all,10000,6406,104,3490,64.58%,5526,107,4367,55.80%,-8.79,-9.85,-7.72
+7v7,starter,4299,2821,39,1439,66.07%,2341,52,1906,55.06%,-11.01,-12.85,-9.18
+7v7,bench,5701,3585,65,2051,63.45%,3185,55,2461,56.35%,-7.10,-8.35,-5.85

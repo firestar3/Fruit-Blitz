@@ -124,8 +124,8 @@ The symbol shape identifies a move’s category. Its color identifies its elemen
 | Effect | What changes |
 |---|---|
 | Power | Deal 50% more damage for the next two turns. |
-| Seeded | Your next unguarded direct hit taken gains 16 power. The attacker heals 10 HP. Seeds expire at the end of the following turn. |
-| Briar Ward | Cut the next direct hit this turn by 60% and seed the attacker. |
+| Seeded | Your next unguarded direct hit taken gains 10 power. The attacker heals 5 HP. Seeds expire at the end of the following turn. |
+| Briar Ward | Cut the next direct hit this turn by 50% and seed the attacker. |
 | Counter Stance | Durian prevents 60% of incoming damage. The ring shows how far the return wave reaches. |
 | Barrier | Take 35% less damage through the next turn. Blossom Swap grants 50% for the current turn. Twin Suns grants 50% through the next turn. Only the strongest active barrier applies. |
 | Weak | Deal 30% less damage from impact through the next turn. |
@@ -696,22 +696,22 @@ Cast times use seconds from the start of the turn. Cooldowns use full turns. Ran
 
 **Cultivator** · Vine · 112 HP · 210 speed · 215 move range
 
-**Cross-Pollination** · An attack plants a visible seed on each unseeded enemy it hits. The next direct hit from Passionfruit or a teammate consumes that seed, adds 16 power before multipliers and heals the hitter for 10 HP. A hit that consumes a seed cannot plant another on that enemy.
+**Cross-Pollination** · An attack plants a visible seed on each unseeded enemy it hits. The next direct hit from Passionfruit or a teammate consumes that seed, adds 10 power before multipliers and heals the hitter for 5 HP. A hit that consumes a seed cannot plant another on that enemy.
 
 A seed expires at the end of the following turn. Guard blocks planting and triggering while it holds. Burn, poison, field damage, reflections and knockout effects leave seeds and wards intact. Healing is capped at maximum HP. A shattered Coconut cannot heal.
 
 | Slot | Move | Element | Category | Power | Cast | Range | Cooldown |
 |---|---|---|---|---:|---:|---:|---:|
 | 1 | Thornline | Vine | Ranged | 32 | 0.2s | 1100 | 0 |
-| 2 | Petal Step | Berry | Movement | 38 | 0.33s | 540 | 2 |
-| 3 | Twin Bloom | Vine | Special | 27 × 2 | 0.5s and 1.3s | Court | 2 |
-| 4 | Briar Ward | Vine | Defense | 18 heal | 0.13s | Any active ally or self | 2 |
+| 2 | Petal Step | Berry | Movement | 32 | 0.33s | 540 | 2 |
+| 3 | Twin Bloom | Vine | Special | 22 × 2 | 0.5s and 1.3s | Court | 2 |
+| 4 | Briar Ward | Vine | Defense | 14 heal | 0.13s | Any active ally or self | 2 |
 
 - **Thornline** · A piercing thorn travels at 1,220 units per second with a 30-unit hit radius. Each foe on the line can be seeded or trigger a bloom.
 - **Petal Step** · Teleport and strike in a 126-unit radius at the destination. Consume any seed on landing to reset the cooldown immediately.
-- **Twin Bloom** · Mark two points at least 75 units apart. Both explosions have a 125-unit radius. Catch an unseeded foe in both bursts for 27 + 27 + 16 = 70 power before modifiers. You can also cover a dodge route with the second burst.
-- **Briar Ward** · Select yourself or one active teammate. Immediately heal 18 HP and cut the next direct hit this turn by 60%. That hit also plants or refreshes a seed on the attacker. The ward expires at turn end even if untouched.
+- **Twin Bloom** · Mark two points at least 75 units apart. Both explosions have a 110-unit radius. Catch an unseeded foe in both bursts for 22 + 22 + 10 = 54 power before modifiers. You can also cover a dodge route with the second burst.
+- **Briar Ward** · Select yourself or one active teammate. Immediately heal 14 HP and cut the next direct hit this turn by 50%. That hit also plants or refreshes a seed on the attacker. The ward expires at turn end even if untouched.
 
-**Court tip** · Fire Thornline before Pineapple’s Solar Beam or plant seeds the turn before a charged shot. A mini grape that triggers a bloom can recover 10 HP. A transformed Dragonfruit doubles the bonus to 32 power before type and defense modifiers. Each seed pays out once, so stagger your attacks.
+**Court tip** · Fire Thornline before Pineapple’s Solar Beam or plant seeds the turn before a charged shot. A mini grape that triggers a bloom can recover 5 HP. A transformed Dragonfruit doubles the bonus to 20 power before type and defense modifiers. Each seed pays out once, so stagger your attacks.
 
 [Back to fighter guide](#fighter-guide)

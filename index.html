@@ -1438,17 +1438,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     skill('Rotten Ground','blast','special','shell',12,2,9,1150,165,0,
       'Poison a 165-unit circle for three turns including this one. Foes inside take a hit once each turn and walk 30% slower.',{rot:true})
   ]);
-  const bloom=Object.freeze({bonus:16,heal:10});
+  const bloom=Object.freeze({bonus:10,heal:5});
+  const briar=Object.freeze({heal:14,reduction:.5});
   fruit('passionfruit','Cultivator',215,210,'Cross-Pollination',
     `Hits seed foes through next turn. Your team’s next direct hit, including yours, spends the seed for +${bloom.bonus} power and heals the hitter ${bloom.heal} HP. Guard blocks both effects.`,[
     skill('Thornline','projectile','ranged','vine',32,0,6,1100,30,1220,
       'Fire a piercing thorn. Line up several foes to seed them before an ally attacks.',{pierce:true}),
-    skill('Petal Step','teleport','movement','berry',38,2,10,540,126,0,
+    skill('Petal Step','teleport','movement','berry',32,2,10,540,126,0,
       'Blink up to 540 units and hit nearby foes. Spend a seed to use Petal Step again next turn.',{refreshBloom:true}),
-    skill('Twin Bloom','blast','special','vine',27,2,15,1150,125,0,
+    skill('Twin Bloom','blast','special','vine',22,2,15,1150,110,0,
       'Place two flowers. They burst at 0.5s and 1.3s. Overlap their circles to plant and burst a seed.',{spots:2,twinBloom:true,secondWindup:1.3}),
-    aid('Briar Ward','vine',2,4,'Heal yourself or one ally for 18 HP. Cut the next direct hit this turn by 60% and seed the attacker.',
-      {target:'partner',selfAllowed:true,ward:true,heal:18,reduction:.6})
+    aid('Briar Ward','vine',2,4,`Heal yourself or one ally for ${briar.heal} HP. Cut the next direct hit this turn by ${briar.reduction*100}% and seed the attacker.`,
+      {target:'partner',selfAllowed:true,ward:true,...briar})
   ]);
   // Keep one draft entry per fruit but allow direct lookup by
   // either instance key. Mutable match data lives in state.units.
@@ -1676,7 +1677,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(call)list.push({name:'Trio '+call.turns,desc:'Three fighters for '+call.turns+' more turn(s). If Pear falls the reinforcement leaves.'});
       }
       if(unit.bud)list.push({name:'Seeded',desc:`The next direct hit against you gains ${bloom.bonus} power and heals the attacker ${bloom.heal} HP. Guard blocks it. ${unit.bud===1?'Expires this turn.':'Expires after next turn.'}`});
-      if(unit.ward)list.push({name:'Briar Ward',desc:'Take 60% less damage from the next direct hit this turn and seed the attacker.'});
+      if(unit.ward)list.push({name:'Briar Ward',desc:`Take ${briar.reduction*100}% less damage from the next direct hit this turn and seed the attacker.`});
       if(unit.swarm)list.push({name:unit.splitShield?'Swarm':'Swarm '+unit.swarm,desc:'The real Strawberry takes normal damage after placement. Copies disappear harmlessly when hit.'});
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*damagePerSibling+'%':'Trio',desc:'Strength in Numbers gives each survivor 10% extra damage per lost sibling. The last grape also moves 20% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
@@ -4149,7 +4150,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v14';
+  const opening='coin-v15';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
@@ -9186,7 +9187,10 @@ const Court = (()=>{
     if(phase==='swap'){
       const ally=move(actor,index)?.target==='partner';
       if(index==='crowd')title('Three’s a Crowd','Choose a reserve for the next three turns.');
-      else if(ally)title(move(actor,index).name,move(actor,index).selfAllowed?'Protect yourself or a teammate. Heal 18 HP and block 60% of one hit.':'Choose an active ally.');
+      else if(ally){
+        const support=move(actor,index);
+        title(support.name,support.selfAllowed?`Protect yourself or a teammate. Heal ${support.heal} HP and block ${support.reduction*100}% of one hit.`:'Choose an active ally.');
+      }
       else title('Switch '+name(actor),'Your substitute enters at the current spot.');
       choices.innerHTML=(ally?active(player).filter(k=>k!==actor||move(actor,index).selfAllowed):options()).map(k=>`<button class="slot" data-target="${k}">${formPicture(k)}<span><b>${name(k)}</b><small>${unit(k).dragon?'Dragon Form':cap(fighters[k].element)} · ${unit(k).hp} HP</small></span></button>`).join('')+action('back','Back');
     }
@@ -9313,7 +9317,7 @@ const Court = (()=>{
   }
   function moveCard(a,remaining=0){
     return `<div class="entry">${mark(a)}<div><b>${a.name}</b> <span class="type-label">${cap(a.element)} · ${cap(a.category)}</span>
-     <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.twinBloom?' × 2':a.count?' × '+a.count:'')+' · ':''}${a.twinBloom?'125 radius · 0.5s / 1.3s':(a.range?a.range+' range · ':'')+Number(a.windup.toFixed(2))+'s cast'} · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
+     <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.twinBloom?' × 2':a.count?' × '+a.count:'')+' · ':''}${a.twinBloom?a.radius+' radius · '+a.windup+'s / '+a.secondWindup+'s':(a.range?a.range+' range · ':'')+Number(a.windup.toFixed(2))+'s cast'} · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
   }
   function formData(id,mini){
     if(id==='grape'){
@@ -9399,6 +9403,11 @@ const Court = (()=>{
       <p>An enemy crossing the sun’s ring before it fires breaks it, even between staggered shots. Pineapple can still fire its own beam. Switching out or waiting past the next turn leaves a regular Solar Beam stored. The Ultimate is spent either way.</p>
       <p>Regular Solar Charge reduces damage by 35%, stores one 94-power beam and saves your Ultimate for later.</p></section>`;
   }
+  function bloomCombos(f){
+    const power=f.moves[2].power;
+    const {bonus,heal}=Spatial.bloom;
+    return `<h3>Combos</h3><p>Overlap both bursts of Twin Bloom for ${power} + ${power} + ${bonus} = <b>${2*power+bonus} power</b> before defenses and type bonuses. The first burst must seed the target.</p><p>Seed a line before Solar Beam, let a wounded mini grape trigger a seed to recover ${heal} HP, or give a transformed Dragonfruit ${2*bonus} extra power. Each seed triggers once. Burn, poison, field damage and knockout effects leave seeds intact.</p>`;
+  }
   function profile(k,match=false){
     const f=fighters[k];
     // Inspection freezes playback. Use the visible HP and effects from that frame.
@@ -9419,7 +9428,7 @@ const Court = (()=>{
          return moveCard(factor===1?m:{...m,power:Math.round(m.power*factor)},u?.cd[i]);
        }).join('')}
        ${beam?moveCard(beam):''}
-       ${species(k)==='passionfruit'?'<h3>Combos</h3><p>Overlap both bursts of Twin Bloom for 27 + 27 + 16 = <b>70 power</b> before defenses and type bonuses. The first burst must seed the target.</p><p>Seed a line before Solar Beam, let a wounded mini grape trigger a seed to recover 10 HP, or give a transformed Dragonfruit 32 extra power. Each seed triggers once. Burn, poison, field damage and knockout effects leave seeds intact.</p>':''}</div>`;
+       ${species(k)==='passionfruit'?bloomCombos(f):''}</div>`;
   }
   function inspect(k){
     const owner=unit(k)?.mini||Court.frameUnits()?.[k]?.mini||k;

@@ -4,16 +4,18 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
-## Passionfruit rework
+## Passionfruit balance update
 
-[Passionfruit](Field%20Manual.md#passionfruit) is now a Vine Cultivator with 112 HP, 210 speed and 215 movement range. **Cross-Pollination** lets you plant seeds that last through the next turn. The next direct hit from your team consumes a seed for 16 extra power and heals the hitter for 10 HP. Guard blocks planting and triggering.
+[Passionfruit](Field%20Manual.md#passionfruit) is a Vine Cultivator with 112 HP, 210 speed and 215 movement range. **Cross-Pollination** lets you plant seeds that last through the next turn. The next direct hit from your team consumes a seed for 10 extra power and heals the hitter for 5 HP. The same values apply to Passionfruit and its teammates. Guard blocks planting and triggering.
 
-- **Thornline** pierces a line of enemies.
-- **Petal Step** teleports and resets its cooldown when it triggers a seed.
-- **Twin Bloom** bursts at two chosen points at 0.5 and 1.3 seconds. An unseeded enemy caught in both can take 70 power before modifiers.
-- **Briar Ward** heals you or one active teammate for 18 HP. It cuts the next direct hit this turn by 60% and seeds the attacker.
+- **Thornline** pierces a line of enemies for 32 power.
+- **Petal Step** teleports, strikes for 32 power and resets its cooldown when it triggers a seed.
+- **Twin Bloom** bursts at two chosen points at 0.5 and 1.3 seconds. Each burst has 22 power and a 110-unit radius. An unseeded enemy caught in both can take 54 power before modifiers.
+- **Briar Ward** heals you or one active teammate for 14 HP. It cuts the next direct hit this turn by 50% and seeds the attacker.
 
-The [Passionfruit comparison](https://firestar3.github.io/Fruit-Blitz/Passionfruit-comparison.html) breaks down the two versions across 10,000 matched Hard vs Hard games per format. Expand the teammate tables to see how often each fruit triggered a seed. [Download the results by starting position](Passionfruit-results.csv) or [by teammate](Passionfruit-teammates.csv).
+The [balance report](https://firestar3.github.io/Fruit-Blitz/Passionfruit-balance.html) compares the original rework to this update across 10,000 matched Hard vs Hard games per format. Expand the teammate tables to see how often each fruit triggered a seed. Download results [by starting position](Passionfruit-balance-results.csv) or [by teammate](Passionfruit-balance-teammates.csv).
+
+The [original rework report](https://firestar3.github.io/Fruit-Blitz/Passionfruit-comparison.html) covers the previous release. Both online players should refresh before starting a match.
 
 ## 7v7 draft modifier
 
