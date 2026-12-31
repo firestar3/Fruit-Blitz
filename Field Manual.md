@@ -129,7 +129,8 @@ The symbol shape identifies a move’s category. Its color identifies its elemen
 | Counter Stance | Durian prevents 60% of incoming damage. The ring shows how far the return wave reaches. |
 | Barrier | Take 35% less damage through the next turn. Blossom Swap grants 50% for the current turn. Twin Suns grants 50% through the next turn. Only the strongest active barrier applies. |
 | Weak | Deal 30% less damage from impact through the next turn. |
-| Slow | Lose 35% of walk speed, walk range and dodge range next turn. Avocado’s Root Quake reduces all three by 45%. |
+| Slow | Lose 35% of walk speed, walk range and dodge range next turn. |
+| Root Quake | Stay inside the vines for three full turns. Speed and movement range drop by 50%. Dodge, Guard, shields and switching are locked. |
 | Haste | Gain 35% walk speed, walk range and dodge range for the next two turns. Lime’s Tailwind also clears Slow and resets Dodge for all active allies. |
 | Momentum | Orange adds 13 power to a skill by walking at least 140 units before it fires. Dashing and teleporting do not count. |
 | Mark | The next hit by Kiwi or a teammate gains 8 power and consumes the mark. A fresh Kiwi hit marks the target again. Unused marks expire after the next turn. |
@@ -350,15 +351,21 @@ Cast times use seconds from the start of the turn. Cooldowns use full turns. Ran
 |---|---|---|---|---:|---:|---:|---:|
 | 1 | Pit Slam | Shell | Physical | 39 | 0.7s | 660 | 0 |
 | 2 | Vine Hook | Vine | Physical | 36 | 0.63s | 875 | 1 |
-| 3 | Root Quake | Shell | Defense | 34 | 0.77s | 355 | 2 |
+| 3 | Root Quake | Shell | Defense | 42 | 0.77s | 355 | 3 |
 | 4 | Leaf Shield | Shell | Defense | N/A | 0.27s | N/A | 3 |
 
 - **Pit Slam** · Body-check the first foe and shove them back 155 units. (815 units/s, 43-unit hit radius)
 - **Vine Hook** · Pull the first foe up to 230 units toward you and heal for half the damage, rounded up. (900 units/s, 35-unit hit radius)
-- **Root Quake** · Erupt roots in a 200-unit circle. Foes caught inside move 45% less next turn.
+- **Root Quake** · Strike a circle with a 200-unit radius for 42 power. Enemies hit are trapped inside the vines for the next three full turns. Guard blocks the trap on impact. Dodge avoids the hit. The circle affects only enemies caught in the initial blast.
 - **Leaf Shield** · All active allies take 35% less damage through next turn.
 
-**Court tip** · Pull an opponent into your partner’s attack with Vine Hook. Follow up with Root Quake next turn to keep them close.
+**While trapped** · Walk speed and movement range drop by 50%. Dashes slow down. Dashes and teleports have half range and stop at the edge of the vines. Knockback and pulls cannot push you out. You can still attack beyond the circle.
+
+You cannot Dodge, Guard, switch, use Counter Stance or trade places with Blossom Swap. Ring Out cannot force a switch. Clone Swarm, Divide and Conquer and Three’s a Crowd must wait until you are free.
+
+Existing barriers fall when you are caught. New shields and wards, including those from allies, cannot protect you. Healing, attack buffs and charging still work. Cleansing and Tailwind cannot release you early. The trap lasts even if Avocado leaves the field.
+
+**Court tip** · Use Vine Hook to bring a target close, then place Root Quake across its path. Your partner can aim a charged attack into the ring while Dodge and Guard are locked.
 
 [Back to fighter guide](#fighter-guide)
 

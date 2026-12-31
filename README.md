@@ -4,6 +4,10 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
+## Avocado’s Root Quake
+
+Root Quake hits for **42 power** with a **three-turn cooldown**. Guard or dodge the impact to avoid the trap. Caught enemies stay within the 200-unit radius for the next three turns at half speed and movement range. They can attack, but cannot dodge, guard, gain shields or switch out. [Read the full rules](Field%20Manual.md#avocado).
+
 ## Passionfruit balance update
 
 [Passionfruit](Field%20Manual.md#passionfruit) is a Vine Cultivator with 102 HP, 210 speed and 215 movement range. **Cross-Pollination** lets you plant seeds that last through the next turn. The next direct hit from your team consumes a seed for 10 extra power and heals the hitter for 5 HP. The same values apply to Passionfruit and its teammates. Guard blocks planting and triggering.
