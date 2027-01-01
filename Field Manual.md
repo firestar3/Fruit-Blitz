@@ -6,7 +6,7 @@
 
 ## Battlefields
 
-Open **Settings → Battlefields** to choose which maps can appear. Your device remembers the selection. All five start enabled. Leave one selected to play it every time. The game draws each enabled map with equal probability. Tap the map name beside the logo to see the rules.
+Open **Settings → Battlefields** to choose which maps can appear. Your device remembers the selection. All five start enabled. Leave one selected to play it every time. The game draws each enabled map with equal probability. A brief announcement shows the chosen map when teams are picked and again at battle start. Tap the battlefield banner during the draft or the map name during battle to see the rules.
 
 Draft players see the draw before the first pick. In other modes, check the field while selecting your lineup. Changing the pool during a draft or battle affects the next draw. A restart keeps the same battlefield. A rematch draws again and can repeat a map.
 

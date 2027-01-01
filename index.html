@@ -1191,12 +1191,93 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  #game:not([data-phase=draft]) #field-label button{font-size:9px}
 }
 
+/* The map stays above the draft. The brief announcement uses the preview
+   space, leaving the roster and draft actions available immediately. */
+#game{--field-color:#d4f66b}
+#game[data-field="cove"]{--field-color:#ffdc85}
+#game[data-field="frozen"]{--field-color:#8deaff}
+#game[data-field="volcano"]{--field-color:#ffab65}
+#game[data-field="crystal"]{--field-color:#d1b7ff}
+#game[data-phase=draft][data-field] #score{grid-template-columns:1fr auto 1fr}
+#game[data-phase=draft][data-field] #field-label,
+#field-banner[hidden],#field-reveal[hidden],.field-short{display:none}
+#field-banner{gap:clamp(10px,1vw,22px);align-self:stretch;text-align:left;padding:0 1.25vw;min-width:0}
+#field-banner:hover{background:#203c4b}
+#field-banner:focus-visible{outline-offset:-3px}
+#field-banner .map-art{width:clamp(72px,10vh,124px);border-radius:4px}
+.field-title{display:grid;justify-items:start;gap:2px}
+#field-banner strong,#field-reveal strong{font:400 clamp(23px,2vw,38px)/1 Bangers;letter-spacing:.025em;color:white;white-space:nowrap}
+#field-banner small,#field-reveal small{font:1000 clamp(10px,.74vw,14px)/1.1 Nunito;letter-spacing:.14em;text-transform:uppercase;color:var(--field-color)}
+.field-rule{padding:.4em 0 .4em 1.1em;border-left:1px solid #ffffff38;font:850 clamp(13px,1vw,20px)/1.25 Nunito;color:#fcf9ec}
+#field-reveal{position:absolute;z-index:3;pointer-events:none;top:6%;left:50%;translate:-50% 0;display:flex;align-items:center;
+  max-width:94%;width:max-content;font:850 clamp(13px,1.08vw,20px)/1.2 Nunito;text-align:left;color:#fff;
+  background:#102735;border-bottom:4px solid var(--field-color);border-radius:8px;box-shadow:0 5px 20px #0d162640;overflow:hidden}
+#field-reveal>div{padding:.85em 1.3em .95em .9em;display:grid;gap:.32em}
+#field-reveal small{font-size:.79em}
+#field-reveal strong{font-size:clamp(25px,3.1vw,60px);white-space:normal}
+#preview{position:relative}
+#field-reveal .field-landscape{position:relative;width:clamp(110px,11.5vw,200px);align-self:stretch;flex:none}
+#field-reveal .map-art{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+#arena>#field-reveal{top:5%;font-size:clamp(12px,1vw,17px)}
+#arena>#field-reveal strong{font-size:2.2em}
+#arena>#field-reveal .field-landscape{width:8em}
+@keyframes field-arrives{
+  0%{opacity:0;transform:translateY(-15px) scale(.94)}
+  9%{opacity:1;transform:translateY(2px) scale(1.015)}
+  14%,89%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-8px)}
+}
+body:not(.reduced) #field-reveal{animation:field-arrives 2.6s ease-out both}
+body:not(.reduced) #arena>#field-reveal{animation-duration:1.9s}
+@media(max-width:1120px){
+ #game[data-phase=draft][data-field] #score{grid-template-columns:1fr auto 1fr;padding-inline:2vw}
+ #game[data-phase=draft][data-field] .manual-link span{display:none}
+ #field-banner{padding:0 6px}
+ .field-rule{max-width:17em}
+}
+@media(max-width:900px),(max-height:565px) and (orientation:landscape){
+ #field-banner small,.field-rule{display:none}
+ .field-short{display:block;font:900 12px/1.18 Nunito;color:var(--field-color)}
+ #field-banner .map-art{width:62px}
+ #field-banner strong{font-size:21px}
+ #field-banner{gap:8px}
+}
+@media(max-width:760px) and (min-height:566px),(max-aspect-ratio:4/5){
+ #field-banner .map-art{width:58px}
+ #preview:has(#field-reveal:not([hidden]))::after{content:'';position:absolute;inset:0;pointer-events:none;background:#071d3078;z-index:2}
+ #preview>#field-reveal{top:47%;translate:-50% -50%;font-size:clamp(12px,3.3vw,17px)}
+ #preview>#field-reveal>div{padding:.8em}
+ #preview>#field-reveal .field-landscape{width:clamp(88px,29vw,176px)}
+ #preview>#field-reveal strong{font-size:clamp(22px,7vw,38px)}
+}
+@media(max-width:610px){
+ #game[data-phase=draft][data-field] #brand{display:none}
+ #game[data-phase=draft][data-field] #score{grid-template-columns:1fr auto;padding-inline:3vw}
+ #field-banner{justify-content:flex-start;padding:0}
+ #field-banner .map-art{width:clamp(40px,14vw,62px)}
+ #field-banner strong{font-size:clamp(17px,5vw,23px)}
+ .field-short{font-size:clamp(10px,2.84vw,13px)}
+ #arena>#field-reveal .field-landscape{width:7em}
+}
+@media(max-width:360px){
+ #field-banner .map-art{display:none}
+ #arena>#field-reveal strong{font-size:1.9em}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #field-reveal .field-landscape,#arena>#field-reveal .field-landscape{width:72px}
+ #field-reveal>div{padding:7px}
+ #field-reveal strong,#arena>#field-reveal strong{font-size:21px}
+ #field-reveal{font-size:11px}
+ #field-banner .map-art{width:49px}
+}
+
 </style>
 </head>
 <body>
   <main id="game" aria-label="Fruit Blitz">
     <header id="score">
       <div id="brand"><h1>Fruit <span>Blitz</span></h1><div id="field-label"></div></div>
+      <button id="field-banner" data-action="battlefields" aria-haspopup="dialog" hidden></button>
       <div id="teams"></div>
       <nav id="utilities" aria-label="Game tools"></nav>
     </header>
@@ -1204,6 +1285,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
       <article id="preview">
         <div id="previewArt">
           <canvas id="diorama" aria-label="Animated fighter preview"></canvas>
+          <div id="field-reveal" role="status" aria-atomic="true" hidden></div>
           <button id="form-preview" data-action="form-preview" hidden>Preview dragon</button>
         </div>
         <div id="playerbio"></div>
@@ -9533,11 +9615,51 @@ const Court = (()=>{
     return '<button data-action="battlefields" title="'+(field?field.desc:'Choose the battlefield pool')+'" aria-label="'+label+' · Battlefield rules">'+
       art(k||memory[0])+'<span>'+label+'</span>'+(field?'':'<b>'+memory.length+'/5</b>')+'</button>';
   }
+  const rules={
+    orchard:['Open field','Clear lanes. No hazards.'],
+    cove:['Breakable cover','Two hits break a rock.'],
+    frozen:['Slide 75 units','Slide 75 units on ice.'],
+    volcano:['Vents erupt at 2.8s','Vents erupt at 2.8s for 24 damage.'],
+    crystal:['One extra bounce','Shots get one extra wall bounce.']
+  };
+  let hideTimer;
+  function dismiss(){
+    clearTimeout(hideTimer);
+    document.getElementById('field-reveal').hidden=true;
+  }
+  function present(id,drafting,announce=false){
+    const banner=document.getElementById('field-banner');
+    const reveal=document.getElementById('field-reveal');
+    const game=document.getElementById('game');
+    if(id)game.dataset.field=id;
+    else delete game.dataset.field;
+    banner.hidden=!drafting||!id;
+    if(!id){dismiss();return}
+    const {name,desc}=maps[id], [brief,rule]=rules[id];
+    if(!banner.hidden&&banner.dataset.field!==id){
+      banner.dataset.field=id;
+      banner.title=desc;
+      banner.setAttribute('aria-label','Battlefield: '+name+'. '+rule+' Open rules');
+      banner.innerHTML=art(id)+'<span class="field-title"><small>Battlefield</small><strong>'+name+
+        '</strong><span class="field-short">'+brief+'</span></span><span class="field-rule">'+rule+'</span>';
+    }
+    if(!announce)return;
+    dismiss();
+    document.getElementById(drafting?'preview':'arena').append(reveal);
+    reveal.innerHTML='<span class="field-landscape">'+art(id)+'</span><div><small>'+(drafting?'Battlefield selected':'Battlefield')+
+      '</small><strong>'+name+'</strong><span>'+rule+'</span></div>';
+    reveal.querySelector('svg').setAttribute('preserveAspectRatio','xMidYMid slice');
+    reveal.hidden=false;
+    hideTimer=setTimeout(dismiss,drafting?2600:1900);
+  }
+  // The reveal never blocks a command or waits for a confirmation.
+  document.addEventListener('pointerdown',dismiss,{passive:true});
+  document.addEventListener('keydown',dismiss);
   function guide(k,selection=ids){
     return '<div class="map-guide">'+[k,...selection.filter(id=>id!==k)].filter(Boolean).map(id=>
       '<div>'+art(id)+'<div><strong>'+maps[id].name+'</strong>'+(id===k?'<em>Current</em>':'')+'<p>'+maps[id].desc+'</p></div></div>').join('')+'</div>';
   }
-  globalThis.Battlefields={controls,bind,pool,save,draw,badge,guide};
+  globalThis.Battlefields={controls,bind,pool,save,draw,badge,guide,present};
 })();
 
 </script>
@@ -9857,6 +9979,7 @@ const Court = (()=>{
       // Free selection is still editable. Once the draft opens or a team
       // locks in, changing preferences can only affect a subsequent game.
       if(phase==='draft'&&!shared()&&!firstPick)battlefield=Battlefields.draw();
+      Battlefields.present(battlefield,phase==='draft');
       updateFieldLabel();
     });
   }
@@ -9904,7 +10027,7 @@ const Court = (()=>{
         selectedFruit=swapSlot=null;saveCrown=false;
       }
       $('game').dataset.player=me;
-      draftTeam();
+      draftTeam(!previous||view.round!==previous.round);
       return;
     }
     if(phase==='draft'){
@@ -9934,7 +10057,7 @@ const Court = (()=>{
     selectedFruit=swapSlot=firstPick=null;
     draft=[];redPicks=[];ultimatePicks.fill(null);
     if(!ready)previewKey='apple';
-    draftTeam();
+    draftTeam(ready);
   }
   function lockFruit(side,key){
     if(!contest.pick(side,key,side===0&&saveCrown?false:undefined))return;
@@ -10033,7 +10156,7 @@ const Court = (()=>{
     Showcase.hide();$('lobby').hidden=true;phase='move';$('game').dataset.phase=phase;
     state=online?remoteView.state:Spatial.create(a,b,ultimatePicks,{draft7:mode==='draft'&&contest?.size===7,field:battlefield});
     battlefield=state.field;
-    $('game').dataset.field=battlefield;
+    Battlefields.present(battlefield,false,true);
     $('game').dataset.starters=state.draft7?'3':'2';
     teams=state.teams.map(t=>[...t.active,...t.bench]);
     history=[];
@@ -10556,7 +10679,7 @@ const Court = (()=>{
       <div class="key-list">${['ranged','movement','defense','physical','special'].map(t=>'<span>'+icon(t)+cap(t)+'</span>').join('')}</div>
       <h3>Type chart</h3><p>Find the move’s type on the left and the target’s family across the row. Other matchups are neutral.</p>${chart()}
       ${elements.map(e=>'<p>'+element(e)+' · '+Families[e].members.map(cap).join(', ')+'<br>'+Families[e].style+'</p>').join('')}
-      <h3>Battlefields</h3><p>Choose a pool in Settings, or open Battlefield pool when hosting online. The draw happens before the first pick. Tap the field name by the logo to review its rules.</p>
+      <h3>Battlefields</h3><p>Choose a pool in Settings, or open Battlefield pool when hosting online. The draw happens before the first pick. Tap the battlefield banner to review its rules.</p>
       ${Battlefields.guide(battlefield)}
       ${draftRules}
       <h3>Online 1v1</h3><p>Choose Create room, then send the four digits to a friend. They enter them under Join a friend and press Join room. The draft starts as soon as you connect. Keep both games open. The same optional Ultimate rule applies to your first two picks. Each player arranges their own lineup privately.</p>
@@ -10737,11 +10860,10 @@ const Court = (()=>{
       <div class="start-row">${modeButtons}<button class="btn main" data-action="${done?'new':'lock-fruit'}" ${done&&!ready||yours&&selectedFruit?'':'disabled'}>${button}</button></div>`;
     if(!online&&turn===1)botTimer=setTimeout(cpuPick,900);
   }
-  function draftTeam(){
+  function draftTeam(announceField=false){
     close();phase='draft';$('game').dataset.phase='draft';$('lobby').hidden=false;
     $('game').dataset.mode=mode;
-    if(battlefield)$('game').dataset.field=battlefield;
-    else delete $('game').dataset.field;
+    Battlefields.present(battlefield,true,announceField);
     $('teams').innerHTML='';
     $('notice').textContent='';
     const watch=mode==='watch';
@@ -10909,7 +11031,7 @@ const Court = (()=>{
         if(mode==='draft'){beginDraft();break}
         battlefield=Battlefields.draw();
         redPicks=mode==='watch'?teams[1].map(species):[];
-        draft=teams[0].map(species);previewKey=draft[0];draftTeam();break;
+        draft=teams[0].map(species);previewKey=draft[0];draftTeam(true);break;
       case 'mode-draft':if(mode!=='draft')beginDraft();break;
       case 'mode-online':onlineLobby();break;
       case 'peer-leave':
@@ -10938,11 +11060,13 @@ const Court = (()=>{
           else lockFruit(0,selectedFruit);
         }
         break;
-      case 'mode-local':case 'mode-cpu':case 'mode-watch':
-        if(mode!==d.action.slice(5))battlefield=Battlefields.draw();
+      case 'mode-local':case 'mode-cpu':case 'mode-watch':{
+        const changed=mode!==d.action.slice(5);
+        if(changed)battlefield=Battlefields.draw();
         if(mode==='draft'){draft=[];redPicks=[];ultimatePicks.fill(null);selectedFruit=swapSlot=null}
         clearTimeout(botTimer);contest=null;
-        mode=d.action.slice(5);if(mode!=='watch')redPicks=[];draftTeam();break;
+        mode=d.action.slice(5);if(mode!=='watch')redPicks=[];draftTeam(changed);break;
+      }
       case 'first-team':
         if(mode==='watch')redPicks=draft;
         draft=firstPick;firstPick=null;previewKey=draft[0];draftTeam();break;
