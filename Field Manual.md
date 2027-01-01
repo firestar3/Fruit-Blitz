@@ -4,6 +4,22 @@
 
 [Start a match](#start-a-match) · [Online 1v1](#online-1v1) · [Draft vs CPU](#draft-vs-cpu) · [CPU vs CPU](#cpu-vs-cpu) · [Controls](#controls) · [Timing and aim](#timing-and-aim) · [Elements](#elements) · [Status effects](#status-effects) · [Ultimates](#ultimates) · [Fighter guide](#fighter-guide)
 
+## Battlefields
+
+Open **Settings → Battlefields** to choose which maps can appear. Your device remembers the selection. All five start enabled. Leave one selected to play it every time. The game draws each enabled map with equal probability. Tap the map name beside the logo to see the rules.
+
+Draft players see the draw before the first pick. In other modes, check the field while selecting your lineup. Changing the pool during a draft or battle affects the next draw. A restart keeps the same battlefield. A rematch draws again and can repeat a map.
+
+In **Online 1v1**, the host opens **Battlefield pool** before creating a room or a manual invite. The initial choices come from the host's settings. Changes here apply only to that room, including rematches. Both players see the same field regardless of who picks first.
+
+| Battlefield | How it plays |
+| --- | --- |
+| Orchard | The original open court. No terrain effects. |
+| Coconut Cove | Two low rocks stop projectiles and beams. Each breaks on its second hit. A blocked shot still spends its turn. Walk across the rocks or use waves, dashes or area attacks. Two dots show the remaining hits. |
+| Frozen Grove | Finish a walk or Dodge on an ice patch to glide up to 75 more units in the same direction. The dashed extension shows the landing point. Stay still to avoid sliding. A dash or teleport interrupts the walk, and a rooted fighter cannot slide. |
+| Volcanic Garden | Two marked vents erupt at 2.8 seconds each turn for 24 base damage. Move your center out of the ring or Guard to avoid it. The vents shift to new positions next turn. |
+| Crystal Cavern | Each projectile gets one extra wall bounce within its usual range. Aim at the wall to see the reflected path. Beams and dashes keep their usual rules. |
+
 ## Start a match
 
 1. [Play Fruit Blitz](https://firestar3.github.io/Fruit-Blitz/) in a browser with WebGL enabled. For offline play, open **Fruit Blitz.html** or the repository’s **index.html**.

@@ -4,6 +4,12 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
+## Battlefields
+
+Open **Settings → Battlefields** to choose from Orchard, Coconut Cove, Frozen Grove, Volcanic Garden and Crystal Cavern. Leave one enabled to play only that map. The draw appears before drafting and stays fixed for the match. Tap the map name for [terrain rules](Field%20Manual.md#battlefields).
+
+Online hosts can change **Battlefield pool** before creating a room or manual invite. Both players should refresh the game before connecting.
+
 ## Avocado’s Root Quake
 
 Root Quake hits for **42 power** with a **three-turn cooldown**. Guard or dodge the impact to avoid the trap. Caught enemies stay within the 200-unit radius for the next three turns at half speed and movement range. They can attack, but cannot dodge, guard, gain shields or switch out. [Read the full rules](Field%20Manual.md#avocado).

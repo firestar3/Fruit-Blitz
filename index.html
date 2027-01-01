@@ -1004,7 +1004,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 .peer-field textarea[readonly]{background:#e3edf1;border-color:#aac5d1}
 .peer-setup .peer-await,.peer-setup #peer-note{color:#125986;font-weight:900}
 #peer-note:empty{display:none}
-.room-setup{gap:clamp(12px,2.5vh,30px)}
+.room-setup{gap:clamp(10px,1.9vh,24px)}
 .room-setup>label[for=room-input]{font:400 1.42em var(--title)}
 .peer-setup .peer-size{cursor:pointer;align-items:center}
 .peer-size input{appearance:none;display:flex;align-items:center;cursor:pointer;background:#64777b;border:0;border-radius:1em;padding:.18em;width:2.22em;height:1.28em}
@@ -1012,8 +1012,18 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 .peer-size input:checked{justify-content:flex-end;background:var(--lime)}
 .peer-size input:checked:after{background:var(--dark)}
 .peer-size input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.peer-network+.peer-size{border-top:0;padding-top:0}
+.peer-network+.peer-options .peer-size{border-top:0;padding-top:0}
 .peer-setup .peer-size:has(:checked){color:#125986}
+#lobby:has(.peer-setup){flex-basis:auto;flex-shrink:0;grid-template-rows:minmax(min-content,1fr)}
+#selection:has(.peer-setup){min-height:min-content}
+.peer-setup{flex-shrink:0}
+.peer-pool{border-bottom:1px solid var(--stroke)}
+.peer-pool summary{cursor:pointer;padding:.78em 0;font-weight:950}
+.peer-pool summary::marker{color:#125986}
+.peer-pool summary strong{color:#125986;font-size:.94em;margin-left:.5em}
+.peer-pool summary:focus-visible{outline:2px solid var(--blue)}
+.peer-pool>small{padding:.3em 0 .72em}
+.peer-fields-list b{color:var(--dark);margin-right:.4em}
 .room-entry,.room-copy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1em}
 .room-entry{margin-top:-.45em}
 .room-entry input,#peer-note input{min-width:0;width:100%;user-select:text;background:white;color:var(--dark);border:2px solid #81969d;border-radius:8px;text-align:center;font:400 clamp(25px,2.3vw,45px) var(--title);letter-spacing:.4em;padding:.32em 0 .32em .4em}
@@ -1109,11 +1119,84 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 }
 
 </style>
+  <style>
+/* Court identity stays with the title so the player can open its rules mid-turn. */
+#brand {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+#field-label:empty{display:none}
+#field-label button{font:900 clamp(11px,.88vw,16px)/1.1 Nunito;color:#def1ec;gap:.48em;min-height:19px}
+#field-label button:hover{color:var(--lime)}
+#field-label b{font-weight:1000;color:var(--lime)}
+.map-art{display:block;width:100%;border-radius:5px;overflow:hidden;aspect-ratio:104/56;flex:none}
+#field-label .map-art{width:2.15em;border-radius:3px}
+#game[data-phase=draft] #brand{flex-direction:row;align-items:center;justify-content:flex-start;gap:2vw}
+#game[data-phase=draft] #field-label button{font-size:clamp(13px,1.1vw,18px);gap:.65em}
+#game[data-phase=draft] #field-label .map-art{width:3.3em}
+#game:not([data-phase=draft]) #brand:has(#field-label button) h1{font-size:clamp(21px,min(2.5vw,4.3vh),42px)}
+#game:not([data-phase=draft]) #field-label button{white-space:nowrap}
+.map-pool {min-width:0;border:none;padding:0;margin:0;width:100%;font-size:15px}
+.map-pool legend {font:400 1.24em var(--title);padding:0;display:flex;align-items:center;gap:.6em}
+.map-pool [data-map-count]{font:900 .76em Nunito;color:#41616b}
+.map-options {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5em;margin-top:.55em}
+.map-choice {cursor:pointer;display:grid;position:relative;align-content:start;gap:.4em;color:var(--dim);text-align:center;font:900 .91em/1.15 Nunito}
+.map-choice input{appearance:none;position:absolute;top:4px;right:4px;width:1.38em;height:1.38em;margin:0;border-radius:4px;
+  border:2px solid var(--dark);background:white;cursor:pointer;display:grid;place-items:center}
+.map-choice input:checked{background:var(--lime)}
+.map-choice input:checked:after{content:'';width:53%;height:27%;border:solid var(--dark);border-width:0 0 2.5px 2.5px;transform:translateY(-10%) rotate(-45deg)}
+.map-choice input:focus-visible{outline:3px solid #ffb604;outline-offset:2px}
+.map-choice input:checked~span{color:var(--dark)}
+.map-choice input:not(:checked)+svg{opacity:.56;filter:grayscale(.9);z-index:0}
+.map-choice input{z-index:1}
+.map-choice:hover .map-art{outline:2px solid #126e80;outline-offset:1px}
+.map-tip {min-height:2.6em;line-height:1.3;font-size:.92em;font-weight:750;color:var(--dim);margin:.65em 0 0}
+.body>.map-pool{margin-bottom:6px}
+.body>.map-pool~h3{margin-top:12px}
+.body>.map-pool~.options .btn{padding-block:9px}
+.body>.map-pool~p{font-size:.93em}
+#peer-fields .map-pool legend{display:none}
+#peer-fields .map-tip{margin-bottom:5px;min-height:0}
+.map-guide>div{display:grid;grid-template-columns:24% 1fr;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--stroke)}
+.map-guide strong{font:400 1.12em var(--title)}
+.map-guide em{font:900 .83em Nunito;color:#12704b;margin-left:.7em}
+.map-guide p{font-size:.92em;color:var(--dim);margin:4px 0 0}
+@media(max-width:1050px) and (min-width:721px){
+ #game:not([data-phase=draft]) #field-label .map-art{display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5),(max-height:565px) and (orientation:landscape){
+ #game[data-phase=draft] #field-label button{font-size:12px}
+ #game[data-phase=draft] #field-label .map-art{width:2.85em}
+ #game:not([data-phase=draft]) #brand:has(#field-label button) h1{font-size:19px}
+ #game:not([data-phase=draft]) #field-label button{font-size:10px;min-height:14px}
+ #game:not([data-phase=draft]) #field-label .map-art{display:none}
+}
+@media(max-width:530px){
+ #game[data-phase=draft] .manual-link span{display:none}
+ #game[data-phase=draft] #brand{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+ #game[data-phase=draft] #brand h1{font-size:21px}
+ #game[data-phase=draft] #field-label button{font-size:11px;min-height:14px}
+ #game[data-phase=draft] #field-label .map-art{width:2.1em}
+ .map-options{gap:6px}
+ .map-choice{font-size:clamp(10px,2.85vw,14px)}
+ .map-choice input{width:16px;height:16px;right:1px;top:1px}
+ .map-choice .map-art{min-height:33px;background:var(--dark)}
+ .map-tip{font-size:13px}
+ .map-guide>div{grid-template-columns:22% 1fr;gap:10px}
+ .map-guide p{font-size:13px}
+}
+@media(max-width:370px){
+ .map-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .map-choice{font-size:12px}
+ .map-choice .map-art{min-height:0}
+}
+@media(max-height:565px) and (orientation:landscape){
+ #game:not([data-phase=draft]) #field-label button{font-size:9px}
+}
+
+</style>
 </head>
 <body>
   <main id="game" aria-label="Fruit Blitz">
     <header id="score">
-      <h1>Fruit <span>Blitz</span></h1>
+      <div id="brand"><h1>Fruit <span>Blitz</span></h1><div id="field-label"></div></div>
       <div id="teams"></div>
       <nav id="utilities" aria-label="Game tools"></nav>
     </header>
@@ -1196,6 +1279,59 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const radius = u => u?.mini ? 20 : u?.dragon ? 52 : body;
   const inside = (x,y) => ({x:clamp(x,45,955), y:clamp(y,45,555)});
   const valid = p => p && Number.isFinite(p.x) && Number.isFinite(p.y);
+  // A battlefield is fixed at draft time. Only the breakable rocks need
+  // mutable match state. The turn number is the forecast for both players.
+  const fields=Object.freeze({
+    orchard:{id:'orchard',name:'Orchard',desc:'Open grass with clear shooting lanes and no hazards.'},
+    cove:{id:'cove',name:'Coconut Cove',desc:'Low rocks block shots and beams. Two hits break a rock. Walk over it or attack with waves and blasts.'},
+    frozen:{id:'frozen',name:'Frozen Grove',desc:'End a walk or dodge on ice to slide another 75 units. Standing still is safe.'},
+    volcano:{id:'volcano',name:'Volcanic Garden',desc:'At 2.8s, the two marked vents erupt for 24 damage. Move clear or Guard. The vents shift each turn.'},
+    crystal:{id:'crystal',name:'Crystal Cavern',desc:'Every projectile can bounce off the outer walls one extra time. Beams and dashes are unchanged.'}
+  });
+  function pickField(pool,random=Math.random){
+    if(!Array.isArray(pool)||!pool.length||new Set(pool).size!==pool.length||
+       pool.some(k=>typeof k!=='string'||!Object.hasOwn(fields,k)))throw Error('Choose at least one valid battlefield.');
+    return pool.length===1?pool[0]:pool[Math.floor(random()*pool.length)];
+  }
+  const reefs=[{x:500,y:176,r:44},{x:500,y:424,r:44}];
+  const ice=[{x:328,y:300,r:90},{x:672,y:300,r:90},{x:500,y:114,r:65},{x:500,y:486,r:65}];
+  const vents=[[310,165],[218,416],[403,310],[186,210],[386,458],[245,302]].map(([x,y])=>[
+    {x,y,r:98},{x:1000-x,y,r:98}
+  ]);
+  function terrain(state){
+    switch(state.field){
+      case 'cove':return reefs.map((p,i)=>({...p,hp:state.rocks?.[i]??2}));
+      case 'frozen':return ice;
+      case 'volcano':return vents[((state.turn||1)-1)%vents.length];
+      default:return [];
+    }
+  }
+  function slideEnd(state,u,end){
+    if(state.field!=='frozen'||rooted(u)||!ice.some(p=>distance(p,end)<=p.r))return point(end);
+    const d=distance(u,end);
+    if(d<=.01)return point(end);
+    const dx=(end.x-u.x)/d,dy=(end.y-u.y)/d;
+    const extra=Math.min(75,wallHit(end,{dx,dy},45).d);
+    return inside(end.x+dx*extra,end.y+dy*extra);
+  }
+  function bounces(state,a){
+    return (a.bounce||0)+Number(state.field==='crystal'&&a.kind==='projectile');
+  }
+  function coverHit(state,origin,dir,length,radius=0){
+    if(state.field!=='cove')return null;
+    let hit=null;
+    for(let i=0;i<reefs.length;i++){
+      if(!state.rocks[i])continue;
+      const p=reefs[i],x=p.x-origin.x,y=p.y-origin.y;
+      const along=x*dir.dx+y*dir.dy;
+      const disc=(p.r+radius)**2-(x*dir.dy-y*dir.dx)**2;
+      // A fighter standing on a low rock can fire off it in any direction.
+      if(disc<0||along<=0||x*x+y*y<=p.r**2)continue;
+      const d=Math.max(0,along-Math.sqrt(disc));
+      if(d<=length&&(!hit||d<hit.d))hit={index:i,d,x:origin.x+dir.dx*d,y:origin.y+dir.dy*d};
+    }
+    return hit;
+  }
   function limit(origin, to, range) {
     if (!valid(to)) return point(origin);
     const scale = Math.min(1, Math.max(0,range) / (distance(origin,to) || 1));
@@ -1508,7 +1644,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     swap:skill('Switch','swap','movement','wild',0,0,0,0,0,0,
       'Bring a reserve into this position immediately.')
   };
-  function create(a=['apple','pineapple','blueberry','avocado','dragonfruit'],b=['grape','watermelon','strawberry','coconut','lemon'],ultimates,{draft7=false}={}) {
+  function create(a=['apple','pineapple','blueberry','avocado','dragonfruit'],b=['grape','watermelon','strawberry','coconut','lemon'],ultimates,{draft7=false,field='orchard'}={}) {
+    if(typeof field!=='string'||!Object.hasOwn(fields,field))throw Error('Unknown battlefield.');
     if (ultimates!==undefined && (!Array.isArray(ultimates) || ultimates.length!==2)) {
       throw new Error('Choose one Ultimate per team, or null for none.');
     }
@@ -1542,7 +1679,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       return {active:positions[side].map((_,i)=>keys[i]||null),bench:keys.slice(positions[side].length)};
     });
-    return {turn:1,teams,units,winner:null,...(draft7?{draft7:true}:{})};
+    return {turn:1,teams,units,winner:null,field,...(field==='cove'?{rocks:reefs.map(()=>2)}:{}),...(draft7?{draft7:true}:{})};
   }
   function dragonPartners(state,key) {
     if (species(key)!=='dragonfruit' || !state.units[key]?.hp) return [];
@@ -2441,7 +2578,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const start=point(s), old=s.distance;
       const step=Math.min(range-old,budget??a.speed/rate);
       let length=beam?range:step,wall=null,exit=null;
-      if(a.bounce){
+      const banks=bounces(state,a);
+      if(banks){
         const edge=wallHit(start,s,dash?45:0);
         if(edge.d<=length){wall=edge;length=edge.d}
       }
@@ -2454,6 +2592,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if(d<length){exit=gate.spots[1-j];wall=null;length=d}
         }
       }
+      const cover=state.field==='cove'&&(beam||s.kind==='projectile')&&coverHit(state,start,s,length,s.radius);
+      if(cover){length=cover.d;wall=exit=null}
       s.distance=old+length;
       s.x=start.x+s.dx*length;
       s.y=start.y+s.dy*length;
@@ -2488,7 +2628,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           evade(p,q);
           continue;
         }
-        const power=species(p.key)==='starfruit'&&!dash&&s.bounces?a.power*(1+.15*s.bounces):a.power;
+        const power=species(p.key)==='starfruit'&&!dash&&s.bounces?a.power*(1+.15*Math.min(s.bounces,3)):a.power;
         if(!a.bomb&&!a.sticky)queue.push([power===a.power?p:{...p,a:{...a,power}},q,old+length*t]);
         if (!beam && !wave && !a.pierce) {
           s.distance=old+(s.distance-old)*t;
@@ -2503,11 +2643,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           break;
         }
       }
+      if(!shot.ended&&cover){
+        // Clone Swarm copies are visual only. They can be stopped by cover,
+        // but never spend a hit point on a real obstacle.
+        if(!p.u.clone){
+          const left=--state.rocks[cover.index];
+          log(p,'rock',s,left?'Rock hit. One more hit breaks it.':'Rock broken!',{rock:cover.index,hp:left});
+        }
+        shot.ended=true;
+        if(beam)s.range=s.distance;
+        if(a.bomb)explode({...point(s),key:p.key,move:p.i,side:p.side,radius:a.bomb});
+        return;
+      }
       if(!shot.ended&&s.distance<range&&(exit||wall)){
         if(exit){
           shot.crossed=true;
           Object.assign(s,point(exit));
-        }else if((s.bounces||0)<a.bounce){
+        }else if((s.bounces||0)<banks){
           s.bounces=(s.bounces||0)+1;
           if(wall.x)s.dx*=-1;
           if(wall.y)s.dy*=-1;
@@ -2554,7 +2706,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         units[p.key]={...u,cd:[...u.cd],pose,dx:p.dx,dy:p.dy,counter:p.counter,stored:p.stored,splitShield:!!p.splitShield,callImmune:!!p.callImmune,invulnerable:dodging(p)||immune(p)};
       }
       const visible=shots.filter(s=>!s.ended || (s.sprite.kind==='beam' && tick-s.born<=9));
-      frames.push({tick,units,shots:visible.map(s=>({...s.sprite})),fields:fields.slice(),bombs:bombs.map(b=>({...b})),gates:gates.slice()});
+      frames.push({tick,units,field:state.field,turn:initial.turn,...(state.rocks?{rocks:state.rocks.slice()}:{}),
+        shots:visible.map(s=>({...s.sprite})),fields:fields.slice(),bombs:bombs.map(b=>({...b})),gates:gates.slice()});
     }
     frame();
     for (tick=1;tick<=ticks;tick++) {
@@ -2572,6 +2725,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if(u.mini||slowed||p.progress!=null)p.progress=end;
           Object.assign(u,inside(u.x+p.stepX*step,u.y+p.stepY*step));
           confine(u);
+          if(state.field==='frozen'&&!rooted(u)){
+            if(before<1&&end>=1){
+              const from={x:u.x-p.stepX,y:u.y-p.stepY};
+              const slide=slideEnd(state,from,u);
+              if(distance(slide,u)>.01){
+                p.slide={x:(slide.x-u.x)/12,y:(slide.y-u.y)/12,left:12};
+                log(p,'slide',u,name(p.key)+' slides on the ice.');
+              }
+            }else if(p.slide?.left){
+              p.slide.left--;
+              Object.assign(u,inside(u.x+p.slide.x,u.y+p.slide.y));
+            }
+          }
           p.walked+=distance(u,p.prev);
         }
         for (const force of p.impulses) {
@@ -2640,6 +2806,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // A lingering burn ticks on the field even after Mango leaves it.
       if (tick===84) for (const q of [...list].sort((a,b)=>Number(b.u.dragon)-Number(a.u.dragon))) {
         if(immune(q))continue;
+        if(state.field==='volcano'&&q.u.hp&&!q.u.guard&&terrain(state).some(v=>distance(q.u,v)<=v.r)){
+          const amount=Math.round(24*defenseFactor(q.u)*formFactor(null,q.u));
+          hurt({key:q.key,i:'eruption',a:{kind:'blast',element:'orchard'}},q,amount,
+            {effect:'eruption',text:name(q.key)+' is hit by a volcanic vent.'});
+        }
         if(q.u.poison&&q.u.hp&&!q.u.guard){
           const key=q.u.poisonSource,amount=Math.round(10*grapeFactor(state.units[key])*formFactor(state.units[key],q.u));
           hurt({key,i:0,a:fighters[key].moves[0]},q,amount,{effect:'poison',text:name(q.key)+' takes '+Math.min(amount,q.u.hp)+' poison damage.'});
@@ -2778,7 +2949,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return {state,frames,events};
   }
 
-  const Spatial = {fighters,families,species,create,move,reach,statuses,preview,limit,resolve,bloom,rooted,rootBlocked,boundMove,
+  const Spatial = {fields,pickField,terrain,coverHit,slideEnd,bounces,fighters,families,species,create,move,reach,statuses,preview,limit,resolve,bloom,rooted,rootBlocked,boundMove,
     speed, rottenCore,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
     ultimateFruits,dragonLink,dragonPartners,needlePower,needleCount:needles.count,wallHit,sunRadius,minis,canDivide,canSwarm,spotGap,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
@@ -2811,6 +2982,62 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // Root Quake confines the fighter, not the projectiles and blasts it aims.
   const impactPoint = (unit,from,aim,move) => move.kind==='dash'||move.kind==='teleport'
     ? Spatial.boundMove(unit,from,aim,move.range) : Spatial.limit(from,aim,move.range);
+  const hot = (state,at,pad=0) => state.field==='volcano' &&
+    Spatial.terrain(state).some(v=>distance(at,v)<=v.r+pad);
+  const walkEnd = (state,u,dest) => state.field==='frozen'?Spatial.slideEnd(state,u,dest):dest;
+
+  // Keep orders in normal walking range. The ice drift starts only when the
+  // walk completes, so an early cast still uses its ordinary firing position.
+  function walkAt(state,actor,i,end,seconds){
+    const u=state.units[actor],t=Spatial.walkFraction(state,actor,i,seconds);
+    if(t<1||state.field!=='frozen')return mix(u,end,t);
+    const finish=Math.ceil(1/Spatial.walkFraction(state,actor,i,1/Spatial.rate));
+    return mix(end,walkEnd(state,u,end),Math.max(0,Math.min(1,(seconds*Spatial.rate-finish)/12)));
+  }
+
+  // Prefer the closest safe alternative to a planned landing. If even a
+  // full stride is trapped in a vent, the caller can compare Guard and Dodge.
+  function avoidVent(state,u,end,reach){
+    if(!reach||!hot(state,end,6))return end;
+    let best=end,cost=Infinity;
+    const consider=p=>{
+      if(hot(state,p))return;
+      const penalty=distance(end,p)+(hot(state,p,12)?45:0);
+      if(penalty<cost){best=p;cost=penalty}
+    };
+    consider(u);
+    for(let j=0;j<12;j++)consider(Spatial.boundMove(u,u,along(u,j*Math.PI/6,reach),reach));
+    return best;
+  }
+
+  function covered(state,from,to,radius){
+    if(state.field!=='cove')return false;
+    const d=distance(from,to),range=d-radius-Spatial.radius(to);
+    if(range<=0)return false;
+    return !!Spatial.coverHit(state,from,{dx:(to.x-from.x)/d,dy:(to.y-from.y)/d},range,radius);
+  }
+
+  // A walk can bring the muzzle around a rock before release. Prefer the
+  // original route unless another one opens a blocked line of fire.
+  function flank(state,actor,i,dest,move,reach,foes){
+    const u=state.units[actor];
+    const clear=end=>{
+      const from=walkAt(state,actor,i,end,move.windup);
+      return foes.reduce((n,k)=>{
+        const v=state.units[k];
+        return n+Number(distance(from,v)<=move.range+move.radius+Spatial.radius(v)&&
+          !covered(state,from,v,move.radius));
+      },0);
+    };
+    if(clear(dest))return dest;
+    let best=dest,score=0;
+    for(let j=-1;j<8;j++){
+      const p=j<0?u:Spatial.boundMove(u,u,along(u,j*Math.PI/4,reach),reach);
+      const value=clear(p)*1000-distance(p,dest);
+      if(value>score){best=p;score=value}
+    }
+    return best;
+  }
 
   function pickUltimate(lineup, random = Math.random) {
     const choices = lineup.map(Spatial.species).filter(k => Spatial.ultimateFruits.includes(k));
@@ -2819,23 +3046,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // Pick a side of the firing lane. If one side hits the arena rim or runs
   // into a teammate, favor the other. Dodge travels farther than strafing.
-  function step(pos, foe, mate, reach, fullStride, random, sniper = false) {
+  function step(state, pos, foe, mate, reach, fullStride, random, sniper = false) {
     const bearing = heading(pos, foe);
     const gap = distance(pos, foe);
     const arc = gap < 220 || sniper ? 2.3 : gap > 610 ? .78 : Math.PI/2;
     const stride = reach * (fullStride ? 1 : .58 + random() * .42);
     const options = [-1,1].map(sign => {
-      const end = Spatial.boundMove(pos,pos,along(pos, bearing + sign*arc, stride),reach);
+      const dest = Spatial.boundMove(pos,pos,along(pos, bearing + sign*arc, stride),reach);
+      const end = walkEnd(state,pos,dest);
       const spacing = pos.dragon || pos.linked || foe.dragon ? 255 : 185;
       const squeeze = mate ? Math.max(0, spacing - distance(end, mate)) : 0;
-      return {end, score:distance(pos, end) - squeeze + 58*random()};
+      return {end:dest, score:distance(pos, end) - squeeze + 58*random() - (hot(state,end)?300:0)};
     });
     return options[0].score > options[1].score ? options[0].end : options[1].end;
   }
 
   // Evaluate every lane against current positions. A close opponent can
   // intercept all three seeds. A piercing projectile can reach a second foe.
-  function lineUp(from, aim, move, foes, units, unit) {
+  function lineUp(state, from, aim, move, foes, unit) {
+    const {units}=state;
     const angle = heading(from, aim);
     const landing = impactPoint(unit,from,aim,move);
     const size = move.kind === 'dash' ? Math.max(move.radius, Spatial.radius(unit)) : move.radius;
@@ -2864,6 +3093,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const origin = move.twin && i === 1 ? unit.sun : from;
       const dir = move.twin ? heading(origin, aim) :
         angle + (rays > 1 ? move.spread * (i-(rays-1)/2) : 0);
+      const rock=state.field==='cove'&&(move.kind==='projectile'||move.kind==='beam')?
+        Spatial.coverHit(state,origin,{dx:Math.cos(dir),dy:Math.sin(dir)},range,size):null;
       let first, earliest = Infinity;
       for (const key of foes) {
         const width = size + Spatial.radius(units[key]);
@@ -2873,7 +3104,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (Math.abs(perpendicular) > width) continue;
         const projection = gap * Math.cos(delta);
         const half = Math.sqrt(width*width - perpendicular*perpendicular);
-        if (projection + half < 0 || projection - half > range) continue;
+        if (projection + half < 0 || projection - half > (rock?.d??range)) continue;
         if (move.pierce || move.kind === 'beam') hits[key] = (hits[key] || 0) + 1;
         else if (projection - half < earliest) {
           earliest = projection - half;
@@ -2887,7 +3118,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // Try crossfire from either flank and lanes through both opponents.
   // Avoid placing the sun in a target's immediate path.
-  function placeSun(from, foes, units) {
+  function placeSun(state,from,foes) {
+    const {units}=state;
     let best = -Infinity, choice;
     for (const key of foes) {
       const target = units[key], other = units[foes.find(k => k !== key)];
@@ -2896,6 +3128,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (other) angles.push(heading(target, other), heading(other, target));
       for (const angle of angles) {
         const p = Spatial.limit(target, along(target, angle, 420), 420);
+        if(covered(state,p,target,66))continue;
         const clearance = Math.min(...foes.map(k => distance(p,units[k])));
         if (clearance < 180 || distance(p,from) < 160) continue;
         const cross = Math.abs(Math.sin(heading(target,p)-bearing));
@@ -2917,9 +3150,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const u=units[key],reach=Spatial.reach(state,key,canDodge(u)?'dodge':0);
       return distance(sun,Spatial.boundMove(u,u,sun,reach))<=Spatial.sunRadius+Spatial.radius(u);
     });
-    const first=aims.map(aim=>({aim,hits:lineUp(from,aim,shot,foes,units,owner)}));
+    const first=aims.map(aim=>({aim,hits:lineUp(state,from,aim,shot,foes,owner)}));
     for(const sunAim of aims){
-      const late=lineUp(sun,sunAim,shot,foes,units,owner);
+      const late=lineUp(state,sun,sunAim,shot,foes,owner);
       const targets=Object.keys(late);
       if(!targets.length)continue;
       // The delayed ray can punish a Dodge. A charged rival has more reason
@@ -2942,7 +3175,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const {units}=state, owner=units[pear];
     const incoming=foes.map(k=>units[k]);
     const focus=foes.reduce((a,b)=>units[a].hp<=units[b].hp?a:b);
-    const retreat=step(owner,units[focus],units[allies.find(k=>k!==pear)],
+    const retreat=step(state,owner,units[focus],units[allies.find(k=>k!==pear)],
       Spatial.reach(state,pear,'crowd'),true,random,true);
     let choice;
     for(const key of state.teams[side].bench){
@@ -2986,7 +3219,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const spot=Spatial.limit(v,along(v,heading(v,retreat)+i*Math.PI/6,range),range);
         const near=Math.min(...incoming.map(enemy=>distance(spot,enemy)));
         const spacing=Math.min(distance(spot,retreat),...allies.map(k=>distance(spot,units[k])));
-        const risk=state.bombs?.some(b=>b.side!==side&&distance(spot,b)<b.radius+35)||
+        const risk=hot(state,spot,10)||state.bombs?.some(b=>b.side!==side&&distance(spot,b)<b.radius+35)||
           state.fields?.some(f=>f.side!==side&&f.spots.length===1&&distance(spot,f.spots[0])<=170);
         const value=-Math.abs(range-near)*.15-Math.max(0,210-spacing)*.35+
           Math.abs(Math.sin(i*Math.PI/6))*15-(risk?100:0);
@@ -3000,6 +3233,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function options(state, side, actor, allies, foes, level, random) {
     const {units} = state;
     const unit = units[actor];
+    const tactical=level!==levels.easy;
+    const ventRisk=tactical&&hot(state,unit);
     const trapped=Spatial.rooted(unit);
     const fruit = Spatial.species(actor);
     const hasKiwi = allies.some(key => Spatial.species(key) === 'kiwi');
@@ -3057,6 +3292,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     const offers = [];
     function offer(move, dest, aim, value, damage = {}, end = dest, target) {
+      if(end===dest){
+        if(tactical&&state.field==='volcano'&&move!=='guard')
+          dest=avoidVent(state,unit,dest,Spatial.reach(state,actor,move));
+        end=walkEnd(state,unit,dest);
+      }
+      if(tactical&&move!=='guard'&&move!=='swarm'&&move!=='crowd'&&move!=='divide'&&hot(state,end))
+        value-=unit.hp<=24?75:30;
       const command = {actor, move, dest:point(dest), aim:point(aim)};
       if (target) command.target = target;
       offers.push({command, value, damage, end});
@@ -3066,7 +3308,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // Scatter across five separate lanes to avoid a single area attack.
       for(let i=0;i<5;i++){
         const x=90+random()*470;
-        spots.push({x:side?1000-x:x,y:72+i*113+random()*28});
+        const spot={x:side?1000-x:x,y:72+i*113+random()*28};
+        if(tactical&&hot(state,spot))spot.x=side?925:75;
+        spots.push(spot);
       }
       offer('swarm',unit,unit,unit.hp<55?105:78);
       offers.at(-1).command.spots=spots;
@@ -3104,8 +3348,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const reach = Spatial.reach(state, actor, i);
       const mobile = move.kind === 'dash' || move.kind === 'teleport';
       const interceptDest = intercept(i, reach, mobile ? move.windup : Infinity);
-      let dest = interceptDest || (walk && reach ? step(unit, foe, mate, reach, runner || level===levels.extra, random, fruit === 'grape') : unit);
-      const tactical=level!==levels.easy;
+      let dest = interceptDest || (walk && reach ? step(state, unit, foe, mate, reach, runner || level===levels.extra, random, fruit === 'grape') : unit);
+      if(tactical&&state.field==='volcano')dest=avoidVent(state,unit,dest,reach);
       if(move.counter){
         // Count only threats that could actually arrive from the public board.
         const end=Spatial.boundMove(unit,unit,foe,reach);
@@ -3269,7 +3513,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       if (move.kind === 'charge') {
         if (exposed) continue;
-        const sun = Spatial.canSuns(state,actor) && foes.some(k=>units[k].hp>=50) && placeSun(dest,foes,units);
+        const sun = Spatial.canSuns(state,actor) && foes.some(k=>units[k].hp>=50) && placeSun(state,dest,foes);
         // An enemy still trapped next turn cannot evade the beam. A trapped
         // Pineapple, however, gets no protection while it charges.
         const setup=(foes.some(k=>units[k].rootSlow>1)?9:0)-(trapped?15:0);
@@ -3305,10 +3549,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(distance(mix(unit,dest,fraction),foe)>range && distance(unit,foe)<=range+reach*fraction)
           dest=Spatial.boundMove(unit,unit,foe,reach);
       }
-      const from = mix(unit, dest, fraction);
+      if(tactical&&state.field==='cove'&&!interceptDest&&(move.kind==='projectile'||move.kind==='beam'))
+        dest=flank(state,actor,i,dest,move,reach,foes);
+      if(tactical&&state.field==='volcano'&&!mobile)dest=avoidVent(state,unit,dest,reach);
+      const from = state.field==='frozen'?walkAt(state,actor,i,dest,move.windup):mix(unit, dest, fraction);
       const walked = distance(unit, from);
       const aims = foes.map(key => units[key]);
-      if(tactical && fruit==='starfruit' && move.bounce){
+      const crystalShot = state.field==='crystal' && move.kind==='projectile' &&
+        fruit!=='starfruit' && !(move.count>1) && Spatial.bounces(state,move)>0;
+      if(tactical && (fruit==='starfruit' && move.bounce || crystalShot)){
         // Reflect the target across each wall and evaluate both legs.
         const pad=mobile?45:0;
         for(const victim of aims){
@@ -3322,9 +3571,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             const bank=mix(from,mirror,edge.d/len);
             const aim=mix(from,bank,1-50/edge.d);
             if(aim.x<45||aim.x>955||aim.y<45||aim.y>555)continue;
-            const first=lineUp(from,bank,{...move,range:edge.d},foes,units,unit);
-            if(!mobile&&Object.keys(first).length)continue;
-            const second=lineUp(bank,victim,{...move,range:move.range-edge.d},foes,units,unit);
+            const dirHit=!mobile&&state.field==='cove'&&Spatial.coverHit(state,from,dir,edge.d,move.radius);
+            if(dirHit)continue;
+            const first=lineUp(state,from,bank,{...move,range:edge.d},foes,unit);
+            if(!mobile&&!(crystalShot&&move.pierce)&&Object.keys(first).length)continue;
+            const second=lineUp(state,bank,victim,{...move,range:move.range-edge.d},foes,unit);
+            if(crystalShot){
+              // A pierced foe cannot take a second hit from the same shot.
+              // Grape's power depends on distance along the reflected ray.
+              if(!Object.keys(second).some(k=>!first[k]))continue;
+              const paths={};
+              for(const k of Object.keys(second))if(!first[k])paths[k]=edge.d+distance(bank,units[k]);
+              offerLane(aim,{...first,...second},null,paths);
+              continue;
+            }
             const damage={};
             for(const k of Object.keys({...first,...second})){
               const path=first[k]?distance(from,units[k]):edge.d+distance(bank,units[k]);
@@ -3341,11 +3601,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const count=aims.length;
         for(let m=0;m<count;m++)for(let n=m+1;n<count;n++)aims.push(mix(aims[m],aims[n],.5));
       }
-      function offerLane(aim,hits,lane){
+      function offerLane(aim,hits,lane,paths){
         const targets = Object.keys(hits);
         if (!targets.length) return;
         const damage = {};
-        let value = lane?lane.value:0;
+        let value = lane?lane.value:paths?-5:0;
         const landing=impactPoint(unit,from,aim,move);
         for (const key of targets) {
           const victim = units[key];
@@ -3358,7 +3618,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             if(state.fields?.some(f=>f.side===side&&f.spots.length===1&&nearPath(f.spots[0],165)))value+=22;
           }
           if(move.category==='physical'&&Spatial.species(key)==='durian')value-=move.power*.2;
-          const travel = Math.max(0, gap - move.radius - Spatial.radius(victim));
+          const travel = Math.max(0, (paths?.[key]??gap) - move.radius - Spatial.radius(victim));
           const offset = distance(landing, victim);
           const at = lane&&!lane.early[key]?lane.at:move.windup + (move.speed ? travel / move.speed : 0);
           const hit=damage[key]=hitEstimate(i,key,at,hits[key],travel,offset,walked);
@@ -3387,6 +3647,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             else if(enemy.bench.length)value += victim.charged || victim.power || victim.rage >= 42 ? 24 : 3;
           }
           if (move.push && (Spatial.species(key) !== 'coconut' || victim.shattered) && (move.push > 0 ? gap < 190 : gap > 350)) value += 5;
+          if(tactical&&move.push&&state.field==='volcano'&&(Spatial.species(key)!=='coconut'||victim.shattered)){
+            const center=move.kind==='blast'||move.kind==='teleport'?landing:from;
+            const amount=Math.max(move.push,-Math.max(0,distance(center,victim)-
+              (move.attract?0:Spatial.radius(unit)+Spatial.radius(victim))));
+            const after=Spatial.boundMove(victim,victim,along(victim,heading(center,victim),amount),Math.abs(amount));
+            value+=20*(Number(hot(state,after))-Number(hot(state,victim)));
+          }
           if (move.kind === 'projectile' && move.windup >= 1 && !victim.slow) value -= 10;
           if (power >= victim.hp && move.windup < .6) value += 5;
         }
@@ -3399,19 +3666,29 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         offer(i, dest, aim, value, damage, end);
         if(lane)offers.at(-1).command.sunAim=point(lane.sunAim);
       }
-      for(const aim of aims)offerLane(aim,lineUp(from,aim,move,foes,units,unit));
+      for(const aim of aims)offerLane(aim,lineUp(state,from,aim,move,foes,unit));
+      if(tactical&&state.field==='cove'&&move.kind==='projectile'&&covered(state,from,foe,move.radius)){
+        // If a flank cannot clear the lane, use a cheap shot to open it.
+        // Keep Solar Beam and higher-cooldown skills for exposed targets.
+        const dir=heading(from,foe);
+        const rock=Spatial.coverHit(state,from,{dx:Math.cos(dir),dy:Math.sin(dir)},move.range,move.radius);
+        if(rock){
+          const reef=Spatial.terrain(state)[rock.index];
+          offer(i,dest,reef,(reef.hp===1||move.count>1?36:26)-move.cd*5);
+        }
+      }
       if(move.twin&&unit.sun){
         for(const lane of staggeredLanes(state,actor,from,aims,foes)){
           offerLane(lane.aim,lane.hits,lane);
         }
       }
     }
-    if (exposed && !trapped && !unit.guardCd) offer('guard', unit, unit, (vulnerable ? 52 : 26) * danger(actor));
+    if ((exposed||ventRisk) && !trapped && !unit.guardCd) offer('guard', unit, unit, (vulnerable ? 52 : 26) * danger(actor));
     const canHit = offers.some(option => Object.keys(option.damage).length);
-    if (canDodge(unit) && (exposed || !canHit)) {
+    if (canDodge(unit) && (exposed || !canHit || ventRisk)) {
       const reach = Spatial.reach(state, actor, 'dodge');
       const dest = intercept('dodge',reach) ||
-        (canHit ? step(unit, foe, mate, reach, true, random) : Spatial.limit(unit, foe, reach));
+        (canHit ? step(state, unit, foe, mate, reach, true, random) : Spatial.limit(unit, foe, reach));
       offer('dodge', dest, dest, beam || vulnerable ? 56 : 29);
     }
     if (!trapped && !unit.mini && !leading && crowd?.key!==actor && state.turn > 1 && !Spatial.switchLocked(state, side)) {
@@ -3478,6 +3755,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const {command,end} of actions){
       if(['divide','swarm','crowd','swap'].includes(command.move))continue;
       const u=state.units[command.actor],gap=distance(end,state.units[key]);
+      if(covered(state,state.units[key],end,5))continue;
       const hits=Math.min(2,Spatial.needleCount*(Spatial.radius(u)+5)/(Math.PI*Math.max(1,gap)));
       const barrier=u.solarBarrier || u.blossomBarrier ? .5 : u.barrier ? .65 : 1;
       const shield=barrier*(command.move==='guard' ? .25 : command.move==='dodge' ? .35 : 1);
@@ -3728,7 +4006,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const {actor,move,dest,aim} of reply){
       const u=units[actor],a=Spatial.move(board,actor,move);
       const time= a.kind==='teleport'||a.kind==='dash' ? a.windup : impact;
-      const from=mix(u,dest,Spatial.walkFraction(board,actor,move,time));
+      const from=walkAt(board,actor,move,dest,time);
       let end=from;
       if(a.kind==='teleport')end=Spatial.boundMove(u,from,aim,a.range);
       if(a.kind==='dash')end=Spatial.boundMove(u,from,aim,Math.min(a.range,Math.max(0,impact-time)*a.speed));
@@ -4178,15 +4456,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     S.validateOrders(state,side,clean);
     return clean;
   }
-  function create(random=Math.random,size=5){
+  function create(random=Math.random,size=5,selection){
     if(size!==5&&size!==7)throw Error('Unsupported draft format.');
+    // An explicit host pool is fixed for the room. The original headless
+    // API without a pool keeps the Orchard and its original random stream.
+    let pool;
+    if(selection!==undefined){
+      const ids=Object.keys(S.fields);
+      if(!Array.isArray(selection)||!selection.length||selection.length>ids.length)
+        throw Error('Invalid battlefield pool.');
+      pool=ids.filter(id=>selection.includes(id));
+      if(pool.length!==selection.length)throw Error('Invalid battlefield pool.');
+    }
     let revision=0,round=1,draft=Draft.create(random,size),phase='draft';
+    let field=pool?S.pickField(pool,random):'orchard';
     let pending=[null,null],teams=null,state=null,last=null;
     const crowns=()=>[draft.crown(0),draft.crown(1)];
     function view(side){
       requireSide(side);
       return structuredClone({revision,round,phase,...(size===7?{size}:{}),first:draft.order[0],picks:draft.picks,
-        crowns:crowns(),locked:pending.map(Boolean),teams,state,last});
+        ...(pool?{field,pool}:{}),crowns:crowns(),locked:pending.map(Boolean),teams,state,last});
     }
     function act(side,action){
       requireSide(side);
@@ -4206,7 +4495,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const pair=pending.slice();
         pair[side]=order.slice();
         if(pair[1-side]){
-          state=S.create(pair[0],pair[1],crowns(),{draft7:size===7});
+          state=S.create(pair[0],pair[1],crowns(),{draft7:size===7,field});
           teams=pair;
           pending=[null,null];
           phase='battle';
@@ -4228,6 +4517,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }else if(phase==='end'&&action.type==='rematch'){
         if(pending[1-side]){
           draft=Draft.create(random,size);
+          if(pool)field=S.pickField(pool,random);
           round++;
           phase='draft';
           pending=[null,null];
@@ -4251,15 +4541,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v17';
+  const opening='coin-v18';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
     const bytes=new TextEncoder().encode(JSON.stringify(['Fruit Blitz 1',side,step,action,nonce]));
     return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
   }
-  function create({side,size=5,send,onView,onError}){
+  function create({side,size=5,pool=['orchard'],send,onView,onError}){
     const other=1-side;
+    const setup=side===0?{type:opening,size,pool:structuredClone(pool)}:{type:opening};
     let match=null,step='coin',remote=null,local=null,sent=false,closed=false;
     let queue=Promise.resolve(),rolls=[];
     function schedule(fn){
@@ -4314,7 +4605,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         throw Error('Your friend’s locked choice could not be verified.');
       }
       if(closed)return;
-      // Combine fresh browser randomness for the coin flip and Clone Swarm.
+      // Combine fresh browser randomness for the coin flip, field and Clone Swarm.
       // The two nonces were fixed before either value was revealed.
       rolls=[];
       for(let i=0;i<64;i+=8){
@@ -4323,17 +4614,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       if(!match){
         if(msg.action?.type!==opening)throw Error('Different game versions. Both players should refresh Fruit Blitz before reconnecting.');
-        // Bind the host's draft format to the opening decision. Both clients
-        // use that one value, including when the guest wins first pick.
+        // Only the host's committed rules apply, even if the guest picks first.
         const host=side===0?local.action:msg.action;
         if(host.size!==5&&host.size!==7)throw Error('Unsupported draft format.');
-        match=Match.create(random,host.size);
+        if(!Array.isArray(host.pool))throw Error('Invalid battlefield pool.');
+        match=Match.create(random,host.size,host.pool);
       }else match.act(other,msg.action);
       local=remote=null;sent=false;
       update();
     }
     return {
-      start:()=>schedule(()=>commit(side===0?{type:opening,size}:{type:opening})),
+      start:()=>schedule(()=>commit(setup)),
       receive:message=>schedule(()=>accept(message)),
       submit(action){
         const choice=structuredClone(action);
@@ -5849,7 +6140,7 @@ globalThis.Fruits = (() => {
 </script>
   <script>
 // The court and scenery share one world coordinate system. Positive Z points at blue's right sideline.
-function orchard(scene) {
+function orchard(scene,field='orchard') {
   const T=THREE, PI=Math.PI;
   let seed=826;
   const rand=()=> (seed=seed*16807%2147483647)/2147483647;
@@ -5858,7 +6149,9 @@ function orchard(scene) {
   const shapes={
     block:new T.BoxGeometry(1,1,1), rock:new T.DodecahedronGeometry(.5,0),
     leaf:new T.IcosahedronGeometry(.5,0), pole:new T.CylinderGeometry(.41,.5,1,8),
-    spike:new T.ConeGeometry(.5,1,5)
+    spike:new T.ConeGeometry(.5,1,5),
+    basalt:new T.CylinderGeometry(.5,.55,1,6),
+    gem:new T.OctahedronGeometry(.5)
   };
   const temp=new T.Object3D();
   // Instance static objects by shape. The orchard draws in a handful of calls.
@@ -5879,6 +6172,11 @@ function orchard(scene) {
     const mesh=new T.Mesh(new T.PlaneGeometry(wide,deep),mat);
     mesh.rotation.x=-PI/2;mesh.position.set(x,y,z);mesh.receiveShadow=true;scene.add(mesh);
     return mesh;
+  }
+  if(field!=='orchard'){
+    paintIsland({field,box,rock,post,leaf,object,choose,plane,rand});
+    batch();
+    return;
   }
   // Painted doubles lines sit on alternating lengths of mown grass.
   const cn=document.createElement('canvas');cn.width=2304;cn.height=1504;
@@ -5990,13 +6288,416 @@ function orchard(scene) {
     [-97,176,92,1],[1100,418,84,1],[-91,422,79,0],[1082,189,88,0],[-75,714,99,1],[1090,696,102,1]]){
     tree(x,z,r,s);
   }
-  for(const {geo,shadow,items} of groups.values()){
-    const object=new T.InstancedMesh(geo,new T.MeshLambertMaterial({flatShading:true}),items.length);
-    items.forEach(([matrix,color],i)=>{object.setMatrixAt(i,matrix);object.setColorAt(i,color)});
-    object.castShadow=shadow;object.receiveShadow=shadow;
-    scene.add(object);
+  batch();
+  function batch(){
+    for(const {geo,shadow,items} of groups.values()){
+      const object=new T.InstancedMesh(geo,new T.MeshLambertMaterial({flatShading:true}),items.length);
+      items.forEach(([matrix,color],i)=>{object.setMatrixAt(i,matrix);object.setColorAt(i,color)});
+      object.castShadow=shadow;object.receiveShadow=shadow;
+      scene.add(object);
+    }
   }
 }
+
+// The island's painted pitch, scenery and outside water are immutable.
+// Terrain that can move or take damage lives separately in battlefield().
+function paintIsland({field,box,rock,post,leaf,object,choose,plane,rand}){
+  const T=THREE,pi=Math.PI,tau=2*pi;
+  const sand=field==='cove',snow=field==='frozen',fire=field==='volcano',gem=field==='crystal';
+  const palette={
+    cove:{ground:'#ecc177',line:'#fffad5',rim:'#bb7745',water:'#1bbcca',glints:['#43d4d8','#64e0dd','#e1ffff']},
+    frozen:{ground:'#95c6de',line:'#f1fdff',rim:'#a9dff5',water:'#468db6',glints:['#5bbad4','#69c6e0','#e4faff']},
+    volcano:{ground:'#765065',line:'#ffce94',rim:'#443647',water:'#ec4511',glints:['#ffa329','#ff6510','#ffda68']},
+    crystal:{ground:'#68518a',line:'#cdffff',rim:'#423470',water:'#221d48',glints:['#4b4588','#9859c2','#35779e']}
+  }[field];
+  const cn=document.createElement('canvas');
+  cn.width=2304;cn.height=1504;
+  const c=cn.getContext('2d');c.scale(2,2);c.translate(76,76);
+  c.lineJoin=c.lineCap='round';
+  c.fillStyle=palette.ground;c.fillRect(-76,-76,1152,752);
+  function polygon(x,y,r,sides,theta=0){
+    c.beginPath();
+    for(let j=0;j<sides;j++)c.lineTo(x+r*Math.cos(theta+j*tau/sides),y+r*Math.sin(theta+j*tau/sides));
+    c.closePath();
+  }
+  function line(color,width,...points){
+    c.strokeStyle=color;c.lineWidth=width;c.beginPath();
+    for(const [x,y] of points)c.lineTo(x,y);
+    c.stroke();
+  }
+  function band(x,y,width,height,bend,color,thick){
+    c.strokeStyle=color;c.lineWidth=thick;c.beginPath();c.roundRect(x,y,width,height,bend);c.stroke();
+  }
+  function ripple(cx,cy,r,color,width,start=0,end=tau){
+    c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.arc(cx,cy,r,start,end);c.stroke();
+  }
+  function radial(x,y,r,center,edge){
+    const grad=c.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,center);grad.addColorStop(1,edge);
+    c.fillStyle=grad;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+  if(sand){
+    // Fine, windblown ripples, shell beds and a scalloped wet-sand border.
+    for(let i=0;i<155;i++){
+      const x=rand()*1152-76,y=rand()*752-76;
+      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+62,y-15,x+100+rand()*65,y+rand()*13);
+      c.strokeStyle=i%3?'#fff1b344':'#b2743025';c.lineWidth=rand()*5+1;c.stroke();
+    }
+    for(let i=0;i<2;i++){
+      c.save();c.translate(500,300);c.rotate(i*pi);
+      for(let j=0;j<24;j++){
+        const x=j*50-560,y=-376+rand()*11;
+        radial(x,y,78,'#97602f80','#ba824000');
+        for(let k=0;k<8;k++){
+          const r=rand()*5+1;
+          c.fillStyle=choose(['#fffed6','#b0653d','#dd9448']);
+          polygon(x+rand()*40,y+rand()*50,r,5);c.fill();
+        }
+      }
+      c.restore();
+    }
+  }else if(snow){
+    radial(500,300,520,'#78b7d6','#addcf4');
+    for(let i=0;i<180;i++){
+      const x=rand()*1130-68,y=rand()*730-66;
+      const len=5+rand()*62;
+      line('#fcffff36',.7+rand()*3,[x,y],[x+len,y-len*.28]);
+    }
+    band(-35,-35,1070,670,59,'#e9fdff',69);
+    band(-10,-12,1020,624,56,'#d2faff88',18);
+  }else if(fire){
+    // Basalt slabs. Most seams are dark. Magma shines through near the edge.
+    for(let j=-2;j<=11;j++)for(let i=-2;i<17;i++){
+      const x=i*65+(j%2)*32.5,y=j*56.3;
+      const edge=Math.min(x,y,1000-x,600-y);
+      polygon(x,y,38,6,pi/2);
+      c.fillStyle=edge<8?'#e87838':'#644559';c.fill();
+      polygon(x,y,edge<8?34:36.6,6,pi/2);
+      c.fillStyle=choose(edge<8?['#473047','#4a3142','#604152']:['#7c5865','#755469','#764e61','#7b5464']);c.fill();
+      if(rand()<.22){c.strokeStyle='#ffb25e38';c.lineWidth=1;c.stroke()}
+    }
+    for(const y of [-7,607])for(let i=0;i<=7;i++)radial(i*147,y,107,'#ff87284d','#ff490000');
+  }else{
+    // Cut stone facets, deliberately muted behind the fighters.
+    for(let j=-1;j<8;j++)for(let i=-1;i<12;i++){
+      const x=i*100,y=j*100;
+      line('#d2a1ff33',1,[x,y],[x+100,y+100]);
+      for(let k=0;k<4;k++){
+        c.save();c.translate(x+50,y+50);c.rotate(k*pi*.5);
+        c.beginPath();c.moveTo(0,0);c.lineTo(-50,-50);c.lineTo(50,-50);c.closePath();
+        c.fillStyle=choose(['#a173f023','#3e1c7a24','#5d67ff21','#a892eb2a']);c.fill();
+        c.restore();
+      }
+    }
+    for(let i=0;i<12;i++)radial(rand()*980,rand()*580,174,'#74c8e221','#00c7ff00');
+    band(-19,-19,1038,638,27,'#3c296d',38);
+    band(0,0,1000,600,12,'#54f4ff',7);
+    band(0,0,1000,600,12,'#eaffff',2);
+    for(let j=0;j<2;j++){
+      c.save();c.translate(500,300);c.rotate(j*pi);
+      for(let i=0;i<10;i++){
+        const x=i*100-450;
+        line('#9bffff',3,[x-12,-312],[x,-304],[x+12,-312]);
+      }
+      for(let i=0;i<6;i++){
+        const y=i*100-250;
+        line('#9bffff',3,[-512,y-12],[-504,y],[-512,y+12]);
+      }
+      c.restore();
+    }
+  }
+  for(let i=0;i<3600;i++){
+    const x=rand()*1152-76,y=rand()*752-76;
+    c.fillStyle=i%3?'#ffffff20':'#1e16301a';
+    c.fillRect(x,y,rand()*3+1,rand()*2+.6);
+  }
+  const lines=palette.line+'98';
+  band(17,17,966,566,gem?13:45,lines,3.8);
+  band(9,9,982,582,gem?18:53,lines,1.4);
+  for(const x of [17,983])ripple(x,300,112,lines,2,x===17?-pi/2:pi/2,x===17?pi/2:1.5*pi);
+  for(const y of [17,381])line(lines,2,[500,y],[500,y+202]);
+  ripple(500,300,81,lines,2);
+  // One distinctive midcourt insignia per island.
+  c.save();c.translate(500,300);c.globalAlpha=.58;
+  const paint=palette.line;
+  if(sand){
+    for(let i=-3;i<=3;i++){
+      c.save();c.translate(0,36);c.rotate(i*.345);
+      c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-13,-33,-20,-91,0,-91);
+      c.bezierCurveTo(20,-91,13,-33,0,0);c.fillStyle=paint;c.fill();c.restore();
+    }
+    line(paint,8,[-12,43],[12,43]);
+  }else if(snow){
+    for(let k=0;k<6;k++){
+      c.rotate(pi/3);
+      line(paint,6,[0,0],[0,64]);line(paint,5,[-15,54],[0,39],[15,54]);
+      line(paint,4,[-11,27],[0,17],[11,27]);
+    }
+  }else if(fire){
+    for(let i=0;i<3;i++){
+      c.rotate(2*pi/3);
+      line(paint,7,[-45,17],[0,-61],[8,-48]);
+      line(paint,4,[-28,10],[0,-36]);
+    }
+    polygon(0,0,11,6);c.fillStyle=paint;c.fill();
+  }else{
+    line(paint,5,[0,-62],[44,0],[0,62],[-44,0],[0,-62]);
+    line(paint,4,[0,-62],[15,0],[0,62],[-15,0],[0,-62]);
+    line(paint,4,[-42,0],[42,0]);
+  }
+  c.restore();
+  if(snow)for(const {x,y,r} of Spatial.terrain({field})){
+    c.save();c.translate(x,y);c.beginPath();c.arc(0,0,r,0,tau);c.clip();
+    const g=c.createLinearGradient(-r,-r,r,r);
+    for(const [d,col] of [[0,'#d9fcff'],[.33,'#63e7f9'],[.58,'#38a2ed'],[1,'#a4fafe']])g.addColorStop(d,col);
+    c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);
+    for(let j=0;j<9;j++){
+      const z=rand()*r*2-r;
+      line('#ffffff42',rand()*12+1,[-r,z+r*.45],[r,z-r*.45]);
+    }
+    for(let i=0;i<6;i++){
+      c.rotate(1.07);
+      line('#0f6fad8a',2,[-4,r],[4,r*.81],[-8,r*.67],[-6,r*.45]);
+      line('#c8ffffbb',2,[-5,r],[3,r*.81],[-9,r*.67],[-7,r*.45]);
+      line('#c8ffffbb',1,[3,r*.81],[17,r*.71],[24,r*.74]);
+    }
+    ripple(0,0,r,'#ddffff',9);ripple(0,0,r-5,'#2584c8',2);
+    ripple(0,0,r*.84,'#ffffffa0',3,1.9,3.3);
+    ripple(0,0,r*.86,'#ffffff95',5,4.7,5.3);
+    c.restore();
+  }
+  const map=new T.CanvasTexture(cn);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  plane(500,300,0,1152,752,new T.MeshLambertMaterial({map}));
+  box(palette.rim,500,-36,300,1146,70,748);
+  plane(500,300,-57,6000,6000,new T.MeshBasicMaterial({color:palette.water}));
+  for(let i=0;i<550;i++){
+    const x=rand()*2900-950,z=rand()*1750-580;
+    if(x>-90&&x<1090&&z>-90&&z<690)continue;
+    box(choose(palette.glints),x,-56,z,rand()*64+12,1,rand()*7+2,0,0,0,false);
+  }
+  const spike=(...args)=>object('spike',...args), shard=(...args)=>object('gem',...args);
+  function palm(x,z,h){
+    const d=x<500?-1:1;
+    for(let j=0;j<7;j++){
+      const s=h*(1-j*.055)*.22;
+      post(j%2?'#b76d32':'#925133',x+d*j*3,(j+.25)*h/7,z,s,h*.22,s,0,-.18*d);
+    }
+    for(let j=0;j<9;j++){
+      const a=j*2.4,dx=Math.cos(a),dz=Math.sin(a),w=h*(.8+rand()*.22);
+      const green=choose(['#31934b','#37b456','#5cc134','#92c73d']);
+      for(let k=0;k<3;k++){
+        const part=.18+.27*k;
+        shard(green,x+18*d+dx*w*part,h+w*(.1+.05*k-.062*k*k),z+dz*w*part,
+          w*(k===2?.45:.54),w*.13,w*(k===2?.24:.37),-a,0,0);
+      }
+    }
+    for(let i=0;i<3;i++)rock('#8a4c2e',x+18*d+(i-1)*11,h-14+(i===1?-8:0),z+5,15,21,15);
+  }
+  function pine(x,z,h){
+    post('#704b49',x,h*.38,z,h*.23,h*.85,h*.23);
+    for(let j=0;j<3;j++){
+      const width=h*(.85-j*.14);
+      spike(j%2?'#307e81':'#26617a',x,h*(.37+.23*j),z,width,h*.51,width,.36);
+      spike('#e9fcff',x,h*(.46+.23*j),z,width*.94,h*.45,width*.94,.36);
+    }
+    rock('#f6ffff',x,3,z,h*.8,25,h*.7);
+  }
+  function geode(x,z,h){
+    rock('#372a6b',x,0,z,h*.82,h*.5,h*.72,.3);
+    for(let i=0;i<6;i++){
+      const a=i*2.39,size=i===0?h:h*(.42+rand()*.34),lean=i===0?0:.65;
+      const dx=Math.sin(a)*Math.sin(lean),dz=Math.cos(a)*Math.sin(lean);
+      const bank=-Math.asin(dx),tilt=Math.atan2(dz,Math.cos(lean));
+      const col=choose(['#892bdf','#5b65ec','#3bbee5','#b354ed','#38acc1']);
+      const facet=choose(['#cdb6ff','#8aefff','#fff1ff']);
+      shard(col,x+dx*size*.5,size*.37,z+dz*size*.5,size*.35,size*1.38,size*.38,0,bank,tilt);
+      shard(facet,x+dx*size*.91,size*(.37+.41*Math.cos(lean)),z+dz*size*.91,size*.16,size*.36,size*.16,0,bank,tilt);
+    }
+  }
+  function maple(x,z,h){
+    post('#381f31',x,h*.4,z,h*.19,h*.86,h*.21);
+    for(let j=0;j<4;j++){
+      const a=2.39*j;
+      post('#54303a',x+h*.17*Math.cos(a),h*.62,z+h*.17*Math.sin(a),h*.1,h*.48,h*.1,-a,-.6);
+      const colors=['#a72630','#e24828','#f47a1c','#ffb631'];
+      rock(colors[j],x+h*.3*Math.cos(a),h*(.71+.1*j),z+h*.26*Math.sin(a),h*.84,h*.55,h*.83,a);
+    }
+  }
+  const tree=sand?palm:snow?pine:gem?geode:maple;
+  for(const [x,z,h] of [[-50,-49,116],[83,-79,80],[907,-76,91],[1050,-57,125],[-82,200,80],[1080,200,104],
+    [-80,436,103],[1082,429,96],[-51,684,89],[1051,679,95]])tree(x,z,h);
+
+  // Short rails behind the sideline keep the play area clear in portrait view.
+  function edge(x,z,i,horizontal){
+    const s=rand()*20+19;
+    const inward=(horizontal?z<300:x<500)?1:-1;
+    const X=horizontal?x:x+inward*31,Z=horizontal?z+inward*31:z;
+    if(sand){
+      box(i%2?'#c67e45':'#d59358',x,1,z,horizontal?49:39,5,horizontal?39:49);
+      box('#885028',x,6,z,9,23,9);
+      if(i%3===0){
+        rock('#fff6c3',X,2,Z,14,6,10);
+        for(let k=0;k<5;k++){
+          const a=k*tau/5;
+          shard('#ee643b',X+14+Math.cos(a)*4,2,Z+6+Math.sin(a)*4,13,4,5,-a);
+        }
+      }
+      for(let j=0;j<4;j++){
+        const a=rand()*tau;
+        leaf(choose(['#a5c749','#1d9a61','#67b93e']),x-9+Math.cos(a)*9,8,z+Math.sin(a)*9,27,10,13,-a,.45);
+      }
+    }else if(fire){
+      object('basalt','#352439',x,4,z,55,s+8,55);
+      if(i%2===0)object('basalt','#522733',X,7,Z,21,s,21);
+      for(let j=0;j<5;j++)rock(choose(['#ed5b13','#ffa01a','#d83e2a']),X+rand()*28-14,3+rand()*4,Z+rand()*19-9,10,7,7);
+    }else if(snow){
+      rock('#dafbff',x,2,z,71,s,58);
+      if(i%3===0){
+        post('#69493c',X,15,Z,10,31,10);
+        box('#ffd36e',X,30,Z,15,15,15);
+        spike('#d2edff',X,42,Z,29,15,29,pi/4);
+      }
+    }else{
+      rock('#382451',x,0,z,66,s*.85,64);
+      for(let j=0;j<4;j++)shard(choose(['#83e9ff','#4bbdff','#894ef2','#bf7fff']),x+rand()*28-14,14,z+rand()*27-14,14,s*(rand()+.54),16,rand(),rand()-.5,rand()-.5);
+    }
+  }
+  for(let i=0;i<21;i++)for(const z of [-54,654])edge(i*51-9,z,i,true);
+  for(let i=0;i<13;i++)for(const x of [-54,1054])edge(x,i*51-4,i,false);
+  for(let i=0;i<2;i++)for(const z of [65,535]){
+    const x=i?1031:-31;
+    post('#704134',x,43,z,8,94,8);
+    shard('#ffcb39',x,92,z,18,22,18);
+    box(i?'#e84242':'#2482ed',x,56,z,11,47,11,.2);
+    box('#fff9c7',x,57,z,14,7,14,.2);
+  }
+}
+
+
+// Keep one court in GPU memory. The two live terrain types are driven by
+// replay ticks, including skipped turns, rather than a second game clock.
+function battlefield(scene){
+  const T=THREE;
+  let root,id,markers;
+  function discard(){
+    if(!root)return;
+    scene.remove(root);
+    const remove=new Set();
+    root.traverse(m=>{
+      if(m.geometry)remove.add(m.geometry);
+      if(m.material){
+        remove.add(m.material);
+        if(m.material.map)remove.add(m.material.map);
+      }
+      if(m.isInstancedMesh)remove.add(m);
+    });
+    for(const item of remove)item.dispose();
+    root=markers=id=null;
+  }
+  function rockCover(p){
+    const rack=new T.Group();
+    const stones=new T.Group();
+    rack.add(stones);root.add(rack);rack.position.set(p.x,0,p.y);
+    const shape=new T.DodecahedronGeometry(.5);
+    const mat=new T.MeshLambertMaterial({flatShading:true});
+    const chunks=new T.InstancedMesh(shape,mat,8),obj=new T.Object3D();
+    chunks.castShadow=chunks.receiveShadow=true;stones.add(chunks);
+    let last;
+    return (hp,units)=>{
+      if(last!==hp){
+        for(let i=0;i<8;i++){
+          const a=i*2.4,d=i===0?0:i===1?18:29;
+          const s=i===0?54:i===1?43:26;
+          obj.position.set(d*Math.cos(a),hp?(i===0?11:7):1,d*Math.sin(a));
+          obj.scale.set(hp?s:s*.52,hp?s*.79:7,hp?s:s*.47);
+          obj.rotation.set(.61,a,.16);obj.updateMatrix();
+          chunks.setMatrixAt(i,obj.matrix);
+          const colors=hp===2?['#7c7588','#a2969f','#65586b']:['#524550','#635464','#63545b'];
+          chunks.setColorAt(i,new T.Color(colors[i%3]));
+        }
+        chunks.instanceMatrix.needsUpdate=chunks.instanceColor.needsUpdate=true;
+        last=hp;
+      }
+      // Squash the model when occupied so it doesn't swallow a walking fruit.
+      const occupied=Object.values(units).some(u=>u.hp&&Math.hypot(p.x-u.x,p.y-u.y)<p.r+28);
+      stones.scale.y=occupied ? .09 : hp===1 ? .68 : 1;
+    };
+  }
+  function vent(){
+    const rig=new T.Group();root.add(rig);
+    const spark=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshBasicMaterial(),32);
+    const flame=new T.InstancedMesh(new T.ConeGeometry(1,1,5),new T.MeshBasicMaterial({transparent:true}),13);
+    const obj=new T.Object3D();
+    const cn=document.createElement('canvas');cn.width=cn.height=512;
+    const c=cn.getContext('2d');c.translate(256,256);
+    const glow=c.createRadialGradient(0,0,0,0,0,256);
+    for(const [d,col] of [[0,'#ffbe16'],[.24,'#e34816'],[.38,'#96080f79'],[.87,'#e63b1559'],[1,'#ff8733']])glow.addColorStop(d,col);
+    c.fillStyle=glow;c.fillRect(-256,-256,512,512);
+    c.lineJoin='round';c.lineCap='round';
+    for(let j=0;j<14;j++){
+      c.rotate(Math.PI/7);c.beginPath();
+      c.moveTo(0,0);c.lineTo(9,51);c.lineTo(-16,83);
+      c.lineTo(-5,118);c.lineTo(-22,133+(j*197%80));
+      c.strokeStyle='#7d291f';c.lineWidth=10;c.stroke();
+      c.strokeStyle=j%3?'#ffbf28':'#ff7737';c.lineWidth=5;c.stroke();
+    }
+    const texture=new T.CanvasTexture(cn);texture.colorSpace=T.SRGBColorSpace;
+    const disc=new T.Mesh(new T.CircleGeometry(1,72),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2;disc.position.y=.35;
+    const pulse=new T.Mesh(new T.RingGeometry(.955,1,72),new T.MeshBasicMaterial({color:'#ffe255',transparent:true,depthWrite:false}));
+    pulse.rotation.x=-Math.PI/2;pulse.position.y=.5;
+    rig.add(disc,pulse,spark,flame);
+    for(const batch of [flame,spark])for(let i=0;i<batch.count;i++){
+      batch.setColorAt(i,new T.Color(['#fff8a4','#ff9518','#ff5616'][i%3]));
+    }
+    flame.frustumCulled=spark.frustumCulled=false;
+    return (p,clock,tick,still)=>{
+      rig.position.set(p.x,0,p.y);disc.scale.setScalar(p.r);
+      const t=tick==null?(still ? .33 : (clock*.67)%1):Math.min(1,tick/84);
+      pulse.scale.setScalar(p.r*(.09+.91*t));pulse.material.opacity=1-.56*t;
+      const f=tick<84||tick==null?0:Math.max(0,1-Math.abs(tick-85)/9);
+      spark.visible=!still;
+      flame.visible=f>0;
+      if(flame.visible){
+        flame.material.opacity=f*.75;
+        for(let i=0;i<flame.count;i++){
+          const d=i*5.8,angle=2.4*i,h=(1+f*(still?21:127))*(1-d/139);
+          obj.position.set(d*Math.cos(angle),h*.5,d*Math.sin(angle));
+          obj.rotation.set(0,angle,.18);
+          obj.scale.set(21,h,21);obj.updateMatrix();flame.setMatrixAt(i,obj.matrix);
+        }
+        flame.instanceMatrix.needsUpdate=true;
+      }
+      if(!still){
+        for(let i=0;i<spark.count;i++){
+          const a=i*2.4,w=(clock*.76+i*.618)%1,d=(18+48*w)*(1+.52*f);
+          obj.position.set(d*Math.cos(a),w*(1-w)*(85+f*435)+2,d*Math.sin(a));
+          obj.scale.setScalar((1-w)*(3+f*5));obj.rotation.set(.1,a,.44);obj.updateMatrix();spark.setMatrixAt(i,obj.matrix);
+        }
+        spark.instanceMatrix.needsUpdate=true;
+      }
+    };
+  }
+  function update(state,frame,time,clock,still,units){
+    const field=state.field||'orchard';
+    if(id!==field){
+      discard();
+      id=field;
+      root=new T.Group();scene.add(root);
+      orchard(root,id);
+      if(id==='cove')markers=Spatial.terrain(state).map(rockCover);
+      if(id==='volcano')markers=Spatial.terrain(state).map(vent);
+    }
+    if(!markers)return;
+    const terrain=Spatial.terrain(frame?.field?frame:state);
+    for(let i=0;i<markers.length;i++){
+      if(id==='cove')markers[i](terrain[i].hp,units);
+      else markers[i](terrain[i],clock,time,still);
+    }
+  }
+  return {update,discard};
+}
+
 
 </script>
   <script>
@@ -7933,7 +8634,8 @@ const Court = (()=>{
       sun.shadow.normalBias=1.7;sun.shadow.bias=-.00045;
     }
   }
-  lights(scene,true);orchard(scene);
+  lights(scene,true);
+  const island=battlefield(scene);
   const models={},faces={},feet={};
   const tiny=new T.Scene(), lens=new T.OrthographicCamera(-48,48,49,-47,1,400);
   lights(tiny,false);
@@ -8093,6 +8795,13 @@ const Court = (()=>{
     const dest=cmd.dest&&Spatial.rooted(u)?Spatial.boundMove(u,u,cmd.dest,Spatial.reach(model.state,cmd.actor,cmd.move)):cmd.dest||u;
     const f=Spatial.walkFraction?Spatial.walkFraction(model.state,cmd.actor,cmd.move,a.windup):phase(a.windup*Spatial.rate/34);
     const origin={x:mix(u.x,dest.x,f),y:mix(u.y,dest.y,f)};
+    if(model.state.field==='frozen'&&f===1){
+      const pace=Spatial.walkFraction(model.state,cmd.actor,cmd.move,1/Spatial.rate);
+      const slide=Spatial.slideEnd(model.state,u,dest);
+      const drift=phase((Math.round(a.windup*Spatial.rate)-Math.ceil(1/pace))/12);
+      origin.x=mix(dest.x,slide.x,drift);
+      origin.y=mix(dest.y,slide.y,drift);
+    }
     const travel=a.kind==='teleport'||a.kind==='dash';
     const end=!cmd.aim?dest:travel?Spatial.boundMove(u,origin,cmd.aim,a.range):Spatial.limit(origin,cmd.aim,a.range);
     return {a,origin,end,dest};
@@ -8129,8 +8838,18 @@ const Court = (()=>{
     ink.beginPath();ink.arc(p.x,p.y,r,0,2*Math.PI);ink.fillStyle=color;ink.fill();
     if(outline){ink.strokeStyle=outline;ink.lineWidth=2;ink.stroke()}
   }
-  function path(u,dest,color,subtle=false){
-    if(!dest||distance(u,dest)<5)return;
+  function path(u,dest,color,subtle=false,canSlide=true){
+    if(!dest)return;
+    if(canSlide&&model.state.field==='frozen'){
+      const end=Spatial.slideEnd(model.state,u,dest);
+      if(distance(dest,end)>2){
+        const line=[screen(dest,3),screen(end,3)];
+        trace(line,'#0a426a',5);trace(line,'#9dffff',3,[5,3]);
+        trace(arc(end,18),'#085a8e',4);trace(arc(end,18),'#c9ffff',2,[],'#69fbff99');
+        dot(line[1],4,'#044d75');
+      }
+    }
+    if(distance(u,dest)<5)return;
     const a=screen(u,3),b=screen(dest,3),d=unit(a,b);
     const pts=[shift(a,d,Math.min(39*scale,distance(a,b)*.46)),b];
     trace(pts,'#142b4980',subtle?3:5,[6,6]);trace(pts,color,subtle?2:3,[6,6]);
@@ -8172,13 +8891,21 @@ const Court = (()=>{
       crown.scale.setScalar(1+.05*Math.sin(t*4));
     }
   }
-  function aimLane(origin,d,len,r,color,twin){
+  function rockMarker(p){
+    const at=screen(p,3);
+    dot(at,8,'#8a2524','#fff2cc');
+    trace([{x:at.x-4,y:at.y},{x:at.x+4,y:at.y}],'#fffce7',2.8);
+  }
+  function aimLane(origin,d,len,r,color,twin,checkRock=false){
+    const rock=checkRock&&Spatial.coverHit(model.state,origin,{dx:d.x,dy:d.y},len,r);
+    if(rock)len=rock.d;
     const perp={x:-d.y,y:d.x},tip=shift(origin,d,len);
     const poly=[shift(origin,perp,r),shift(tip,perp,r),shift(tip,perp,-r),shift(origin,perp,-r)];
     const center=[screen(origin,3),screen(tip,2)];
     trace([...poly,poly[0]].map(p=>screen(p,2)),color+'b0',1,[],color+'42');
     if(twin)trace(center,'#713719aa',4,[8,7]);
     trace(center,color,2,[8,7]);
+    if(rock)rockMarker(rock);
   }
   function bloomMarker(spot,a,i,preview=false,valid=true){
     const zone=arc(spot,a.radius);
@@ -8209,12 +8936,14 @@ const Court = (()=>{
     if(!dest)return copy;
     return {x:limit(copy.x+dest.x-owner.x,45,955),y:limit(copy.y+dest.y-owner.y,45,555)};
   }
-  function teamPath(key,dest,color,subtle=false){
+  function teamPath(key,dest,color,subtle=false,index){
     const units=model.state.units,owner=units[key];
+    const a=index!=null&&Spatial.move(model.state,key,index);
+    const slide=!a||!['teleport','dash','swap'].includes(a.kind);
     if(owner.swarm)for(const copy of Object.values(units)){
-      if(copy.clone===key)path(copy,copyDestination(copy,owner,dest),'#baf4ff',true);
+      if(copy.clone===key)path(copy,copyDestination(copy,owner,dest),'#baf4ff',true,slide);
     }
-    path(owner,dest,color,subtle);
+    path(owner,dest,color,subtle,slide);
   }
   function trajectory(cmd,color,aiming=false){
     if(cmd.spots){swarmMarkers(cmd.spots,Spatial.move(model.state,cmd.actor,cmd.move));return}
@@ -8261,20 +8990,27 @@ const Court = (()=>{
     const angle=Math.atan2(dir.y,dir.x);
     const at=shift(origin,dir,Math.min(a.range,aimed));
     const pt=screen(origin,3);
-    if(a.bounce){
-      let start=origin,left=a.range;
-      const d={dx:dir.x,dy:dir.y};
-      for(let n=0;n<=a.bounce&&left>0;n++){
-        const wall=Spatial.wallHit(start,d,a.kind==='dash'?45:0);
-        const len=Math.min(left,wall.d);
-        const next={x:start.x+d.dx*len,y:start.y+d.dy*len};
-        trace([screen(start,3),screen(next,3)],'#18294999',5);
-        trace([screen(start,3),screen(next,3)],color,2,n?[6,4]:[]);
-        dot(screen(next,3),5,color,'#162132');
-        if(wall.x)d.dx*=-1;
-        if(wall.y)d.dy*=-1;
-        left-=len;start=next;
+    const banks=Spatial.bounces(model.state,a);
+    const offsets=a.spread?Array.from({length:a.count},(_,i)=>(i-(a.count-1)/2)*a.spread):[0];
+    if(banks){
+      for(const offset of offsets){
+        let start=origin,left=a.range;
+        const d={dx:Math.cos(angle+offset),dy:Math.sin(angle+offset)};
+        for(let n=0;n<=banks&&left>0;n++){
+          const wall=Spatial.wallHit(start,d,a.kind==='dash'?45:0);
+          const len=Math.min(left,wall.d);
+          const cover=a.kind==='projectile'&&Spatial.coverHit(model.state,start,d,len,a.radius);
+          const next=cover||{x:start.x+d.dx*len,y:start.y+d.dy*len};
+          trace([screen(start,3),screen(next,3)],'#18294999',5);
+          trace([screen(start,3),screen(next,3)],color,2,n?[6,4]:[]);
+          if(cover){rockMarker(cover);break}
+          dot(screen(next,3),5,color,'#162132');
+          if(wall.x)d.dx*=-1;
+          if(wall.y)d.dy*=-1;
+          left-=len;start=next;
+        }
       }
+      if(model.state.field==='crystal'&&aiming)aimMarker(screen(at,3),color,true);
       return;
     }
     if(a.kind==='teleport'||a.kind==='blast'){
@@ -8285,16 +9021,16 @@ const Court = (()=>{
       trace(outline,color,2,[],color+'38');
     }else{
       const len=Math.min(a.range,a.kind==='dash'?aimed:1400);
-      for(const offset of (a.spread?Array.from({length:a.count},(_,i)=>(i-(a.count-1)/2)*a.spread):[0])){
+      for(const offset of offsets){
         const way={x:Math.cos(angle+offset),y:Math.sin(angle+offset)};
         const r=a.kind==='dash'?Math.max(Spatial.radius(u),a.radius):a.radius;
-        aimLane(origin,way,len,r,color,a.twin);
+        aimLane(origin,way,len,r,color,a.twin,a.kind==='beam'||a.kind==='projectile');
       }
       if(a.twin&&u.sun&&!firstOnly){
         const target=cmd.sunAim||cmd.aim;
         const secondary=distance(u.sun,target)>.001?unit(u.sun,target):dir;
         const sunColor=aiming?'#ffae32':'#ffdf85';
-        aimLane(u.sun,secondary,len,a.radius,sunColor,true);
+        aimLane(u.sun,secondary,len,a.radius,sunColor,true,true);
         if(a.staggered){
           const first=screen(at,3),second=screen(target,3);
           const textSize=limit(16*scale,12,18);
@@ -8333,11 +9069,12 @@ const Court = (()=>{
     }
     for(const c of ai||[]) {
       const u=state.units[c.actor], {a,end,dest}=preview(u,c);
-      path(u,['teleport','dash'].includes(a.kind)?end:dest,'#ed4737',true);
+      const interrupt=['teleport','dash'].includes(a.kind);
+      path(u,interrupt?end:dest,'#ed4737',true,!interrupt);
     }
     for(const c of Object.values(cmds)){
       if(c.actor===actor)continue;
-      teamPath(c.actor,c.dest,'#eeffff');
+      teamPath(c.actor,c.dest,'#eeffff',false,c.move);
       trajectory(c,'#f8fff5');
     }
     if(actor){
@@ -8357,7 +9094,7 @@ const Court = (()=>{
         ink.restore();
       }
       const next=moving&&hover?Spatial.boundMove(u,u,hover,range):null;
-      if(dest)teamPath(actor,dest,'#ffe641');
+      if(dest)teamPath(actor,dest,'#ffe641',false,mode==='aim'?index:null);
       if(next)teamPath(actor,next,'#ffffef',true);
       if(Spatial.species(actor)==='peach')trace(arc(dest||u,340),'#ffcee9',2,[3,6]);
       if(mode==='aim'&&(index==='swarm'||Spatial.move(state,actor,index)?.spots)){
@@ -8538,6 +9275,13 @@ const Court = (()=>{
   function floatingText(e,t){
     if(e.kind==='hit'&&e.target?.includes('#'))return;
     const q=phase(t), hit=e.kind==='hit'||e.kind==='burn', ko=e.kind==='ko';
+    if(e.kind==='rock'){
+      const p=screen(e,34);
+      ink.globalAlpha=phase((1-q)*4);
+      label(e.hp?'CRACK!':'BROKEN!',{x:p.x,y:p.y-38*q},limit(19*scale,12,24),e.hp?'#fff8b1':'#ffbf5d');
+      ink.globalAlpha=1;
+      return;
+    }
     if(e.kind==='bloom'||e.kind==='wardBreak'){
       const v=screen(e,56),burst=e.kind==='bloom';
       const text=burst?(Spatial.fighters[e.actor]?.moves[e.move]?.refreshBloom?'STEP READY':'BLOOM'):'WARD';
@@ -8562,6 +9306,28 @@ const Court = (()=>{
       ink.globalAlpha=phase((1-q)*4);
       label(message,{x:v.x,y:Math.max(16,v.y-44*q+(ko?30:0))},limit((hit?35:25)*scale,16,50),ko?'#ffac35':amount<0?'#91ff99':'white');
       ink.globalAlpha=1;
+    }
+  }
+  function groundMarkers(state,time){
+    if(!['volcano','cove'].includes(state.field))return;
+    const lava=state.field==='volcano';
+    for(const p of Spatial.terrain(state)){
+      if(lava){
+        const line=arc(p,p.r);
+        trace(line,'#6d190c',5);
+        trace(line,'#fff276',2.4,[9,5]);
+        if((time??0)<84){
+          const pos=screen(p,3);
+          pos.y+=p.r*scale*Math.sin(tilt)*.73;
+          const seconds=(84-(time||0))/Spatial.rate;
+          label('▲ '+seconds.toFixed(1)+'s',pos,limit(18*scale,12,19),'#fff3a8');
+        }
+      }else if(p.hp){
+        trace(arc(p,p.r),'#422b2b',3);trace(arc(p,p.r),'#fff2b5',1.5);
+        const pos=screen(p,4);
+        pos.y+=(sideways?-1:1)*p.r*scale*Math.sin(tilt);
+        for(let i=0;i<2;i++)dot({x:pos.x+(i-.5)*11,y:pos.y},4,p.hp>i?'#fff2a4':'#694842','#422b2b');
+      }
     }
   }
   function animate(now){
@@ -8593,9 +9359,12 @@ const Court = (()=>{
     }else for(const k of active())units[k]=model.state.units[k];
     poses(units);
     positionSuns(units);
-    if(run)attacks.render(units,list,run.events,run.time,slow,run.frames[Math.min(run.lastTick,Math.floor(run.time))],run.frames);
+    const frame=run?.frames[Math.min(run.lastTick,Math.floor(run.time))];
+    island.update(model.state,frame,run?.time,clock,slow,units);
+    if(run)attacks.render(units,list,run.events,run.time,slow,frame,run.frames);
     else attacks.render(units,[],[],slow?0:clock*30,slow,model.state);
     renderer.render(scene,camera);
+    groundMarkers(frame?.field?frame:model.state,run?.time);
     displayUnits(units);
     if(run){
       for(const e of run.labels)if(e.tick<=run.time&&run.time-e.tick<17)floatingText(e,(run.time-e.tick)/17);
@@ -8661,10 +9430,114 @@ const Court = (()=>{
     },
     skip:finish,
     frameUnits(){return run?.frames[Math.min(run.lastTick,Math.floor(run.time))].units},
-    cancel(){if(run){run=null;attacks.clear()}model=null;hover=null;drag=null;dirty=true},
+    cancel(){if(run){run=null;attacks.clear()}model=null;hover=null;drag=null;island.discard();dirty=true},
     settings(speed,reduced){pace=speed;slow=reduced;dirty=true},
     pause(value){paused=value;previous=performance.now();dirty=true}
   };
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+  const maps = Spatial.fields, ids = Object.keys(maps);
+  const storageKey = 'fruit-blitz.battlefields.v1';
+  // file:// play and private browsing can both disable persistent storage.
+  let memory = ids.slice();
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(stored)) {
+      const valid = ids.filter(k=>stored.includes(k));
+      if (valid.length) memory=valid;
+    }
+  } catch {}
+  function save(pool) {
+    const next=ids.filter(k=>pool.includes(k));
+    if (!next.length) return;
+    memory=next;
+    try {localStorage.setItem(storageKey,JSON.stringify(next))} catch {}
+  }
+  const pool=()=>memory.slice();
+  const draw=()=>Spatial.pickField(pool());
+
+  // Tiny illustrated landscapes are shared by the picker and match header.
+  function art(id) {
+    const svg=(sky,content)=>'<svg class="map-art" viewBox="0 0 104 56" aria-hidden="true" focusable="false"><path fill="'+sky+'" d="M0 0h104v56H0z"/>'+content+'</svg>';
+    const path=(color,d)=>'<path fill="'+color+'" d="'+d+'"/>';
+    const disc=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+    if(id==='orchard'){
+      const tree=(x,y,r)=>path('#6d4733','M'+(x-2)+' '+y+'h5v16h-5z')+disc(x,y,r,'#327540')+
+        disc(x-2,y-4,r*.82,'#65a62b')+disc(x+5,y-1,3,'#df492d')+disc(x-5,y+2,2.7,'#f86a31');
+      return svg('#94e2fa',disc(40,16,10,'#fff3a1')+path('#429358','M0 30Q27 18 50 31Q80 10 104 16V50H0Z')+
+        path('#93ce48','M0 36Q40 30 104 35V56H0Z')+path('#e6ee77','M26 56L54 34H64L56 40L76 56Z')+
+        tree(88,24,14)+tree(66,29,8)+tree(15,26,18)+path('#467e32','M0 45Q20 40 42 56H0ZM70 56Q87 42 104 43V56Z'));
+    }
+    if(id==='cove')return svg('#6bdafa',disc(66,20,12,'#fff4bc')+
+      path('#098fba','M0 25H104V56H0Z')+path('#29d5d2','M0 29L85 32L42 35L104 34V56H0Z')+
+      path('#fff9d0','M0 30Q40 45 104 39V56H0Z')+path('#ffcd79','M0 34Q46 48 104 41V56H0Z')+
+      path('#924e34','M15 47Q27 32 26 15L30 15Q32 34 23 48Z')+
+      path('#137957','M28 17Q5 7 0 23L16 19L13 25L27 18Q14 23 18 34L29 19L39 31L38 21L52 24Q43 11 28 17Z')+
+      path('#3b9b47','M29 17Q14 15 9 4Q25 1 29 13Q31 0 49 6L42 11L45 13Z')+
+      path('#4a4c68','M62 45L70 31L83 28L94 40L91 49L71 50Z')+path('#8c94a0','M62 45L70 31L83 28L78 40Z'));
+    if(id==='frozen'){
+      const pine=(x,y)=>'<g transform="translate('+x+' '+y+')">'+path('#165570','M0 0L-13 30L-7 28L-15 39L14 39L8 28L13 30Z')+
+        path('#f5ffff','M0 0L-10 22L-4 19L2 22L3 16L8 18ZM-10 26L-15 36L-6 30L4 34L13 33L9 25L1 29Z')+'</g>';
+      return svg('#99c6ed',path('#4e8cbf','M0 35L24 10L38 25L61 2L104 44H0Z')+path('#fff','M41 22L61 2L84 24L64 15L60 21L55 15Z')+
+        path('#e9ffff','M0 37Q67 26 104 35V56H0Z')+path('#72cdf3','M38 56L21 46L54 38L83 43L68 56Z')+
+        path('#bdfaff','M30 46L68 42L37 48Z')+pine(88,5)+pine(20,1)+pine(5,12));
+    }
+    if(id==='volcano')return svg('#ff895b',disc(28,20,13,'#ffdf65')+
+      path('#b94446','M0 27L22 19L56 36L90 14L104 23V56H0Z')+
+      path('#462f4b','M0 37L24 29L42 10L60 10L78 31L104 27V56H0Z')+
+      path('#ff4a27','M39 11L48 8L61 10L72 28L58 18L64 34L49 26L47 17L31 26ZM0 49L44 41L73 45L104 33L104 39L71 50L44 45L25 56H0Z')+
+      path('#ffcb3d','M40 10H60L55 14L59 24L50 15L44 18ZM37 43L62 45L49 45ZM68 47L100 36L86 43Z')+disc(46,4,2,'#fff77c')+disc(58,3,1.5,'#f94226'));
+    const gem=(x,y,tilt,scale)=>'<g transform="translate('+x+' '+y+') rotate('+tilt+') scale('+scale+')">'+
+      path('#8657d7','M-9 0L-9 -29L0 -43L10 -31L10 0Z')+path('#66ebfe','M-9 0V-29L0 -43V-5Z')+
+      path('#faffff','M-9 -29L0 -43V-27L10 -31L0 -22Z')+'</g>';
+    return svg('#281855',path('#533699','M0 0H104L90 8L73 4L49 24L20 6L0 21Z')+path('#9852c3','M0 32L104 43V56H0Z')+
+      gem(26,46,-24,.78)+gem(29,45,10,1)+gem(84,48,14,.94)+gem(76,51,-14,.6)+
+      path('#c8faff','M57 14L59 20L64 21L59 23L57 29L55 23L49 21L55 20ZM10 51L58 43L38 52Z'));
+  }
+  function controls(selected=pool()){
+    const cards=ids.map(k=>'<label class="map-choice" title="'+maps[k].desc+'"><input type="checkbox" value="'+k+'" aria-label="'+maps[k].name+'"'+
+      (selected.includes(k)?' checked':'')+'>'+art(k)+'<span>'+maps[k].name+'</span></label>').join('');
+    return '<fieldset class="map-pool"><legend>Battlefields <span data-map-count>'+selected.length+' / 5</span></legend>'+
+      '<div class="map-options">'+cards+'</div><div class="map-tip" role="status">'+(selected.length===1?'Only '+maps[selected[0]].name+' will be drawn.':'One enabled battlefield is drawn at random.')+'</div></fieldset>';
+  }
+  function bind(parent,onChange){
+    const box=parent.querySelector('.map-pool');
+    if(!box||box.dataset.bound)return;
+    box.dataset.bound='1';
+    const tip=box.querySelector('.map-tip');
+    const help=e=>{
+      const input=e.target.closest('.map-choice')?.querySelector('input');
+      if(input)tip.textContent=maps[input.value].desc;
+    };
+    box.addEventListener('pointerover',help);
+    box.addEventListener('focusin',help);
+    box.addEventListener('change',e=>{
+      const selected=Array.from(box.querySelectorAll('input:checked'),x=>x.value);
+      if(!selected.length){
+        e.target.checked=true;
+        tip.textContent='Keep one battlefield enabled. Select another before turning this one off.';
+        return;
+      }
+      box.querySelector('[data-map-count]').textContent=selected.length+' / 5';
+      tip.textContent=selected.length===1?'Only '+maps[selected[0]].name+' will be drawn.':maps[e.target.value].desc;
+      onChange(selected);
+    });
+  }
+  function badge(k){
+    const field=maps[k];
+    const label=field?field.name:'Battlefields';
+    return '<button data-action="battlefields" title="'+(field?field.desc:'Choose the battlefield pool')+'" aria-label="'+label+' · Battlefield rules">'+
+      art(k||memory[0])+'<span>'+label+'</span>'+(field?'':'<b>'+memory.length+'/5</b>')+'</button>';
+  }
+  function guide(k,selection=ids){
+    return '<div class="map-guide">'+[k,...selection.filter(id=>id!==k)].filter(Boolean).map(id=>
+      '<div>'+art(id)+'<div><strong>'+maps[id].name+'</strong>'+(id===k?'<em>Current</em>':'')+'<p>'+maps[id].desc+'</p></div></div>').join('')+'</div>';
+  }
+  globalThis.Battlefields={controls,bind,pool,save,draw,badge,guide};
 })();
 
 </script>
@@ -8682,13 +9555,28 @@ const Court = (()=>{
     let side=null,discovery=true,peer=null,duel=null,stage='rooms',busy=false;
     let prefill=/^#room=(\d{4})$/.exec(location.hash)?.[1]||'';
     if(prefill&&location.protocol==='https:')history.replaceState(null,'',location.pathname+location.search);
-    let output='',queued=[],pending=false,size=5;
-    const sizeOption=()=>`<label class="peer-network peer-size"><input id="peer-seven" type="checkbox" ${size===7?'checked':''}>
-      <span>7v7 · 3 starters<small>Host option. Leave off for 5v5 with two starters.</small></span></label>`;
+    let output='',queued=[],pending=false,size=5,pool=Battlefields.pool();
+    const fieldNames=()=>pool.map(id=>Spatial.fields[id].name).join(', ');
+    const poolLabel=()=>pool.length===Object.keys(Spatial.fields).length?'All '+pool.length:
+      pool.length<=2?fieldNames():pool.length+' of '+Object.keys(Spatial.fields).length;
+    const hostOptions=()=>`<div class="peer-options">
+      <label class="peer-network peer-size"><input id="peer-seven" type="checkbox" ${size===7?'checked':''}>
+        <span>7v7 · 3 starters<small>Host option. Leave off for 5v5 with two starters.</small></span></label>
+      <details class="peer-pool" id="peer-fields">
+        <summary>Battlefield pool <strong id="peer-pool-count">${poolLabel()}</strong></summary>
+        ${Battlefields.controls(pool)}
+        <small>The host picks the pool. A field is drawn before each draft.</small>
+      </details>
+    </div>`;
+    const fieldList=()=>`<p class="peer-fields-list"><b>${pool.length===1?'Battlefield':'Battlefields'}</b> ${fieldNames()}</p>`;
     const format=()=>size===7?'7v7 · 3 starters':'5v5 · 2 starters';
-    function watchSize(){
+    function bindHostOptions(){
       const option=$('peer-seven');
       option.addEventListener('change',()=>{size=option.checked?7:5});
+      Battlefields.bind($('selection'),ids=>{
+        pool=ids.slice();
+        $('peer-pool-count').textContent=poolLabel();
+      });
     }
     const announce=text=>{if($('peer-note'))$('peer-note').textContent=text};
     function reset(){
@@ -8710,13 +9598,14 @@ const Court = (()=>{
             <output id="room-code" aria-live="polite"></output>
             <span>Waiting for a player · Expires in 5 minutes</span>
           </div>
+          ${fieldList()}
           <div class="room-copy">
             <button data-action="room-copy" class="btn">Copy code</button>
             <button data-action="room-share" class="btn main">${Art.icon('bond')} Copy link</button>
           </div>
           ${button('reset','Cancel room','quiet')}`:`
           <p>Draft from the same 20 fruits. Equip an Ultimate on your first or second pick, or play without one.</p>
-          ${sizeOption()}
+          ${hostOptions()}
           <button class="btn main" data-action="room-host">Create room ${Art.icon('next')}</button>
           <div class="peer-divider">or</div>
           <label for="room-input">Join a friend</label>
@@ -8733,7 +9622,7 @@ const Court = (()=>{
         $('room-code').textContent=output;
         return;
       }
-      watchSize();
+      bindHostOptions();
       const field=$('room-input');
       field.value=prefill;
       field.addEventListener('input',()=>{field.value=field.value.replace(/\D/g,'').slice(0,4);announce('')});
@@ -8795,11 +9684,12 @@ const Court = (()=>{
         <p>${desc}</p>
         ${intro?`<label class="peer-network"><input id="peer-discovery" type="checkbox" ${discovery?'checked':''}>
           <span>Internet play<small>Uses public STUN to find a route. Turn off on both devices for local Wi-Fi only.</small></span></label>
-          ${sizeOption()}
+          ${hostOptions()}
           ${button('host','Create invite '+Art.icon('next'),'btn main')}
           <div class="peer-divider">or</div>
           ${input('peer-input','Join a friend','Paste their FB1- invite code')}
           ${button('join','Create reply')}`:`
+          ${host?fieldList():''}
           ${input('peer-code',host?'Your invite code · '+format():'Your reply code','')}
           ${button('copy',host?'Copy invite':'Copy reply','btn main')}
           ${host?input('peer-input','Finish connecting','Paste their FB2- reply code')+button('accept','Connect'):
@@ -8808,7 +9698,7 @@ const Court = (()=>{
         <p role="status" id="peer-note"></p>
         <small>Direct connection · Only play with people you trust. Your friend may see your IP address. No game server or account required.</small>
       </div>`;
-      if(intro)watchSize();
+      if(intro)bindHostOptions();
       else{
         $('peer-code').value=output;
         $('peer-code').addEventListener('click',e=>e.target.select());
@@ -8817,7 +9707,7 @@ const Court = (()=>{
     }
     function block(value){
       busy=value;
-      for(const el of document.querySelectorAll('.peer-setup .btn, #peer-discovery, #peer-seven, #peer-input, #room-input'))el.disabled=value;
+      for(const el of document.querySelectorAll('.peer-setup .btn, #peer-discovery, #peer-seven, .peer-pool fieldset, #peer-input, #room-input'))el.disabled=value;
     }
     function startPeer(who,room=false){
       if(!room)discovery=$('peer-discovery').checked;
@@ -8840,7 +9730,7 @@ const Court = (()=>{
             return;
           }
           announce('Connected. Choosing first pick…');
-          duel=FruitDuel.create({side,size,onError:fail,onView,
+          duel=FruitDuel.create({side,size,pool,onError:fail,onView,
             send(msg){
               if(connection.connected)connection.send(msg);
               else queued.push(msg);
@@ -8957,6 +9847,28 @@ const Court = (()=>{
   const shared=()=>mode==='draft'||mode==='online';
   const opponent=()=>mode==='online'?'Rival':'CPU';
   let online=null,remoteView=null;
+  let battlefield=null;
+  function updateFieldLabel(){
+    $('field-label').innerHTML=online&&!remoteView?'':Battlefields.badge(battlefield);
+  }
+  function bindPool(){
+    Battlefields.bind(panel,ids=>{
+      Battlefields.save(ids);
+      // Free selection is still editable. Once the draft opens or a team
+      // locks in, changing preferences can only affect a subsequent game.
+      if(phase==='draft'&&!shared()&&!firstPick)battlefield=Battlefields.draw();
+      updateFieldLabel();
+    });
+  }
+  function fieldInfo(){
+    const locked=phase!=='draft'||contest||firstPick;
+    const intro=online?'The host sets the pool. Both players see the draw before picking.':
+      locked?'This battlefield stays fixed for the match. Changes apply to the next draw.':
+      mode==='draft'?'Start a draft to draw a battlefield before the first pick.':'The current field stays fixed once your first team locks in.';
+    modal('Battlefields','<p>'+intro+'</p>'+(online?'':Battlefields.controls())+
+      Battlefields.guide(battlefield,online?remoteView.pool:undefined));
+    if(!online)bindPool();
+  }
   let contest=null,botTimer,selectedFruit=null,swapSlot=null,saveCrown=false,draftSize=5;
   function exitOnline(){
     online?.close();online=remoteView=null;Court.cancel();
@@ -8968,7 +9880,7 @@ const Court = (()=>{
     Court.cancel();clearTimeout(botTimer);close();
     firstPick=contest=selectedFruit=swapSlot=remoteView=null;
     redPicks=[];draft=[];ultimatePicks.fill(null);saveCrown=false;
-    mode='online';
+    mode='online';battlefield=null;
     online=FruitOnline.create({onView:receiveMatch,onBack:exitOnline,onLost:onlineLobby});
     draftTeam();
     if(message)$('peer-note').textContent=message;
@@ -8979,6 +9891,7 @@ const Court = (()=>{
   function receiveMatch(view){
     const previous=remoteView,me=online.side;
     remoteView=view;
+    battlefield=view.field;
     if(view.phase==='draft'||view.phase==='lineup'){
       // Both players see themselves as the left column in the draft.
       // Rebuild it from public picks only, preserving private lineup edits.
@@ -9015,6 +9928,7 @@ const Court = (()=>{
   function beginDraft(ready=false){
     clearTimeout(botTimer);
     if(mode!=='draft')draftSize=5;
+    battlefield=ready?Battlefields.draw():null;
     mode='draft';contest=ready?FruitDraft.create(Math.random,draftSize):null;
     saveCrown=false;
     selectedFruit=swapSlot=firstPick=null;
@@ -9101,6 +10015,7 @@ const Court = (()=>{
   const action=(id,text,css='btn')=>`<button class="${css}" data-action="${id}">${text}</button>`;
   const aux=(id,text,sym)=>`<button class="tool" data-action="${id}" title="${text}" aria-label="${text}">${icon(sym)}</button>`;
   function preferences(){
+    updateFieldLabel();
     Sound.mute(prefs.muted);
     Court.settings(prefs.speed,prefs.reduced);
     document.body.classList.toggle('reduced',prefs.reduced);
@@ -9116,7 +10031,9 @@ const Court = (()=>{
     firstPick=null;redPicks=[];
     $('game').dataset.mode=mode;
     Showcase.hide();$('lobby').hidden=true;phase='move';$('game').dataset.phase=phase;
-    state=online?remoteView.state:Spatial.create(a,b,ultimatePicks,{draft7:mode==='draft'&&contest?.size===7});
+    state=online?remoteView.state:Spatial.create(a,b,ultimatePicks,{draft7:mode==='draft'&&contest?.size===7,field:battlefield});
+    battlefield=state.field;
+    $('game').dataset.field=battlefield;
     $('game').dataset.starters=state.draft7?'3':'2';
     teams=state.teams.map(t=>[...t.active,...t.bench]);
     history=[];
@@ -9639,6 +10556,8 @@ const Court = (()=>{
       <div class="key-list">${['ranged','movement','defense','physical','special'].map(t=>'<span>'+icon(t)+cap(t)+'</span>').join('')}</div>
       <h3>Type chart</h3><p>Find the move’s type on the left and the target’s family across the row. Other matchups are neutral.</p>${chart()}
       ${elements.map(e=>'<p>'+element(e)+' · '+Families[e].members.map(cap).join(', ')+'<br>'+Families[e].style+'</p>').join('')}
+      <h3>Battlefields</h3><p>Choose a pool in Settings, or open Battlefield pool when hosting online. The draw happens before the first pick. Tap the field name by the logo to review its rules.</p>
+      ${Battlefields.guide(battlefield)}
       ${draftRules}
       <h3>Online 1v1</h3><p>Choose Create room, then send the four digits to a friend. They enter them under Join a friend and press Join room. The draft starts as soon as you connect. Keep both games open. The same optional Ultimate rule applies to your first two picks. Each player arranges their own lineup privately.</p>
       <h3>Ultimates</h3><p>Pear, Strawberry, Grape, Coconut, Pineapple and Dragonfruit have Ultimates. Outside shared drafts, you can change the crown below your lineup before battle. Last Stand triggers automatically. Press <b>F</b> for other Ultimates. See each fruit’s profile for the full rules.</p>
@@ -9687,9 +10606,12 @@ const Court = (()=>{
     const difficulty=mode==='watch'?'<h3>CPU difficulty</h3>'+cpuLevels()+(phase==='play'?'<p>Changes take effect next turn.</p>':''):
       mode==='local'||online?'':group('CPU difficulty','difficulty',Object.entries(soloLevels))+'<p>Only Easy shows the CPU’s planned routes. Extra Hard tests several plans before you move.</p>';
     const match=state.draft7?action('draft','New draft'):mode==='watch'?action('draft','Change teams'):action('draft','Change team')+action('opponent',mode==='local'?'Play CPU':'Local 1v1');
-    modal('Settings',difficulty+
+    const poolSettings=online?(remoteView?'<h3>Host battlefields</h3><p>'+remoteView.pool.map(id=>Spatial.fields[id].name).join(', ')+'</p>':'<p>Open Battlefield pool in the room setup to choose maps as the host.</p>'):
+      Battlefields.controls()+((phase!=='draft'||contest||firstPick)?'<p>Changes apply to the next battlefield draw.</p>':'');
+    modal('Settings',poolSettings+difficulty+
       group('Battle speed','speed',[[1,'1×'],[1.5,'1.5×'],[2,'2×']])+group('Motion','reduced',[[false,'Full'],[true,'Reduced']])+group('Sound','muted',[[false,'On'],[true,'Off']])+
       (online?(remoteView?'<h3>Online 1v1</h3>'+action('peer-leave','Leave match'):''):phase==='draft'||(phase==='play'&&mode!=='watch')?'':'<h3>New match</h3><div class="options">'+action('restart','Restart')+match+'</div>'));
+    if(!online)bindPool();
   }
   function showDraftModel(){
     const show=$('form-preview').getAttribute('aria-pressed')==='true';
@@ -9818,6 +10740,8 @@ const Court = (()=>{
   function draftTeam(){
     close();phase='draft';$('game').dataset.phase='draft';$('lobby').hidden=false;
     $('game').dataset.mode=mode;
+    if(battlefield)$('game').dataset.field=battlefield;
+    else delete $('game').dataset.field;
     $('teams').innerHTML='';
     $('notice').textContent='';
     const watch=mode==='watch';
@@ -9970,6 +10894,7 @@ const Court = (()=>{
       case 'speed':prefs.speed=({1:1.5,1.5:2,2:1})[prefs.speed];preferences();break;
       case 'mute':prefs.muted=!prefs.muted;preferences();break;
       case 'settings':settings();break;
+      case 'battlefields':fieldInfo();break;
       case 'draft-help':case 'help':rules();break;
       case 'manual':manual(phase==='draft'?previewKey:actor||'rules',phase==='draft'&&$('form-preview').getAttribute('aria-pressed')==='true');break;
       case 'undo-spot':spots.pop();show();break;
@@ -9978,10 +10903,11 @@ const Court = (()=>{
       case 'opponent':modal(mode==='local'?'Play the CPU?':'Local 1v1','<p>'+(mode==='local'?'Start a new match against the CPU.':'Take turns planning on this device. Each plan stays hidden until both players commit.')+'</p><div class="options">'+action('close','Cancel')+action('new-mode','Start match','btn main')+'</div>');break;
       case 'new-mode':if(state.draft7)break;mode=mode==='local'?'cpu':'local';start(...teams);break;
       case 'restart':modal('Restart match?','<p>Both teams will start again at full health.</p><div class="options">'+action('close','Cancel')+action('rematch','Restart','btn main')+'</div>');break;
-      case 'rematch':start(...teams);break;
+      case 'rematch':if(phase==='end')battlefield=Battlefields.draw();start(...teams);break;
       case 'draft':
         Court.cancel();watchPaused=false;firstPick=null;
         if(mode==='draft'){beginDraft();break}
+        battlefield=Battlefields.draw();
         redPicks=mode==='watch'?teams[1].map(species):[];
         draft=teams[0].map(species);previewKey=draft[0];draftTeam();break;
       case 'mode-draft':if(mode!=='draft')beginDraft();break;
@@ -10013,6 +10939,7 @@ const Court = (()=>{
         }
         break;
       case 'mode-local':case 'mode-cpu':case 'mode-watch':
+        if(mode!==d.action.slice(5))battlefield=Battlefields.draw();
         if(mode==='draft'){draft=[];redPicks=[];ultimatePicks.fill(null);selectedFruit=swapSlot=null}
         clearTimeout(botTimer);contest=null;
         mode=d.action.slice(5);if(mode!=='watch')redPicks=[];draftTeam();break;
