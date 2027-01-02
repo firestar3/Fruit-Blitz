@@ -553,14 +553,16 @@ Turn on **Blood Orange** while arranging a full lineup that includes Orange. Thi
 
 Orange transforms permanently at the start of its **sixth active turn**. Bench time pauses the count. An immediate switch counts for the incoming fruit. A fruit that arrives at the end of a turn starts counting on the next turn.
 
-Blood Orange keeps its current HP and walking ability. It takes **3× incoming damage** and loses Momentum, all four regular moves, Dodge, Guard and Switch. These two Citrus moves have no cooldown.
+Blood Orange keeps its current HP and walking ability. It takes **2.5× incoming damage** and loses Momentum, all four regular moves, Dodge, Guard and Switch. These two Citrus moves have no cooldown.
 
 | Move | Effect | Cast |
 |---|---|---|
-| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **300 units** of that point for **85 power**. A knockout before release cancels the attack. | 2s |
-| **Transfusion** | Heal one active teammate for up to **90 HP**, then pay **30 HP**. The cost stays fixed and can knock out Blood Orange. | 0.4s |
+| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **300 units** of that point for **85 power**, then pay **20 HP** once, even on a miss. A knockout before release cancels the attack and its cost. | 2s |
+| **Transfusion** | Heal one active teammate for up to **90 HP**, then pay **30 HP**. | 0.4s |
 
-Transfusion cannot target Blood Orange itself or Coconut in Last Stand. If your target switches, the incoming fighter receives the heal. Sacrificing Blood Orange while linked to Dragonfruit knocks out both fighters.
+Both moves take effect before Blood Orange pays the HP cost. Shields and damage multipliers do not affect the cost. Either move can knock out Blood Orange, taking Dragonfruit with it if the two are linked.
+
+Transfusion cannot target Blood Orange itself or Coconut in Last Stand. If your target switches, the incoming fighter receives the heal.
 
 [Back to fighter guide](#fighter-guide)
 
