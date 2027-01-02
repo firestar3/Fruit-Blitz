@@ -1674,14 +1674,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       'Warp to the marker and strike a 115-unit circle. Only walking builds Momentum.')
   ]);
   // This is a form of the existing Orange slot, never an extra draft pick.
-  const bloodDamage=2.5;
+  const bloodDamage=2, bloodlust=30;
   const bloodMoves=[
-    skill('Blood Moon','blast','special','citrus',85,0,60,1200,300,0,
-      'After 2 seconds, strike every enemy within 300 units, then spend 20 HP even on a miss. This cost can knock you out.',
-      {bloodMoon:true,cost:20}),
+    skill('Blood Moon','blast','special','citrus',60,0,60,1200,350,0,
+      'After 2 seconds, strike every enemy within 350 units of the chosen point. A knockout before release cancels the blast.',
+      {bloodMoon:true}),
     skill('Transfusion','support','special','citrus',0,0,12,0,0,0,
-      'Give one active ally up to 90 HP at a cost of 30 HP. You can sacrifice your last HP to heal them.',
-      {target:'partner',transfusion:true,heal:90,cost:30})
+      'Heal one active teammate for up to 90 HP. If they switch, the incoming fruit receives the heal.',
+      {target:'partner',transfusion:true,heal:90})
   ];
   fruit('lime','Pacesetter',262,308,'Fresh Legs','Tailwind clears Slow and resets Dodge for all active allies.',[
     skill('Sour Jet','projectile','ranged','citrus',29,0,13,925,30,995,
@@ -2062,7 +2062,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*damagePerSibling+'%':'Trio',desc:'Strength in Numbers gives each survivor 10% extra damage per lost sibling. The last grape also moves 20% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
       if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:`+25% movement speed and physical damage. Blaze Rush heals ${coreHeal} HP on hit.`});
-      if(unit.bloodOrange)list.push({name:'Blood Orange',desc:`Takes ${bloodDamage}× damage. Blood Moon costs ${bloodMoves[0].cost} HP and Transfusion costs ${bloodMoves[1].cost} HP. Cannot Dodge, Guard or Switch.`});
+      if(unit.bloodOrange)list.push({name:'Bloodlust',desc:`Takes ${bloodDamage}× damage and loses ${bloodlust} HP at the end of each turn on the field. Shields cannot stop this loss. Cannot Dodge, Guard or Switch.`});
       if(unit.shattered)list.push({name:'Last Stand',desc:'Movement +75%, physical damage +50%. Cannot heal or resist knockback with Anchored.'});
       else if(canStand(state,key))list.push({name:'Shell ready',desc:'Survive the first lethal hit at 30 HP and fire 16 needles with 25 power each.'});
       if(unit.dragon)list.push({name:'Dragon Form',desc:'Deal double damage and take half. Your team cannot switch. If either fighter falls, both are knocked out.'});
@@ -2425,8 +2425,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (species(q.key)==='watermelon' && damage>0) u.rage=Math.min(80,u.rage+damage);
       if (!damage && !extra.effect) return;
       if (damage>0) q.hitUntil=tick+5;
-      const label=damage<0?' restores '+(-damage)+' HP':p===q&&p.a.cost?' spends '+damage+' HP on '+p.a.name:
-        damage?' takes '+damage+' damage':' gains '+extra.effect;
+      const label=damage<0?' restores '+(-damage)+' HP':damage?' takes '+damage+' damage':' gains '+extra.effect;
       log(p,damage<0?'heal':damage?'hit':'buff',u,name(q.key)+label+'.',
         {damage,target:q.key,ko:!u.hp,...extra});
       const core=rottenCore(q.key,u);
@@ -2619,7 +2618,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       if (p.u.hp && a.drain) hurt(p,p,-Math.ceil(damage/2));
     }
-    const moonCosts=[];
     function cast(p) {
       // Pressure gained before the cast contributes to this release. Hits
       // received while the wave travels charge the next one instead.
@@ -2676,10 +2674,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(a.transfusion){
           if(q.u.shattered)return;
           log(p,'transfusion',q.u,name(key)+' gives life to '+name(q.key)+'!',{target:q.key,ox:u.x,oy:u.y});
-          // Heal first, then pay a fixed cost. A sacrifice uses the same
-          // knockout path as enemy attacks, including Dragon Form's link.
           hurt(p,q,-a.heal);
-          hurt(p,p,a.cost,{effect:'Transfusion'});
         }else if(a.ward){
           hurt(p,q,-a.heal);
           if(!rooted(q.u)){
@@ -2731,7 +2726,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (a.kind==='blast') {
         p.center=limit(u,aim,range);
         log(p,'blast',p.center,a.name+' detonates!',{radius:a.radius,...(a.bloodMoon?{bloodMoon:true,power:a.power}:{})});
-        if(a.bloodMoon)moonCosts.push(p);
         return;
       }
       if (a.kind==='teleport' || a.kind==='dash') {
@@ -3035,12 +3029,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       for (const shot of shots) if (shot.sprite.kind!=='dash') advance(shot,queue);
       resolveHits(queue);
-      // Charge once per release, even on a miss. Resolve every simultaneous
-      // hit before a sacrifice can break a Dragon Form link.
-      if(moonCosts.length){
-        for(const p of moonCosts)if(p.u.hp)hurt(p,p,p.a.cost,{effect:p.a.name});
-        moonCosts.length=0;
-      }
       // A lingering burn ticks on the field even after Mango leaves it.
       if (tick===84) for (const q of [...list].sort((a,b)=>Number(b.u.dragon)-Number(a.u.dragon))) {
         if(immune(q))continue;
@@ -3100,6 +3088,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       if(nearby && p.u.hp<fighters[p.key].hp)hurt(aroma,p,-6,{effect:'Sweet Aroma'});
     }
+    // Only an active, already transformed Orange pays Bloodlust. Resolve it
+    // after healing, before replacements and the next turn's transformation.
+    for(const p of list)if(p.u.bloodOrange&&p.u.hp){
+      hurt(p,p,bloodlust,{effect:'Bloodlust',move:'bloodlust',ability:'passive',
+        text:name(p.key)+' loses '+Math.min(bloodlust,p.u.hp)+' HP to Bloodlust.'});
+    }
+    if(calling)checkCalls();
     for(let i=bombs.length-1;i>=0;i--)if(state.turn-bombs[i].turn>=2)bombs.splice(i,1);
     for(let i=gates.length-1;i>=0;i--)if(state.turn>gates[i].turn)gates.splice(i,1);
     // A decoy never draws a replacement or counts toward victory.
@@ -3190,7 +3185,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const Spatial = {fields,pickField,terrain,coverHit,slideEnd,bounces,fighters,families,species,create,move,reach,statuses,preview,limit,resolve,bloom,rooted,rootBlocked,boundMove,
-    speed,rottenCore,bloodDamage,bloodMoves,canBlood,revealBlood,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
+    speed,rottenCore,bloodDamage,bloodlust,bloodMoves,canBlood,revealBlood,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
     ultimateFruits,dragonLink,dragonPartners,needlePower,needleCount:needles.count,wallHit,sunRadius,minis,canDivide,canSwarm,spotGap,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
   globalThis.Spatial = Spatial;
@@ -3559,9 +3554,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // Both moves can reach across the field. Move away from immediate
       // threats, then choose a circle with room for the targets to move.
       const [moon,heal]=Spatial.bloodMoves;
-      // Each cast spends HP once, even if the blast misses or catches several foes.
-      const price=move=>Math.min(unit.hp,move.cost)+(unit.hp<=move.cost?18:0);
-      const moonCost=price(moon);
       const reach=Spatial.reach(state,actor,0);
       const escape=step(state,unit,foe,mate,reach,true,random,true);
       const dest=tactical?avoidVent(state,unit,escape,reach):escape;
@@ -3588,15 +3580,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           hit.amount*=(.4+.6*Math.min(1,margin/Math.max(1,stride)))*(danger ? .55 : 1);
           damage[key]=hit;
         }
-        if(anchored)offer(0,dest,aim,-moonCost,damage);
+        if(anchored)offer(0,dest,aim,0,damage);
       }
       for(const key of allies){
         const ally=units[key];
-        if(key===actor||ally.shattered||unit.linked&&unit.hp<=heal.cost)continue;
+        if(key===actor||ally.shattered)continue;
+        // Bloodlust follows either move. If it will take the linked pair,
+        // Transfusion can still save a third teammate.
+        if(unit.linked&&ally.dragon&&unit.hp<=Spatial.bloodlust)continue;
         const gain=Math.min(heal.heal,Spatial.fighters[key].hp-ally.hp);
         if(gain<=0)continue;
         const rescue=ally.hp<40?30:0;
-        offer(1,dest,ally,gain+rescue-price(heal),{},dest,key);
+        offer(1,dest,ally,gain+rescue,{},dest,key);
       }
       return offers;
     }
@@ -3629,9 +3624,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const remaining = foes.reduce((sum, key) => sum + units[key].hp, 0);
       for(const key of state.draft7?Spatial.dragonPartners(state,actor):[mateKey]){
         const partner=units[key];
-        const partnerLife = partner.hp - (partner.burn ? Math.round(8*Spatial.dragonLink.taken) : 0);
+        const taken=partner.bloodOrange?Spatial.bloodDamage:1;
+        const drain=partner.bloodOrange?Spatial.bloodlust:0;
+        const partnerLife = partner.hp - drain - (partner.burn ? Math.round(8*Spatial.dragonLink.taken*taken) : 0);
         if (life > 30 && partnerLife > 36 && remaining > 55) {
-          const value = Math.min(81, life * 1.15, partnerLife, remaining * .58);
+          const value = Math.min(81, life * 1.15, partnerLife/taken, remaining * .58);
           // A dying link takes two fighters out. Prefer a sturdy ally, then
           // compare their actual attacks with the partner bonus applied.
           offer('dragon', unit, unit, value+(state.draft7?Math.min(14,partnerLife*.08):0));
@@ -4969,7 +4966,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const Match=globalThis.FruitMatch || require('./match.js');
   const S=globalThis.Spatial || require('./spatial.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v22';
+  const opening='coin-v23';
   const publicChoice=type=>type==='pick'||type==='ban';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -10286,7 +10283,7 @@ const Court = (()=>{
       const statuses=Spatial.statuses(run?{units}:model.state,owner).map(x=>x.name).filter(s=>!u.reinforcement||!s.startsWith('Trio '));
       const turns=u.reinforcement?(model.state.teams[team].crowd?.turns||3):0;
       const root=Spatial.rooted(u)?'Rooted '+Math.min(3,u.rootSlow):'';
-      const effects=ready?'Ready':statuses.filter(s=>!s.startsWith('Root Quake')&&s!=='Blood Orange').join(' ');
+      const effects=ready?'Ready':statuses.filter(s=>!s.startsWith('Root Quake')).join(' ');
       const status=u.callImmune?'Immune':[root,turns?turns===1?'Last turn':turns+' turns':'',effects].filter(Boolean).join(' · ');
       const hp=u.hp;
       const real=!!showReal(k,body);
@@ -10410,6 +10407,15 @@ const Court = (()=>{
   function floatingText(e,t){
     if(e.kind==='hit'&&e.target?.includes('#'))return;
     const q=phase(t), hit=e.kind==='hit'||e.kind==='burn', ko=e.kind==='ko';
+    if(e.effect==='Bloodlust'){
+      // Keep the drain clear of the HP plate and simultaneous healing.
+      const v=screen(e),size=limit(21*scale,14,26),top=tags.get(e.actor)?.courtTop;
+      const y=top>=2*size&&top<v.y?top-size-18*q:v.y+size+18*q;
+      ink.globalAlpha=phase((1-q)*4);
+      label('BLOODLUST −'+e.damage,{x:limit(v.x,4*size,width-4*size),y:limit(y,size,height-size)},size,'#ff969f');
+      ink.globalAlpha=1;
+      return;
+    }
     if(e.kind==='rock'){
       const p=screen(e,34);
       ink.globalAlpha=phase((1-q)*4);
@@ -10562,7 +10568,7 @@ const Court = (()=>{
       const morph=new Set(result.events.filter(e=>e.kind==='dragon').map(e=>e.actor));
       const shatters=result.events.filter(e=>e.kind==='shatter'||e.kind==='needles').map(e=>e.tick);
       const lastTick=result.frames.length-1;
-      const finishAt=lastTick+(result.events.some(e=>['blast','crowd','retreat','ko'].includes(e.kind)&&e.tick===lastTick)?17:4);
+      const finishAt=lastTick+(result.events.some(e=>e.tick===lastTick&&(e.effect==='Bloodlust'||['blast','crowd','retreat','ko'].includes(e.kind)))?17:4);
       const moons=result.events.filter(e=>e.kind==='moonrise').map(e=>({...e,duration:Spatial.bloodMoves[e.move].windup*Spatial.rate}));
       const moonHits=result.events.filter(e=>e.kind==='blast'&&e.bloodMoon);
       run={...result,time:0,index:0,onEvent,done,dragonIcons,morph,shatters,moons,moonHits,lastTick,finishAt,labels:labelsFor(result.events)};previous=performance.now()
@@ -11039,7 +11045,7 @@ const Court = (()=>{
   // Online lineups are shown from the local player's perspective. The peer
   // protocol handles its own commitment and only publishes the active form.
   const bloodPicks=[false,false];
-  const bloodRules=`After five turns on the field, Orange keeps its HP and walking range, takes ${Spatial.bloodDamage}× damage and trades Momentum and all its actions for Blood Moon (${Spatial.bloodMoves[0].cost} HP) and Transfusion (${Spatial.bloodMoves[1].cost} HP). Benched turns don’t count. This choice is secret until activation and uses no Ultimate slot.`;
+  const bloodRules=`After five turns on the field, Orange keeps its HP and walking range but replaces Momentum and its actions with Bloodlust, Blood Moon and Transfusion. It takes ${Spatial.bloodDamage}× damage and loses ${Spatial.bloodlust} HP at the end of each active turn. Bench time pauses both effects. Your choice stays secret until activation and uses no Ultimate slot.`;
   // Preview state belongs to the viewer, never to a draft or a live unit.
   const forms={
     orange:{model:'bloodorange',label:'Blood Orange',icon:'shade'},
@@ -11435,6 +11441,8 @@ const Court = (()=>{
     choices.className=phase;
     const prefix=mode==='local'&&!['play','end'].includes(phase)?('P'+(player+1)+' · '):'';
     const title=(title,hint='',control='')=>{prompt.innerHTML='<strong>'+prefix+title+'</strong><span>'+hint+'</span>'+control};
+    const bloodWarning=unit(actor)?.bloodOrange&&unit(actor).hp<=Spatial.bloodlust?
+      (linkedOrder(actor)?'Bloodlust can KO both linked fighters at turn end.':'Bloodlust can KO you at turn end. Heal above '+Spatial.bloodlust+' HP.'):'';
     if(phase==='move'){
       const movingFoe=visibleOrders.some(c=>Math.hypot(c.dest.x-unit(c.actor).x,c.dest.y-unit(c.actor).y)>5||['teleport','dash'].includes(move(c.actor,c.move).kind));
       const u=unit(actor),isFruit=species(actor)==='dragonfruit',available=isFruit&&Spatial.canDragon(state,actor);
@@ -11450,7 +11458,7 @@ const Court = (()=>{
       const linked=linkedOrder(actor);
       const seeded=active(1-player).some(k=>unit(k).bud);
       const transforming=species(actor)==='orange'&&bloodPicks[0]&&(solo()||online);
-      const detail=u.bloodOrange?Spatial.bloodDamage+'× damage taken. Walk and choose one of two moves.':
+      const detail=u.bloodOrange?bloodWarning||`${Spatial.bloodDamage}× damage taken · Bloodlust −${Spatial.bloodlust} HP at turn end.`:
         transforming?`Blood Orange · ${Math.min(5,u.orangeTurns)}/5 field turns complete. Bench time pauses the count.`:
         u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':
         Spatial.canDivide(state,actor)?'Split now for '+Spatial.splitHP(u.hp)+' HP each. Invincible this turn.':
@@ -11474,7 +11482,7 @@ const Court = (()=>{
         const m=move(actor,i),cd=cooldown(actor,i);
         const power=displayedPower(actor,m);
         const blocked=blockedSkill(actor,i);
-        const meta=blocked||(m.bloodMoon?'−'+m.cost+' HP · '+power+' power · '+m.radius+' radius · '+m.windup+'s':m.transfusion?'−'+m.cost+' HP · Heal '+m.heal+' · '+m.windup+'s':cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
+        const meta=blocked||(m.bloodMoon?power+' power · '+m.radius+' radius · '+m.windup+'s':m.transfusion?'Heal '+m.heal+' HP · '+m.windup+'s':cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
         return `<button class="skill${m.twin?' twin-ready':''}" data-move="${i}" ${cd||blocked?'disabled':''} aria-label="${m.name}. ${m.element} ${meta}. ${rootHelp(actor,m)||m.desc}">
           ${art(actor,i)}<span><b>${m.name}</b><small>${meta}</small></span><kbd>${i+1}</kbd></button>`;
       }).join('');
@@ -11506,9 +11514,7 @@ const Court = (()=>{
       const text={dodge:'Tap where to dodge',teleport:'Tap a landing point',wave:'Aim the wave',beam:'Aim the beam',projectile:'Aim the shot',dash:'Pick a dash endpoint',blast:'Place the blast'}[m.kind];
       const hint={dodge:'The larger circle shows your boosted range.',teleport:'The impact hits enemies inside the landing circle.',wave:'Tap anywhere to send a wave through the cone.',beam:'Tap anywhere to fire through everything in that line.',projectile:'Tap any point on the field. Lead a moving target.',dash:'Tap a point on the field to dash there.',blast:'Tap the ground where you expect the enemy to be.'}[m.kind];
       if(index==='suns')title('Place your sun','Tap the court. Enemies can break it by crossing its ring.');
-      else if(m.bloodMoon)title('Place Blood Moon',unit(actor).hp<=m.cost?
-        (linkedOrder(actor)?'At this HP, firing knocks out both linked fighters.':'At this HP, firing knocks out Blood Orange.'):
-        m.radius+' radius · Costs '+m.cost+' HP when it fires after '+m.windup+' seconds.');
+      else if(m.bloodMoon)title('Place Blood Moon',bloodWarning||m.radius+' radius · Aim where enemies will be in '+m.windup+' seconds.');
       else if(Spatial.rooted(unit(actor))&&rootTravel(m))title(text,rootHelp(actor,m));
       else if(m.refreshBloom)title('Land Petal Step','Hit a seeded enemy to reset the cooldown.');
       else if(staggered)title(firstAim?'Aim the sun · 2/2':'Aim Pineapple · 1/2',firstAim?'Tap where the second beam should pass at 1.8s.':'Tap where the first beam should pass at 0.6s.');
@@ -11529,9 +11535,8 @@ const Court = (()=>{
       if(index==='crowd')title('Three’s a Crowd','Choose a reserve for the next three turns.');
       else if(ally){
         const support=move(actor,index);
-        title(support.name,support.transfusion?(unit(actor).hp<=support.cost?
-          (unit(actor).linked?'This will knock out both linked fighters.':'This will knock out Blood Orange. Choose an ally to heal.'):
-          'Spend 30 HP to heal one ally for up to 90 HP.'):support.selfAllowed?`Protect yourself or a teammate. Heal ${support.heal} HP and block ${support.reduction*100}% of one hit.`:'Choose an active ally.');
+        title(support.name,support.transfusion?bloodWarning||'Heal one ally for up to '+support.heal+' HP.':
+          support.selfAllowed?`Protect yourself or a teammate. Heal ${support.heal} HP and block ${support.reduction*100}% of one hit.`:'Choose an active ally.');
       }
       else title('Switch '+name(actor),'Your substitute enters at the current spot.');
       choices.innerHTML=(ally?active(player).filter(k=>k!==actor||move(actor,index).selfAllowed):options()).map(k=>{
@@ -11706,7 +11711,7 @@ const Court = (()=>{
   }
   function formData(id,mini){
     if(id==='orange')return {title:'Blood Orange',role:'Hidden form',stats:facts(id),
-      moves:Spatial.bloodMoves,passive:{name:'After 5 field turns',desc:`Take ${Spatial.bloodDamage}× damage. Spend ${Spatial.bloodMoves[0].cost} HP to cast Blood Moon or ${Spatial.bloodMoves[1].cost} HP to heal an ally for up to ${Spatial.bloodMoves[1].heal}. No Dodge, Guard or Switch.`},
+      moves:Spatial.bloodMoves,passive:{name:'Bloodlust',desc:`Take ${Spatial.bloodDamage}× damage. Lose ${Spatial.bloodlust} HP after healing at the end of each turn on the field. This can knock you out. Neither move costs HP. No Dodge, Guard or Switch.`},
       detail:bloodRules};
     if(id==='grape'){
       const f=fighters[mini];
