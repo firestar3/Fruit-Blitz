@@ -1677,8 +1677,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const bloodDamage=2, bloodlust=30;
   const bloodMoves=[
     skill('Blood Moon','blast','special','citrus',60,0,60,1200,350,0,
-      'After 2 seconds, strike every enemy within 350 units of the chosen point. A knockout before release cancels the blast.',
-      {bloodMoon:true}),
+      'After 2 seconds, strike every enemy within 350 units. Each direct knockout restores 20 HP to Blood Orange before Bloodlust.',
+      {bloodMoon:true,killHeal:20}),
     skill('Transfusion','support','special','citrus',0,0,12,0,0,0,
       'Heal one active teammate for up to 90 HP. If they switch, the incoming fruit receives the heal.',
       {target:'partner',transfusion:true,heal:90})
@@ -2914,8 +2914,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (queue.length>1 && queue.some(([,q])=>q.u.linked)) {
         queue.sort(([,a],[,b])=>Number(b.u.dragon)-Number(a.u.dragon));
       }
-      // Already-launched attacks can trade knockouts in a single step.
-      for (const args of queue) apply(...args);
+      // Credit only the hit that drops a real enemy. Linked knockouts and
+      // popped decoys grant nothing, and Last Stand leaves its target alive.
+      let kills;
+      for (const args of queue) {
+        const [p,q]=args;
+        const eligible=p.a.killHeal && p.side!==q.side && q.u.hp && !q.u.clone;
+        apply(...args);
+        if(eligible&&!q.u.hp){
+          kills??=new Map();
+          kills.set(p,(kills.get(p)||0)+1);
+        }
+      }
+      // Simultaneous hits can trade knockouts. Heal surviving casters only.
+      if(kills)for(const [p,count] of kills){
+        const heal=Math.min(count*p.a.killHeal,fighters[p.key].hp-p.u.hp);
+        if(p.u.hp&&heal>0)hurt(p,p,-heal,{effect:p.a.name,kills:count,
+          text:name(p.key)+' restores '+heal+' HP from '+count+' '+p.a.name+' knockout'+(count===1?'':'s')+'.'});
+      }
     }
     function frame() {
       // Search uses the same simulation, but needs only its final board.
@@ -3577,6 +3593,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if(margin>=Math.min(moon.radius/2,stride/2+level.error/3))anchored=true;
           const hit=hitEstimate(0,key,moon.windup);
           // A late cast is much less reliable than the fast rescue.
+          hit.moonPower=hit.amount;
           hit.amount*=(.4+.6*Math.min(1,margin/Math.max(1,stride)))*(danger ? .55 : 1);
           damage[key]=hit;
         }
@@ -4211,6 +4228,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
         }
         let dragonDamage = 0, partnerDamage = 0;
+        let moonHealing=0,moonLink=false;
         for (const key of foes) {
           const hp = state.units[key].hp;
           const strikes = actions.filter(o => o.damage[key]);
@@ -4236,7 +4254,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               if(id==='passionfruit'&&strike.command.move===1)score+=8;
               bud=false;
             }else if(id==='passionfruit')bud=true;
-            damage += Math.round((hit.amount+(marked?hit.bonus:0)+(pops?hit.bloom:0))*factor);
+            const bonus=(marked?hit.bonus:0)+(pops?hit.bloom:0);
+            // Blood Moon can finish a teammate's setup, but cannot heal from
+            // a KO they already secured. A linked pair pays out only once.
+            if(hit.moonPower && damage<hp && damage+Math.round((hit.moonPower+bonus)*factor)>=hp &&
+               !state.units[key].clone && !Spatial.canStand(state,key)){
+              const bond=key===linked||key===enemyDragon;
+              if(!bond||!moonLink){
+                const before=state.units[actor].hp+moonHealing;
+                const gain=Math.min(Spatial.bloodMoves[0].killHeal,Spatial.fighters[actor].hp-before);
+                const saved=before<=Spatial.bloodlust&&before+gain>Spatial.bloodlust;
+                score+=(gain+(saved?level.finish:0))*hit.amount/hit.moonPower;
+                moonHealing+=gain;
+                if(bond)moonLink=true;
+              }
+            }
+            damage += Math.round((hit.amount+bonus)*factor);
             marked = id==='kiwi';
           }
           if(bud&&damage>0&&damage<hp)score+=7;
@@ -4966,7 +4999,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const Match=globalThis.FruitMatch || require('./match.js');
   const S=globalThis.Spatial || require('./spatial.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v23';
+  const opening='coin-v24';
   const publicChoice=type=>type==='pick'||type==='ban';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -11482,7 +11515,7 @@ const Court = (()=>{
         const m=move(actor,i),cd=cooldown(actor,i);
         const power=displayedPower(actor,m);
         const blocked=blockedSkill(actor,i);
-        const meta=blocked||(m.bloodMoon?power+' power · '+m.radius+' radius · '+m.windup+'s':m.transfusion?'Heal '+m.heal+' HP · '+m.windup+'s':cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
+        const meta=blocked||(m.bloodMoon?power+' power · '+m.radius+' radius · '+m.windup+'s · +'+m.killHeal+' HP/KO':m.transfusion?'Heal '+m.heal+' HP · '+m.windup+'s':cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
         return `<button class="skill${m.twin?' twin-ready':''}" data-move="${i}" ${cd||blocked?'disabled':''} aria-label="${m.name}. ${m.element} ${meta}. ${rootHelp(actor,m)||m.desc}">
           ${art(actor,i)}<span><b>${m.name}</b><small>${meta}</small></span><kbd>${i+1}</kbd></button>`;
       }).join('');
@@ -11514,7 +11547,9 @@ const Court = (()=>{
       const text={dodge:'Tap where to dodge',teleport:'Tap a landing point',wave:'Aim the wave',beam:'Aim the beam',projectile:'Aim the shot',dash:'Pick a dash endpoint',blast:'Place the blast'}[m.kind];
       const hint={dodge:'The larger circle shows your boosted range.',teleport:'The impact hits enemies inside the landing circle.',wave:'Tap anywhere to send a wave through the cone.',beam:'Tap anywhere to fire through everything in that line.',projectile:'Tap any point on the field. Lead a moving target.',dash:'Tap a point on the field to dash there.',blast:'Tap the ground where you expect the enemy to be.'}[m.kind];
       if(index==='suns')title('Place your sun','Tap the court. Enemies can break it by crossing its ring.');
-      else if(m.bloodMoon)title('Place Blood Moon',bloodWarning||m.radius+' radius · Aim where enemies will be in '+m.windup+' seconds.');
+      else if(m.bloodMoon)title('Place Blood Moon',bloodWarning?
+        'Each KO heals '+m.killHeal+' HP. Survive Bloodlust with more than '+Spatial.bloodlust+' HP.':
+        'Aim '+m.windup+' seconds ahead. Each KO heals '+m.killHeal+' HP.');
       else if(Spatial.rooted(unit(actor))&&rootTravel(m))title(text,rootHelp(actor,m));
       else if(m.refreshBloom)title('Land Petal Step','Hit a seeded enemy to reset the cooldown.');
       else if(staggered)title(firstAim?'Aim the sun · 2/2':'Aim Pineapple · 1/2',firstAim?'Tap where the second beam should pass at 1.8s.':'Tap where the first beam should pass at 0.6s.');

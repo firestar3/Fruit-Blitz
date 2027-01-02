@@ -6,7 +6,7 @@ Draft a team and aim your moves on a shared battlefield. Both teams act at once.
 
 ## Blood Orange
 
-Turn on **Blood Orange** while arranging your lineup. Your opponent sees the change only after Orange spends five turns on the field. Blood Orange takes **2× incoming damage** and loses **30 HP to Bloodlust** at the end of each active turn. Neither move costs HP. Blood Moon strikes a 350-unit radius for 60 power after two seconds. Transfusion heals one ally for up to 90 HP. [Read the transformation rules](Field%20Manual.md#blood-orange).
+Turn on **Blood Orange** while arranging your lineup. Your opponent sees the change only after Orange spends five turns on the field. Blood Orange takes **2× incoming damage** and loses **30 HP to Bloodlust** at the end of each active turn. Neither move costs HP. Blood Moon strikes a 350-unit radius for 60 power after two seconds and restores **20 HP per direct knockout** before Bloodlust. Transfusion heals one ally for up to 90 HP. [Read the transformation rules](Field%20Manual.md#blood-orange).
 
 ## Competitive Draft
 

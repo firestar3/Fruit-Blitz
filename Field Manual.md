@@ -561,8 +561,10 @@ Both Citrus moves have no HP cost or cooldown.
 
 | Move | Effect | Cast |
 |---|---|---|
-| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **350 units** of that point for **60 power**. A knockout before release cancels the attack. | 2s |
+| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **350 units** of that point for **60 power**. Each direct knockout restores **20 HP** to Blood Orange before Bloodlust. A knockout before release cancels the attack. | 2s |
 | **Transfusion** | Heal one active teammate for up to **90 HP**. | 0.4s |
+
+Blood Moon can heal up to Blood Orange’s maximum HP. Each split Grape counts separately. Strawberry’s decoys, a Coconut saved by Last Stand and a fighter lost through Dragon Form’s link give no healing. At 15 HP, a double knockout heals Blood Orange to 55 HP, leaving 25 HP after Bloodlust.
 
 Transfusion cannot target Blood Orange itself or Coconut in Last Stand. If your target switches, the incoming fighter receives the heal.
 
