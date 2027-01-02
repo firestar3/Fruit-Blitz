@@ -416,7 +416,7 @@ h3:first-child{margin-top:0}
  .manual-link:hover{background:#284958}
  .abilities:hover{color:var(--lime)}
  .candidate:hover{outline:2px solid var(--ink);outline-offset:2px}
- .candidate:hover img{transform:translateY(-4%) scale(1.07)}
+ .candidate:hover img{transform:translateY(-4%) scale(1.04)}
  .pick-tools button:hover{text-decoration:underline}
  .spot:not(.empty):hover{background:#f8cebd}
 }
@@ -772,7 +772,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 }
 @container abilities (max-width:380px){
  .lineup-powers:has(>:nth-child(3))>button{gap:.25em;padding:.35em}
- .lineup-powers:has(>:nth-child(3))>button>:is(.ultimate,.mutation){display:none}
+ .lineup-powers:has(>:nth-child(3))>button>:is(.ultimate,.mutation,.diamond){display:none}
  .lineup-powers:has(>:nth-child(3))>button{justify-content:center;text-align:center}
  .lineup-powers em{display:none}
 }
@@ -894,11 +894,12 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 .draft-crowns .save-crown,.draft-crowns .next{margin-left:auto}
 .draft-crowns .save-crown:hover,.draft-crowns button[data-guide]:hover b{text-decoration:underline}
 /* Keep each fruit's marker visible when a pick number occupies the corner. */
-.candidate:is([data-crown],[data-mutation])>:is(.ultimate,.mutation){display:block;inset:3px auto auto 3px;padding:2px;width:1.36em;height:1.36em;background:var(--dark);color:#ffde55;border-radius:50%}
+.candidate:is([data-crown],[data-mutation])>:is(.ultimate,.mutation,.diamond){display:block;inset:3px auto auto 3px;padding:2px;width:1.36em;height:1.36em;background:var(--dark);color:#ffde55;border-radius:50%}
 .candidate[data-mutation]>.mutation{color:#ff4765;background:#541328}
-.lineup .spot>:is(.ultimate,.mutation){inset:auto auto 3px 3px;width:1.38em;height:1.38em}
+.lineup .spot>:is(.ultimate,.mutation,.diamond){inset:auto auto 3px 3px;width:1.38em;height:1.38em}
+.candidate[data-mutation]>.diamond,.spot>.diamond{color:#d5b1ff;background:#331549;border-radius:50%;padding:2px}
 .spot>.mutation{color:#ff4765;background:#541328;border-radius:50%;padding:2px}
-.candidate:is([data-crown],[data-mutation]):has(i)>:is(.ultimate,.mutation){left:auto;right:3px}
+.candidate:is([data-crown],[data-mutation]):has(i)>:is(.ultimate,.mutation,.diamond){left:auto;right:3px}
 .candidate:is([data-crown],[data-mutation]):has(i)>.icon:first-child{display:none}
 #game[data-mode=draft] .start-row{margin-top:1.75vh}
 #game[data-mode=draft] .start-row .main{min-width:38%}
@@ -917,7 +918,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  .draft-crowns>div{padding:5px;min-height:40px}
  .draft-crowns .save-crown{font-size:10px;padding:4px;max-width:5.5em;text-align:center}
  .draft-crowns>div:has(.save-crown)>.icon{display:none}
- .candidate:is([data-crown],[data-mutation])>:is(.ultimate,.mutation){width:1.18em;height:1.18em;top:2px}
+ .candidate:is([data-crown],[data-mutation])>:is(.ultimate,.mutation,.diamond){width:1.18em;height:1.18em;top:2px}
  #game[data-mode=draft] #selection>p{min-height:2.65em;margin-bottom:.5em}
  #game[data-mode=draft] .start-row .main{min-width:42%}
  .draft-progress,.draft-difficulty{margin-top:1.26vh}
@@ -951,7 +952,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 @media(max-width:760px),(max-aspect-ratio:4/5){
  .pick-track.triples{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
  .pick-track.triples div{height:clamp(22px,3.25vh,34px);font-size:.95em}
- .lineup .spot>:is(.ultimate,.mutation){width:1.2em;height:1.2em;left:0;bottom:0}
+ .lineup .spot>:is(.ultimate,.mutation,.diamond){width:1.2em;height:1.2em;left:0;bottom:0}
  .draft-difficulty header button{min-height:2.3em}
 }
 
@@ -1304,7 +1305,13 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
 
 </style>
   <style>
-/* Blood Orange is chosen in the lineup, independently of the crown. */
+/* Both mutations share a single slot, separate from the crown. */
+.lineup-choice[data-action=black-diamond]{border-color:#8161a9;background:#f4edff;color:#48236a}
+.lineup-choice[data-action=black-diamond] small{color:inherit}
+.lineup-choice .diamond{color:#ab7ddd}
+.lineup-choice[data-action=black-diamond][aria-pressed=false]:enabled:hover{background:#e9d8ff;border-color:#613589}
+.lineup-choice[data-action=black-diamond][aria-pressed=true],#form-preview:has(.diamond),#panel [data-form=apple]{background:#401b63;color:white;border-color:#401b63}
+.lineup-choice[aria-pressed=true] .diamond,#form-preview .diamond,#panel [data-form=apple] .diamond{color:#e2c1ff}
 .lineup-choice[data-action=blood-orange]{border-color:#af4955;background:#fff0eb;color:#831f32}
 .lineup-choice[data-action=blood-orange] small{color:inherit}
 .lineup-choice .mutation{color:#c8173c}
@@ -1313,6 +1320,16 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
 .lineup-choice[aria-pressed=true] .mutation,#form-preview .mutation,#panel [data-form=orange] .mutation{color:#ff8593}
 #form-preview:has(.mutation),#panel [data-form=orange]{background:#831f32;color:white}
 .draft-crowns:has(.lineup-choice){grid-template-columns:repeat(3,minmax(0,1fr));container:locked-powers/inline-size}
+.draft-crowns:has(>.lineup-choice+.lineup-choice){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:590px){
+ .draft-crowns:has(>.lineup-choice+.lineup-choice){grid-template-columns:repeat(2,minmax(0,1fr));gap:.35em}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #selection:has(.draft-crowns>.lineup-choice+.lineup-choice){flex:2.5;padding-block:8px}
+ #game #selection:has(.draft-crowns>.lineup-choice+.lineup-choice)>p{margin:3px 0 8px;min-height:0}
+ #selection:has(.draft-crowns>.lineup-choice+.lineup-choice) :is(.lineup,.draft-crowns,.start-row){margin-top:7px}
+ #selection:has(.draft-crowns>.lineup-choice+.lineup-choice) .spot{height:clamp(42px,5.5vh,72px)}
+}
 @container locked-powers (max-width:570px){
  .draft-crowns>div,.draft-crowns>.lineup-choice{padding:.36em .45em;min-width:0}
  .draft-crowns :is(.next,.close){display:none}
@@ -1320,10 +1337,11 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
  .draft-crowns>.lineup-choice .check{position:absolute;right:4px;top:3px;width:.95em;height:.95em}
 }
 @container locked-powers (max-width:420px){
- .draft-crowns :is(.ultimate,.mutation){display:none}
+ .draft-crowns :is(.ultimate,.mutation,.diamond){display:none}
  .draft-crowns>.lineup-choice small{font-size:.88em}
 }
 #playerbio.alternate:has(.abilities .citrus) .identity h2{font-size:clamp(24px,3.85vw,74px)}
+#playerbio.alternate:has(.abilities .orchard) .identity h2{font-size:clamp(24px,3.15vw,68px)}
 #choices.move.blood-skills{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}
 .blood-skills .skill{gap:1em;padding:1em 1.4em}
 .blood-skills .skill:enabled{border-color:#b66a56;background:#fff4e4;color:#541328;box-shadow:0 2px #863643}
@@ -1525,6 +1543,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ]);
   const rottenRush={...fighters.apple.moves[0],contactHeal:coreHeal,
     desc:`Rush up to 775 units and punch the first foe. Heal ${coreHeal} HP on contact while Rotten Core is active.`};
+  const diamond=Object.freeze({turns:3,speed:2,stride:1.5,physical:2,heal:45});
+  const diamondRush={...fighters.apple.moves[0],contactHeal:diamond.heal,
+    desc:`Rush up to 775 units and punch the first foe. Restore ${diamond.heal} HP on contact. Healing cannot prevent Black Diamond from shattering.`};
   fruit('pineapple','Blaster',248,282,'Solar Shell','Reduce incoming damage through next turn by 35% with Solar Charge or 50% with Twin Suns.',[
     skill('Bolt Kick','dash','physical','citrus',42,1,13,760,36,1100,
       'Kick the first foe in your path up to 760 units away. Push them back 95 units.',{push:95}),
@@ -1806,11 +1827,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     swap:skill('Switch','swap','movement','wild',0,0,0,0,0,0,
       'Bring a reserve into this position immediately.')
   };
-  function create(a=['apple','pineapple','blueberry','avocado','dragonfruit'],b=['grape','watermelon','strawberry','coconut','lemon'],ultimates,{draft7=false,field='orchard',bloodOrange}={}) {
+  function create(a=['apple','pineapple','blueberry','avocado','dragonfruit'],b=['grape','watermelon','strawberry','coconut','lemon'],ultimates,{draft7=false,field='orchard',mutations=true,bloodOrange,blackDiamond}={}) {
     if(typeof field!=='string'||!Object.hasOwn(fields,field))throw Error('Unknown battlefield.');
-    if(bloodOrange!==undefined&&(!Array.isArray(bloodOrange)||bloodOrange.length!==2||
-        typeof bloodOrange[0]!=='boolean'||typeof bloodOrange[1]!=='boolean')){
-      throw Error('Choose Blood Orange separately for each side.');
+    if(typeof mutations!=='boolean')throw Error('Invalid mutation setting.');
+    for(const [choice,label] of [[bloodOrange,'Blood Orange'],[blackDiamond,'Black Diamond Apple']]){
+      if(choice!==undefined&&(!Array.isArray(choice)||choice.length!==2||
+         typeof choice[0]!=='boolean'||typeof choice[1]!=='boolean'))throw Error('Choose '+label+' separately for each side.');
+    }
+    for(const side of [0,1]){
+      if(bloodOrange?.[side]&&blackDiamond?.[side])throw Error('Only one Mutation per team.');
+      if(!mutations&&(bloodOrange?.[side]||blackDiamond?.[side]))throw Error('Mutations are disabled.');
     }
     if (ultimates!==undefined && (!Array.isArray(ultimates) || ultimates.length!==2)) {
       throw new Error('Choose one Ultimate per team, or null for none.');
@@ -1835,6 +1861,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           power:0,barrier:0,weak:0,slow:0,charged:false,dodgeCd:0,rage:0,haste:0,mark:0,burn:0,momentum:false,
           dragon:false,dragonSpent:false,linked:false,ultimate:false};
         if (id==='pineapple') Object.assign(units[key],{sunSpent:false,sun:null,twinReady:false});
+        if(id==='apple'&&blackDiamond?.[side])units[key].diamondChosen=true;
         if(id==='orange'){
           units[key].orangeTurns=0;
           units[key].bloodOrange=false;
@@ -1842,6 +1869,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         return key;
       });
+      if(blackDiamond?.[side]&&!chosen.has('apple'))throw Error('Black Diamond requires Apple on this team.');
+      if(bloodOrange?.[side]&&!chosen.has('orange'))throw Error('Blood Orange requires Orange on this team.');
       const pick=ultimates ? ultimates[side] : ultimateFruits.find(id=>chosen.has(id)) ?? null;
       if (pick!==null) {
         const owner=keys.find(k=>k===pick || species(k)===pick);
@@ -1850,11 +1879,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       return {active:positions[side].map((_,i)=>keys[i]||null),bench:keys.slice(positions[side].length)};
     });
-    return {turn:1,teams,units,winner:null,field,...(field==='cove'?{rocks:reefs.map(()=>2)}:{}),...(draft7?{draft7:true}:{})};
+    return {turn:1,teams,units,winner:null,field,...(!mutations?{mutations:false}:{}),...(field==='cove'?{rocks:reefs.map(()=>2)}:{}),...(draft7?{draft7:true}:{})};
+  }
+  // Both peers see the same trigger at the start of planning. A mutation
+  // stays private until then, including during the previous turn's replay.
+  function canDiamond(state,key='apple'){
+    const u=state.units[key];
+    return state.mutations!==false&&species(key)==='apple'&&u?.hp>0&&!u.diamondTurns&&
+      u.hp*100<health.apple*corePercent&&state.winner===null&&state.teams.some(t=>t.active.includes(key));
+  }
+  function revealDiamond(state,key='apple'){
+    if(!canDiamond(state,key))return false;
+    const u=state.units[key];
+    delete u.diamondChosen;
+    u.rotten=false;
+    u.diamondTurns=diamond.turns;
+    u.cd[0]=0;
+    return true;
   }
   function canBlood(state,key='orange') {
     const u=state.units[key];
-    return species(key)==='orange'&&u?.hp>0&&!u.bloodOrange&&u.orangeTurns>=5&&
+    return state.mutations!==false&&species(key)==='orange'&&u?.hp>0&&!u.bloodOrange&&u.orangeTurns>=5&&
       state.winner===null&&state.teams.some(t=>t.active.includes(key));
   }
   // Offline lineups remember the choice privately. Online play supplies
@@ -1972,7 +2017,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!u.sun) return brokenBeam;
       return sunAim ? staggeredBeam : twinBeam;
     }
-    const a=index===0&&rottenCore(key,state.units[key])?rottenRush:fighters[key].moves[index];
+    const a=index===0&&state.units[key].diamondTurns?diamondRush:
+      index===0&&rottenCore(key,state.units[key])?rottenRush:fighters[key].moves[index];
     if(rooted(state.units[key])&&(a?.kind==='dash'||a?.kind==='teleport')){
       return {...a,range:Math.round(a.range/2),speed:a.speed/2,bounce:0};
     }
@@ -2000,22 +2046,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   // Exactly at the threshold, preserve the previous state.
   function rottenCore(key,u) {
-    if (species(key)!=='apple'||!u?.hp) return false;
+    if (species(key)!=='apple'||!u?.hp||u.diamondTurns) return false;
     const threshold=health.apple*corePercent/100;
     return u.hp<threshold || (u.hp===threshold && !!u.rotten);
   }
   function physicalFactor(key,u,a) {
     if (a.category!=='physical') return 1;
-    return u.shattered?1.5:rottenCore(key,u)?1.25:1;
+    return u.shattered?1.5:u.diamondTurns?diamond.physical:rottenCore(key,u)?1.25:1;
   }
   function speed(state,key) {
     const u=state.units[key];
-    return fighters[key].speed*mobility(state,key)*(u.lost===2?lastGrapeSpeed:rottenCore(key,u)?1.25:1);
+    return fighters[key].speed*mobility(state,key)*(u.lost===2?lastGrapeSpeed:u.diamondTurns?diamond.speed:rottenCore(key,u)?1.25:1);
   }
   function reach(state,key,index) {
     if (index==='swarm' || index==='divide' || index==='swap' || index==='dragon' ||
         (index==='dodge'&&(rooted(state.units[key])||state.units[key]?.bloodOrange))) return 0;
-    const base = fighters[key].stride;
+    const base = fighters[key].stride*(state.units[key]?.diamondTurns?diamond.stride:1);
     return Math.round(base * mobility(state,key) * (index === 'dodge' ? 1.55 : 1));
   }
   function walkFraction(state,key,index,seconds) {
@@ -2036,6 +2082,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if(unit.mini&&!unit.splitShield)list.push({name:unit.lost?'Strength +'+unit.lost*damagePerSibling+'%':'Trio',desc:'Strength in Numbers gives each survivor 10% extra damage per lost sibling. The last grape also moves 20% faster.'});
       if(unit.splitShield||unit.callImmune)list.push({name:'Invincible',desc:'Protected until the end of this turn.'});
       if(rottenCore(key,unit))list.push({name:'Rotten Core',desc:`+25% movement speed and physical damage. Blaze Rush heals ${coreHeal} HP on hit.`});
+      if(unit.diamondTurns)list.push({name:unit.diamondTurns===1?'Final turn':unit.diamondTurns+' turns left',desc:`Double speed and physical damage, +50% walking range. Blaze Rush heals ${diamond.heal} HP. Cannot switch. ${unit.diamondTurns===1?'Shatters at the end of this turn.':'Apple shatters after '+unit.diamondTurns+' active turns, including this turn.'}`});
       if(unit.bloodOrange)list.push({name:'Bloodlust',desc:`Takes ${bloodDamage}× damage and loses ${bloodlust} HP at the end of each turn on the field. Shields cannot stop this loss. Cannot Dodge, Guard or Switch.`});
       if(unit.shattered)list.push({name:'Last Stand',desc:'Movement +75%, physical damage +50%. Cannot heal or resist knockback with Anchored.'});
       else if(canStand(state,key))list.push({name:'Shell ready',desc:'Survive the first lethal hit at 30 HP and fire 16 needles with 25 power each.'});
@@ -2120,6 +2167,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         reserves.add(cmd.target);
       }
       if(u.mini&&i==='swap')throw Error('Mini grapes cannot switch.');
+      if(u.diamondTurns&&i==='swap')throw Error('Black Diamond Apple cannot switch.');
       if (i==='dragon' && !canDragon(state,key)) throw new Error('Dragon Form needs the Ultimate slot and an active partner and can only be used once.');
       if(cmd.partner!==undefined && (i!=='dragon'||!dragonPartners(state,key).includes(cmd.partner)))throw Error('Choose a living teammate for Dragon Link.');
       if (i==='suns' && !canSuns(state,key)) throw new Error('Twin Suns needs the Ultimate slot and a ready Solar Charge and can only be used once.');
@@ -2210,7 +2258,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const name = key => {
       const id=species(key);
       const prefix=state.units[id+'@1'] ? (key===id?'Blue ':'Red ') : '';
-      return prefix+(state.units[key]?.bloodOrange?'Blood Orange':fighters[key].name);
+      return prefix+(state.units[key]?.bloodOrange?'Blood Orange':state.units[key]?.diamondTurns?'Black Diamond Apple':fighters[key].name);
     };
     function log(p,kind,point,text,extra={}) {
       events.push({tick,actor:p.key,move:p.i,ability:p.a.kind,element:p.a.element,kind,
@@ -2920,6 +2968,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           p.walking && (p.progress??tick*p.pace)<1?'walk':'idle';
         units[p.key]={...u,cd:[...u.cd],pose,dx:p.dx,dy:p.dy,counter:p.counter,stored:p.stored,splitShield:!!p.splitShield,callImmune:!!p.callImmune,invulnerable:dodging(p)||immune(p)};
         if(u.bloodChosen)delete units[p.key].bloodChosen;
+        if(u.diamondChosen)delete units[p.key].diamondChosen;
       }
       const visible=shots.filter(s=>!s.ended || (s.sprite.kind==='beam' && tick-s.born<=9));
       frames.push({tick,units,field:state.field,turn:initial.turn,...(state.rocks?{rocks:state.rocks.slice()}:{}),
@@ -3084,6 +3133,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       hurt(p,p,bloodlust,{effect:'Bloodlust',move:'bloodlust',ability:'passive',
         text:name(p.key)+' loses '+Math.min(bloodlust,p.u.hp)+' HP to Bloodlust.'});
     }
+    // The third turn resolves in full, then Apple falls even if it healed.
+    // Use the ordinary KO path so Dragon Link and replacements still apply.
+    for(const p of list)if(p.u.diamondTurns&&p.u.hp){
+      if(p.u.diamondTurns===1){
+        hurt(p,p,p.u.hp,{effect:'Black Diamond',move:'diamond',ability:'passive',
+          text:name(p.key)+' shatters at the end of its third turn.'});
+      }
+      p.u.diamondTurns--;
+    }
     if(calling)checkCalls();
     for(let i=bombs.length-1;i>=0;i--)if(state.turn-bombs[i].turn>=2)bombs.splice(i,1);
     for(let i=gates.length-1;i>=0;i--)if(state.turn>gates[i].turn)gates.splice(i,1);
@@ -3170,11 +3228,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     else state.winner=left?0:right?1:'draw';
     for(const u of oranges)u.orangeTurns++;
     for(const key of ['orange','orange@1'])if(state.units[key]?.bloodChosen)revealBlood(state,key);
+    for(const key of ['apple','apple@1'])if(state.units[key]?.diamondChosen)revealDiamond(state,key);
     frame();
     return {state,frames,events};
   }
 
   const Spatial = {fields,pickField,terrain,coverHit,slideEnd,bounces,fighters,families,species,create,move,reach,statuses,preview,limit,resolve,bloom,rooted,rootBlocked,boundMove,
+    diamond,canDiamond,revealDiamond,
     speed,rottenCore,bloodDamage,bloodlust,bloodMoves,canBlood,revealBlood,physicalFactor,multiplier,typeAdvantage,strong,rate,ticks,body,walkTicks,walkFraction,radius,canDragon,canStand,canSuns,canCrowd,switchLocked,
     ultimateFruits,dragonLink,dragonPartners,needlePower,needleCount:needles.count,wallHit,sunRadius,minis,canDivide,canSwarm,spotGap,validSpot,splitHP,grapeFactor,grapeBonus,validateOrders:orders};
   if (typeof module !== 'undefined' && module.exports) module.exports = Spatial;
@@ -3267,14 +3327,37 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // Choose privately at lineup lock. A durable front line buys Orange the
   // five turns it needs, while quick ranged pressure can punish the change.
-  function pickBloodOrange(lineup,foes,difficulty,random=Math.random){
-    if(!lineup.includes('orange'))return false;
-    if(difficulty==='easy')return random()<.5;
+  function orangeChance(lineup,foes,difficulty){
+    if(!lineup.includes('orange'))return 0;
+    if(difficulty==='easy')return .5;
     const starters=lineup.length===7?3:2;
     const cover=lineup.filter(k=>['avocado','peach','blueberry','passionfruit'].includes(k)).length;
     const pressure=foes.filter(k=>['grape','strawberry','pineapple','lime'].includes(Spatial.species(k))).length;
-    const chance=.58+(lineup.indexOf('orange')<starters ? .12 : -.18)+Math.min(.22,cover*.11)-pressure*.08;
-    return random()<chance;
+    return .58+(lineup.indexOf('orange')<starters ? .12 : -.18)+Math.min(.22,cover*.11)-pressure*.08;
+  }
+  function pickBloodOrange(lineup,foes,difficulty,random=Math.random){
+    const chance=orangeChance(lineup,foes,difficulty);
+    return chance>0&&random()<chance;
+  }
+  function pickMutation(lineup,foes,difficulty,random=Math.random){
+    const team=lineup.map(Spatial.species);
+    const orange=orangeChance(team,foes,difficulty);
+    if(!team.includes('apple'))return orange>0&&random()<orange?'orange':null;
+    let apple=.5;
+    if(difficulty!=='easy'){
+      // A pinned target or a timely shield helps Apple land both Rushes.
+      // A short endgame also makes the three-turn limit less costly.
+      const cover=team.filter(k=>['avocado','peach','blueberry','passionfruit','kiwi'].includes(k)).length;
+      const starters=team.slice(0,team.length===7?3:2);
+      const matchup=foes.reduce((n,k)=>n+Spatial.multiplier('apple',k,0)-1,0);
+      apple=.56+Math.min(.2,cover*.1)+matchup*.32;
+      if(!starters.includes('apple'))apple+=.1;
+      else if(starters.includes('dragonfruit'))apple-=.25;
+    }
+    // Roll once for the stronger fit. Both choices use the same slot.
+    if(random()>=Math.min(.95,Math.max(apple,orange)))return null;
+    if(apple===orange)return random()<.5?'apple':'orange';
+    return apple>orange?'apple':'orange';
   }
   function pickUltimate(lineup, random = Math.random) {
     const choices = lineup.map(Spatial.species).filter(k => Spatial.ultimateFruits.includes(k));
@@ -3471,6 +3554,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const {units} = state;
     const unit = units[actor];
     const tactical=level!==levels.easy;
+    const lastTurn=unit.diamondTurns===1;
     const ventRisk=tactical&&hot(state,unit);
     const trapped=Spatial.rooted(unit);
     const fruit = Spatial.species(actor);
@@ -3510,7 +3594,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       (unit.hp < (hunted ? 80 : 42) || attacks.some(a => a.move.release && a.move.power >= 55));
     // Open doubles with one mover so players can read a route and lead a shot.
     const strafe = state.turn===1 && (state.draft7 || allies.length===2) && actor===allies[0];
-    const runner = fruit === 'orange';
+    const runner = fruit === 'orange' || unit.diamondTurns;
     const walk = random() < level.step + (exposed ? .13 : 0) + (runner ? .45 : 0) +
       (unit.haste ? .2 : 0) + (unit.dragon || hunted ? .2 : 0) || strafe;
     const threat = attacks.find(a => a.move.twin && units[a.key].sun);
@@ -3534,7 +3618,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           dest=avoidVent(state,unit,dest,Spatial.reach(state,actor,move));
         end=walkEnd(state,unit,dest);
       }
-      if(tactical&&move!=='guard'&&move!=='swarm'&&move!=='crowd'&&move!=='divide'&&hot(state,end))
+      if(!lastTurn&&tactical&&move!=='guard'&&move!=='swarm'&&move!=='crowd'&&move!=='divide'&&hot(state,end))
         value-=unit.hp<=24?75:30;
       const command = {actor, move, dest:point(dest), aim:point(aim)};
       if (target) command.target = target;
@@ -3615,6 +3699,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const remaining = foes.reduce((sum, key) => sum + units[key].hp, 0);
       for(const key of state.draft7?Spatial.dragonPartners(state,actor):[mateKey]){
         const partner=units[key];
+        // Shattering would knock out both members of the link.
+        if(partner.diamondChosen||partner.diamondTurns)continue;
         const taken=partner.bloodOrange?Spatial.bloodDamage:1;
         const drain=partner.bloodOrange?Spatial.bloodlust:0;
         const partnerLife = partner.hp - drain - (partner.burn ? Math.round(8*Spatial.dragonLink.taken*taken) : 0);
@@ -3708,7 +3794,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             for(const {key:foeKey,move:a} of attacks){
               if(a.rot||a.windup<move.windup&&a.kind==='teleport')continue;
               if(distance(units[foeKey],ally)>a.range+a.radius+Spatial.radius(ally))continue;
-              const incoming=a.power*Spatial.multiplier(foeKey,key,a)*(units[foeKey].dragon?2:1);
+              const src=units[foeKey];
+              const boost=src.dragon?2:src.diamondTurns?Spatial.physicalFactor(foeKey,src,a):1;
+              const incoming=a.power*Spatial.multiplier(foeKey,key,a)*boost;
               threat=Math.max(threat,incoming*(ally.barrier?.65:1)*(ally.dragon?.5:ally.linked?Spatial.dragonLink.taken:1));
             }
             if(!heal&&!threat)continue;
@@ -3807,6 +3895,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         continue;
       }
       if (move.kind === 'support') {
+        if(lastTurn)continue;
         let benefit = 0;
         for (const key of move.target === 'self' ? [actor] : allies) {
           const ally = units[key];
@@ -3816,6 +3905,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (move.purify) benefit += (ally.burn ? 8 : 0) + (ally.mark ? 10 : 0);
           if (move.effect === 'barrier' && !ally.barrier && !Spatial.rooted(ally)) benefit += 16;
           if (move.effect === 'power' && !ally.power) benefit += key === actor ? 19 : 13;
+          // Use the cooldown turn to set up a final boosted Rush against a tank.
+          if(move.effect==='power' && key===actor && !ally.power && ally.diamondTurns===2 &&
+              ally.cd[0]===1 && foes.some(k=>units[k].hp>Spatial.preview(state,actor,0,k)))benefit+=22;
           if (move.effect === 'haste' && !Spatial.rooted(ally)) {
             if (!ally.haste) benefit += Spatial.species(key) === 'orange' ? 17 : 11;
             if (ally.slow) benefit += 8;
@@ -3827,9 +3919,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
 
       const fraction = Spatial.walkFraction(state, actor, i, move.windup);
-      // Walk into casting range when a strafe would put even the nearest
-      // target outside the quake at release.
-      if(move.rootTurns && tactical && !interceptDest){
+      // Walk into casting range if a strafe would miss even the nearest foe.
+      if((move.rootTurns || unit.diamondTurns&&i===0) && tactical && !interceptDest){
         const range=move.range+move.radius+Spatial.radius(foe);
         if(distance(mix(unit,dest,fraction),foe)>range && distance(unit,foe)<=range+reach*fraction)
           dest=Spatial.boundMove(unit,unit,foe,reach);
@@ -3909,7 +4000,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           const hit=damage[key]=hitEstimate(i,key,at,hits[key],travel,offset,walked);
           const power=hit.amount+(victim.mark?hit.bonus:0)+(victim.bud?hit.bloom||0:0);
           if(tactical&&move.sticky){hit.amount*=.72;hit.at+=3}
-          if (move.contactHeal) value += Math.min(move.contactHeal, Spatial.fighters[actor].hp - unit.hp);
+          if (move.contactHeal&&!lastTurn) value += Math.min(move.contactHeal, Spatial.fighters[actor].hp - unit.hp);
           if (fruit === 'pear' && move.kind === 'dash' && !unit.barrier && !trapped) value += 13;
           if (move.breakBarrier && victim.barrier) value += 8;
           if(move.poison && !victim.poison) value+=10;
@@ -3946,7 +4037,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const end = mobile ? landing : dest;
         // Melee attacks give up distance. Centering a blast between two foes
         // trades certainty for the chance of catching both on its edges.
-        if (mobile && distance(unit, end) > 240) value -= 8;
+        if (mobile && !lastTurn && distance(unit, end) > 240) value -= 8;
         if (targets.length === 2) value -= 12;
         offer(i, dest, aim, value, damage, end);
         if(lane)offers.at(-1).command.sunAim=point(lane.sunAim);
@@ -3968,15 +4059,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
     }
-    if ((exposed||ventRisk) && !trapped && !unit.guardCd) offer('guard', unit, unit, (vulnerable ? 52 : 26) * danger(actor));
+    // Guard, Dodge and Power Up cannot save Apple from shattering.
+    if (!lastTurn && (exposed||ventRisk) && !trapped && !unit.guardCd) offer('guard', unit, unit, (vulnerable ? 52 : 26) * danger(actor));
     const canHit = offers.some(option => Object.keys(option.damage).length);
-    if (canDodge(unit) && (exposed || !canHit || ventRisk)) {
+    if (!lastTurn && canDodge(unit) && (exposed || !canHit || ventRisk)) {
       const reach = Spatial.reach(state, actor, 'dodge');
       const dest = intercept('dodge',reach) ||
         (canHit ? step(state, unit, foe, mate, reach, true, random) : Spatial.limit(unit, foe, reach));
       offer('dodge', dest, dest, beam || vulnerable ? 56 : 29);
     }
-    if (!trapped && !unit.mini && !leading && crowd?.key!==actor && state.turn > 1 && !Spatial.switchLocked(state, side)) {
+    if (!unit.diamondTurns && !trapped && !unit.mini && !leading && crowd?.key!==actor && state.turn > 1 && !Spatial.switchLocked(state, side)) {
       for (const target of state.teams[side].bench) {
         if (units[target].hp < 45) continue;
         const value = 30 * (danger(actor) - danger(target)) + (exposed ? 23 : 0) + (unit.weak ? 7 : 0);
@@ -3998,10 +4090,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function plan(state, side = 1, difficulty = 'normal', random = Math.random) {
     if (state.winner !== null) return [];
     // Forward simulations must not benefit from the other lineup's secret.
-    for(const key of ['orange','orange@1']){
+    for(const key of ['orange','orange@1','apple','apple@1']){
       const u=state.units[key];
-      if(u?.bloodChosen&&!state.teams[side].active.includes(key)&&!state.teams[side].bench.includes(key)){
-        state={...state,units:{...state.units,[key]:{...u,bloodChosen:false}}};
+      if((u?.bloodChosen||u?.diamondChosen)&&!state.teams[side].active.includes(key)&&!state.teams[side].bench.includes(key)){
+        const masked={...u};
+        delete masked.bloodChosen;
+        delete masked.diamondChosen;
+        state={...state,units:{...state.units,[key]:masked}};
       }
     }
     if (difficulty === 'extra') return search(state,side,random);
@@ -4047,6 +4142,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const {command,end} of actions){
       if(['divide','swarm','crowd','swap'].includes(command.move))continue;
       const u=state.units[command.actor],gap=distance(end,state.units[key]);
+      if(u.diamondTurns===1)continue;
       if(covered(state,state.units[key],end,5))continue;
       const hits=Math.min(2,Spatial.needleCount*(Spatial.radius(u)+5)/(Math.PI*Math.max(1,gap)));
       const barrier=u.solarBarrier || u.blossomBarrier ? .5 : u.barrier ? .65 : 1;
@@ -4179,7 +4275,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
             if(Spatial.species(self.command.actor)!=='peach')continue;
             const key=partner.command.actor,ally=state.units[key];
             if(distance(self.end,partner.end)<=340){
-              if(!ally.shattered)score+=Math.min(10,Spatial.fighters[key].hp-ally.hp);
+              if(!ally.shattered&&ally.diamondTurns!==1)score+=Math.min(10,Spatial.fighters[key].hp-ally.hp);
               // Sweet Aroma heals Peach only once, even with two allies nearby.
               if(!healedPeach){
                 const actor=self.command.actor;
@@ -4248,7 +4344,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }
           if(bud&&damage>0&&damage<hp)score+=7;
           if (marked && damage > 0 && damage < hp) score += 6;
-          score += Math.min(hp, damage);
+          // On Apple's final turn a nonlethal hit cannot weaken its next turn.
+          const expiring=state.units[key].diamondTurns===1 && damage<hp;
+          score += Math.min(hp, damage)*(expiring?.2:1);
           if(enemyCrowd?.pear===key && damage>0){
             // Removing the summoner also removes the third set of orders.
             score+=damage>=hp?18*enemyCrowd.turns:Math.min(10,damage*.2);
@@ -4334,7 +4432,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for(const key of [...team.active,...team.bench]){
       if(!key)continue;
       const u=units[key];
-      value+=u.hp+(u.mini?16:22);
+      // Healthy armor matters less when Apple has just one action left.
+      value+=(u.diamondTurns===1?Math.min(u.hp,45):u.hp)+(u.mini?16:22);
       if(Spatial.canStand(state,key))value+=40;
       if(u.charged)value+=u.sun?59:35;
       if(!team.active.includes(key))continue;
@@ -4427,8 +4526,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return ranked();
   }
 
-  if (node) module.exports = {plan,pickUltimate,pickBloodOrange};
-  else globalThis.Tactics = {plan,pickUltimate,pickBloodOrange};
+  if (node) module.exports = {plan,pickUltimate,pickBloodOrange,pickMutation};
+  else globalThis.Tactics = {plan,pickUltimate,pickBloodOrange,pickMutation};
 })();
 
 </script>
@@ -4855,9 +4954,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     S.validateOrders(state,side,clean);
     return clean;
   }
-  function create(random=Math.random,size=5,selection,competitive=false){
+  function create(random=Math.random,size=5,selection,competitive=false,mutations=true){
     if(size!==5&&size!==7)throw Error('Unsupported draft format.');
     if(typeof competitive!=='boolean')throw Error('Invalid competitive setting.');
+    if(typeof mutations!=='boolean')throw Error('Invalid Mutations setting.');
     // Without a host pool, series use every field. Single games retain
     // the original Orchard default and random stream.
     let pool;
@@ -4871,8 +4971,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // round keeps increasing across series so late packets cannot be reused.
     let revision=0,round=1,draft,phase,field,series=null;
     let pending,teams,state,last;
-    const activated=new Set();
+    const activated=new Set(),mutated=new Set();
     function begin(){
+      mutated.clear();
       if(competitive){
         if(!series||series.champion!==null)series=Draft.series(pool);
         else series.game++;
@@ -4892,7 +4993,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const crowns=()=>[draft.crown(0),draft.crown(1)];
     function view(side){
       requireSide(side);
-      return structuredClone({revision,round,phase,...(size===7?{size}:{}),first:draft.order[0],picks:draft.picks,
+      return structuredClone({revision,round,phase,mutations,...(size===7?{size}:{}),first:draft.order[0],picks:draft.picks,
         ...(series?{series,bans:draft.bans}:{}),...(phase==='ban'?{banTurn:draft.banTurn}:{}),
         ...(pool?{field,pool}:{}),crowns:crowns(),locked:pending.map(Boolean),teams,state,last});
     }
@@ -4910,6 +5011,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
         if(draft.done)phase='lineup';
       }else if(phase==='lineup'&&action.type==='lineup'){
+        if('bloodOrange' in action||'blackDiamond' in action)throw Error('Mutation choices must stay private.');
         const order=action.order;
         if(!Array.isArray(order)||order.length!==size||!draft.team(side).every(k=>order.includes(k))){
           throw Error('Choose an order for all '+size+' drafted fruits.');
@@ -4917,7 +5019,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const pair=pending.slice();
         pair[side]=order.slice();
         if(pair[1-side]){
-          state=S.create(pair[0],pair[1],crowns(),{draft7:size===7,field});
+          state=S.create(pair[0],pair[1],crowns(),{draft7:size===7,field,mutations});
           teams=pair;
           pending=[null,null];
           phase='battle';
@@ -4952,13 +5054,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     // Only the peer protocol calls this, after verifying the private lineup
     // choice. It is never a move or a player-submitted match action.
-    function activateBlood(side){
+    function activateMutation(side,key){
       requireSide(side);
-      if(phase!=='battle'||pending.some(Boolean)||!state.teams[side].active.includes('orange')||
-        !S.revealBlood(state,'orange'))throw Error('Blood Orange is unavailable.');
+      if(!mutations||mutated.has(side)||phase!=='battle'||pending.some(Boolean)||
+        !state.teams[side].active.includes(key)||
+        !(key==='orange'?S.revealBlood(state,key):key==='apple'&&S.revealDiamond(state,key))){
+        throw Error('That Mutation is unavailable.');
+      }
+      mutated.add(side);
       revision++;
     }
-    return {view,act,activateBlood};
+    return {view,act,activateMutation};
   }
   if(typeof module!=='undefined')module.exports={create};
   else globalThis.FruitMatch={create};
@@ -4973,7 +5079,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const Match=globalThis.FruitMatch || require('./match.js');
   const S=globalThis.Spatial || require('./spatial.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v24';
+  const opening='coin-v25';
+  // Both peers always open simultaneous choices in the same order, even
+  // when the fruits belong to different teams. No draft allows repeats.
+  const forms=[
+    {key:'orange',choice:'bloodOrange',name:'Blood Orange',canReveal:S.canBlood},
+    {key:'apple',choice:'blackDiamond',name:'Black Diamond Apple',canReveal:S.canDiamond}
+  ];
   const publicChoice=type=>type==='pick'||type==='ban';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -4982,11 +5094,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const bytes=new TextEncoder().encode(JSON.stringify(['Fruit Blitz 1',side,step,action,nonce]));
     return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
   }
-  function create({side,size=5,competitive=false,pool=competitive?Object.keys(S.fields):['orchard'],send,onView,onError}){
+  function create({side,size=5,competitive=false,mutations=true,pool=competitive?Object.keys(S.fields):['orchard'],send,onView,onError}){
     const other=1-side;
-    const setup=side===0?{type:opening,size,pool:structuredClone(pool),competitive}:{type:opening};
+    const setup=side===0?{type:opening,size,pool:structuredClone(pool),competitive,mutations}:{type:opening};
     let match=null,step='coin',remote=null,local=null,sent=false,closed=false;
-    let orange=null,awaitingOrange=false;
+    const seals=new Map();
+    let awaiting=null;
     let queue=Promise.resolve(),rolls=[];
     function schedule(fn){
       queue=queue.then(()=>closed?undefined:fn()).catch(error=>{
@@ -5003,30 +5116,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const view=match.view(side);
       const index=view.phase==='ban'?view.bans.filter(Boolean).length:view.picks.length;
       step=[view.round,view.phase,view.state?.turn||0,index].join('/');
-      if(orange&&view.round!==orange.round)orange=null;
-      if(orange&&view.phase==='battle'&&S.canBlood(view.state,'orange')){
-        // Shared drafts allow a single Orange. Hold the new turn until the
-        // owner opens the lineup choice, including when it was declined.
-        if(orange.owner!==side){awaitingOrange=true;return}
-        const {enabled,nonce}=orange;
-        send({type:'orange',step,enabled,nonce});
-        orange=null;
-        if(enabled){match.activateBlood(side);return update()}
+      if(view.phase==='ban'||view.phase==='draft')seals.clear();
+      if(view.phase==='battle'&&seals.size)for(const form of forms){
+        const {key}=form,seal=seals.get(key);
+        if(!seal||!form.canReveal(view.state,key))continue;
+        // Hold the turn until both peers know which form is on the field.
+        if(seal.owner!==side){awaiting=form;return}
+        const {enabled,nonce}=seal;
+        send({type:key,step,enabled,nonce});
+        seals.delete(key);
+        if(enabled){match.activateMutation(side,key);return update()}
       }
       if(remote)view.locked[other]=true;
       onView(view);
     }
-    async function sealLineup({round,type,order,bloodOrange=false}){
-      if(!Array.isArray(order)||typeof bloodOrange!=='boolean'||bloodOrange&&!order.includes('orange')){
-        throw Error('Invalid Blood Orange selection.');
-      }
+    async function sealLineup(action){
+      const {round,type,order}=action;
+      if(!Array.isArray(order))throw Error('Invalid lineup.');
+      if(forms.filter(f=>action[f.choice]).length>1)throw Error('Choose at most one Mutation.');
       const lineup={round,type,order};
-      if(order.includes('orange')){
-        // A separate salt keeps this choice private after the ordinary
-        // lineup reveal, when both rosters and lineup nonces are public.
+      for(const {key,choice,name} of forms){
+        const enabled=action[choice]===undefined?false:action[choice];
+        if(typeof enabled!=='boolean'||enabled&&(!mutations||!order.includes(key))){
+          throw Error('Invalid '+name+' selection.');
+        }
+        if(!mutations||!order.includes(key))continue;
+        // One independent seal per eligible fruit, whether selected or not.
+        // Opening one choice must not open the other fruit's choice early.
         const nonce=freshNonce();
-        lineup.orangeSeal=await digest(side,'orange/'+round,bloodOrange,nonce);
-        orange={round,owner:side,enabled:bloodOrange,nonce};
+        lineup[key+'Seal']=await digest(side,key+'/'+round,enabled,nonce);
+        seals.set(key,{owner:side,enabled,nonce});
       }
       return lineup;
     }
@@ -5050,14 +5169,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     async function accept(msg){
       if(!msg||msg.step!==step)throw Error('These games are out of sync. Start a fresh invite.');
-      if(awaitingOrange){
-        if(msg.type!=='orange'||typeof msg.enabled!=='boolean'||!validHex(msg.nonce)||
-          await digest(other,'orange/'+orange.round,msg.enabled,msg.nonce)!==orange.hash){
-          throw Error('Your friend’s Blood Orange choice could not be verified.');
+      if(awaiting){
+        const {key,name}=awaiting;
+        const {hash,round}=seals.get(key);
+        if(msg.type!==key||typeof msg.enabled!=='boolean'||!validHex(msg.nonce)||
+          await digest(other,key+'/'+round,msg.enabled,msg.nonce)!==hash){
+          throw Error('Your friend’s '+name+' choice could not be verified.');
         }
         if(closed)return;
-        awaitingOrange=false;orange=null;
-        if(msg.enabled)match.activateBlood(other);
+        awaiting=null;seals.delete(key);
+        if(msg.enabled)match.activateMutation(other,key);
         update();
         return;
       }
@@ -5091,15 +5212,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(host.size!==5&&host.size!==7)throw Error('Unsupported draft format.');
         if(!Array.isArray(host.pool))throw Error('Invalid battlefield pool.');
         if(typeof host.competitive!=='boolean')throw Error('Invalid competitive setting.');
-        match=Match.create(random,host.size,host.pool,host.competitive);
+        if(typeof host.mutations!=='boolean')throw Error('Invalid Mutations setting.');
+        mutations=host.mutations;
+        match=Match.create(random,host.size,host.pool,host.competitive,mutations);
       }else{
         if(msg.action?.type==='lineup'){
-          const {round,order,orangeSeal}=msg.action;
-          if(!Array.isArray(order)||'bloodOrange' in msg.action||
-            (order.includes('orange')?!validHex(orangeSeal):orangeSeal!==undefined)){
-            throw Error('Invalid Blood Orange commitment.');
+          const {order}=msg.action;
+          for(const {key,choice,name} of forms){
+            const hash=msg.action[key+'Seal'];
+            if(!Array.isArray(order)||choice in msg.action||
+              (mutations&&order.includes(key)?!validHex(hash):hash!==undefined)){
+              throw Error('Invalid '+name+' commitment.');
+            }
+            if(hash)seals.set(key,{owner:other,hash,round:msg.action.round});
           }
-          if(orangeSeal)orange={round,owner:other,hash:orangeSeal};
         }
         match.act(other,msg.action);
       }
@@ -5112,14 +5238,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       submit(action){
         const choice=structuredClone(action);
         return schedule(()=>{
-          if(awaitingOrange)throw Error('Waiting for the new turn.');
+          if(awaiting)throw Error('Waiting for the new turn.');
           if(!publicChoice(choice.type))return commit(choice);
           match.act(side,choice);
           send({type:choice.type,step,action:choice});
           update();
         });
       },
-      close(){closed=true;local=remote=orange=null}
+      close(){closed=true;local=remote=awaiting=null;seals.clear()}
     };
   }
   if(typeof module!=='undefined')module.exports={create};
@@ -5563,6 +5689,7 @@ const Art=(()=>{
     divide:'<circle cx="12" cy="5" r="3.3"/><circle cx="5" cy="17" r="3.3"/><circle cx="19" cy="17" r="3.3"/><path d="M12 9v4m-4 2 4-2 4 2"/>',
     crack:'<path d="m10 2-7 5-1 9 7 6 1-7-4-4 5-3zM15 2l-1 7-4 3 4 3-1 7 9-6-1-9Z"/>',
     ultimate:'<path fill="currentColor" stroke="none" d="m2 5 5.5 5L12 2l4.5 8L22 5l-2 12H4Zm2.5 14h15v3h-15Z"/>',
+    diamond:'<path fill="currentColor" stroke="none" d="M1 9 6 3H18L23 9 12 22Z"/><path d="M2 9H22M6 3.5 9 9 12 4 15 9 18 3.5M9 9 12 21 15 9" stroke="#4d236a" stroke-width="1.25"/>',
     mutation:'<path fill="currentColor" stroke="none" d="M12 1C10 5 4 10 4 14a8 8 0 1 0 16 0C20 10 14 5 12 1Z"/><path d="M8 14q0 3 3 4" stroke="#fff8de" stroke-width="2"/>',
     suns:'<g fill="currentColor" stroke="none"><path d="m9 0 1.9 4.4 4.5-1.8-1.8 4.5L18 9l-4.4 1.9 1.8 4.5-4.5-1.8L9 18l-1.9-4.4-4.5 1.8 1.8-4.5L0 9l4.4-1.9-1.8-4.5 4.5 1.8Z"/><circle cx="18" cy="18" r="3.7"/></g><path d="M18 12v2m0 8v1m-6-5h2m8 0h1" stroke-width="1.6"/>',
     play:'<path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/>',
@@ -5663,6 +5790,7 @@ globalThis.Fruits = (() => {
 
   // Keep Orange's silhouette so its original reach and footprint read correctly.
   shapes.bloodorange=[32,46,0xa31319,0x2a1421,0x291321,0xf24710,4,shapes.orange[7]];
+  shapes.diamondapple=[33,46,0x18112a,0x311956,0x24103e,0xe6caff,6,shapes.apple[7]];
   const material = new T.MeshLambertMaterial({vertexColors: true, flatShading: true, side:T.DoubleSide});
   const cache = new Map();
   const pigments = new Map();
@@ -5751,7 +5879,9 @@ globalThis.Fruits = (() => {
 
   function skin(b, key, color, profile) {
     const n = key==='watermelon' ? 40 : 24;
-    const peel = key==='apple'||key==='bloodorange' ? [] : null;
+    const diamond=key==='diamondapple';
+    const peel = key==='apple'||key==='bloodorange'||diamond ? [] : null;
+    const facets=[0x120e20,0x1b132e,0x2d1c4a,0x161224,0x3f2466,0x201739,0x513880];
     let previous;
     for (let i=0;i<profile.length;i+=2) {
       const row = [];
@@ -5760,10 +5890,11 @@ globalThis.Fruits = (() => {
         let y = profile[i], r = profile[i+1];
         let u = a;
         if(key==='peach')r-=Math.pow(Math.abs(cos(a)),30)*Math.max(0,y-12)*.17;
-        if (key==='apple') {
+        if (key==='apple'||diamond) {
           const lobe = cos(5*a)*min(1,r/10);
           r += lobe*.85;
           y += lobe*y*.066;
+          if(diamond&&i%4===2)u-=PI/n;
         }
         if (key==='watermelon') u += .052*sin(y*.29+j*.4);
         const bend=key==='mango' ? (y>0?-1:1)*13*(y/36)**2 : 0;
@@ -5773,6 +5904,14 @@ globalThis.Fruits = (() => {
         for (let j=0;j<n;j++) {
           const k = (j+1)%n;
           let c = color;
+          if(diamond){
+            // Offset successive rows to give the peel interlocking triangular cuts.
+            const m=(i*5+j*3+13)%facets.length;
+            const glint=i>=14&&(j+i)%8===2;
+            b.tri(glint?0xc9adff:facets[m],previous[j],previous[k],row[k]);
+            b.tri(glint?0x7253b9:facets[(m+3)%facets.length],previous[j],row[k],row[j]);
+            continue;
+          }
           if(key==='bloodorange'){
             const a=(j+.5)*tau/n;
             const blot=sin(5*a+i*.51)+sin(3*a-i*.28)+cos(9*a+i*1.63)*.67;
@@ -5800,6 +5939,7 @@ globalThis.Fruits = (() => {
       if(peel)peel.push(row);
     }
     if(key==='bloodorange')bloodRind(b,peel);
+    else if(diamond)diamondRind(b,peel);
     else if(peel)appleCracks(b,peel);
   }
 
@@ -5838,6 +5978,45 @@ globalThis.Fruits = (() => {
       side([[8,5,.3],[9,4,.14],[10.4,3,0]]);
     }
     split([[12,9,.53],[11.3,8,.42],[12.4,7,.33],[11.5,6,.35],[12.8,5,.25],[12,4,0]]);
+  }
+
+  function diamondRind(body,peel){
+    const light=new Joint(body,'rindLight');
+    // Each fracture follows the edges of the cut, with a hot center.
+    function seam(path){
+      for(const [w,color] of [[.23,0x9829ff],[.078,0xfce6ff]]){
+        let prev;
+        for(let i=1;i<path.length;i++)for(let j=prev?1:0;j<=5;j++){
+          const [x,y,d]=V(path[i-1]).lerp(V(path[i]),j/5).toArray();
+          const edge=[-1,1].map(s=>peelPoint(peel,x+s*w*d,y,1.035-w*.07));
+          if(prev)light.quad(color,prev[0],prev[1],edge[1],edge[0]);
+          prev=edge;
+        }
+      }
+    }
+    for(const s of [-1,1]){
+      seam([[4*s,9,1.3],[3*s,7,1],[4*s,6,.9],[3*s,5,.8],[3*s,4,.9],[2*s,3,.6],[2*s,2,0]]);
+      seam([[3*s,4,.72],[4*s,3,0]]);
+      seam([[7*s,8,1],[6*s,6,.85],[7*s,5,.7],[6*s,4,.72],[6*s,2,0]]);
+      seam([[10*s,9,1.1],[10*s,7,.8],[9*s,6,.9],[10*s,5,.7],[10*s,3,0]]);
+    }
+    seam([[12,7,0],[12,6,1.6],[11.4,5,.7],[12,4,1.5],[12,2,0]]);
+  }
+
+  // A six-sided amethyst crystal, cut to a point at both ends.
+  function crystal(b,start,end,r){
+    const axis=V(end).sub(V(start)).normalize();
+    const x=axis.clone().cross(V(abs(axis.z)<.92?[0,0,1]:[0,1,0])).normalize();
+    const y=axis.clone().cross(x);
+    const center=V(start).lerp(V(end),.58);
+    const point=a=>center.clone().addScaledVector(x,r*cos(a)).addScaledVector(y,r*sin(a)).toArray();
+    const base=[0x281041,0x5815a1,0x9f52ee,0x5420a5,0x451278,0x32165c];
+    const tip=[0x7743e2,0xda9cff,0xf6eaff,0xa460ff,0x7336ca,0x5922a0];
+    for(let i=0;i<6;i++){
+      const a=point(i*PI/3),c=point((i+1)*PI/3);
+      b.tri(tip[i],end,a,c);
+      b.tri(base[i],start,c,a);
+    }
   }
 
   // The scorched shell curls up along the edges of the bright citrus seams.
@@ -6055,6 +6234,25 @@ globalThis.Fruits = (() => {
         shine(-.91,19,5,0xff8b78);
         shine(-1.05,11,1.9,0xffc08c);
         break;
+      case 'diamondapple':{
+        top.rod(0x331942,[0,23,0],[6,43,1],4.1,3);
+        // A folded crystal leaf with a bright central vein.
+        const base=[5,36,3],ridge=[-10,43,9],tip=[-26,48,1],crest=[-8,52,-1],edge=[-14,34,-1];
+        top.tri(0xf3cbff,base,ridge,crest);
+        top.tri(0xa36efb,crest,ridge,tip);
+        top.tri(0x6e36ca,tip,ridge,edge);
+        top.tri(0x432881,ridge,base,edge);
+        top.tri(0x8352d6,base,crest,tip);
+        top.tri(0x56218d,base,tip,edge);
+        top.rod(0xe7fcff,base,ridge,.7,1.2);
+        top.rod(0xe7fcff,ridge,tip,1.2,.1);
+        for(const s of [-1,1]){
+          crystal(b,[s*18,14,-5],[s*31,39,-13],7);
+          crystal(b,[s*22,10,-5],[s*40,26,-13],6);
+          crystal(b,[s*16,4,-15],[s*25,15,-36],6.5);
+        }
+        break;
+      }
       case 'pineapple':
         for (let row=0;row<5;row++) {
           const y=-24+row*10;
@@ -6289,7 +6487,47 @@ globalThis.Fruits = (() => {
     }
   }
 
+  function diamondFace(b){
+    const dark=0x0e0817;
+    const closed=new Joint(b,'dazed');
+    const light=b.getObjectByName('rindLight');
+    for(const s of [-1,1]){
+      // Slanted lenses and cut pupils, inset under an obsidian brow.
+      const eye=new Joint(b,'eye'+s,s*11.7,3.1,27.3);
+      eye.rotation.set(-.13,s*.39,0);
+      const core=new Joint(eye,'coreEye'+s);
+      function lens(group,color,w,z){
+        const p=(x,y,h=0)=>[s*x*w,y*w,z+h];
+        const a=p(-10,-.9),c=p(11,8,-.8),d=p(7,-4),e=p(-4,-6);
+        group.quad(color,a,c,d,e);
+      }
+      lens(eye,dark,1.3,3);
+      lens(core,0xae49ff,1.05,3.8);
+      lens(core,0x90ffff,.86,4.5);
+      lens(core,0xe4ffff,.72,4.8);
+      core.quad(dark,[0,3,5],[2.2,-.3,5],[0,-4,5],[-2.2,-.3,5]);
+      const halo=new Joint(core,'eyeGlow'+s,0,0,7);
+      const rim=a=>[15*cos(a),11*sin(a)+s*6*cos(a),0];
+      for(let i=0;i<16;i++){
+        halo.vertex(0x43cbff,0,0,0);
+        halo.vertex(0,...rim(i*tau/16));
+        halo.vertex(0,...rim((i+1)*tau/16));
+      }
+      for(const d of [-1,1])closed.rod(dark,[s*7,3-4*d,32],[s*16,3+4*d,27],2);
+      const brow=[0,1,33],edge=[s*26,15,21],ridge=[s*10,11.8,32];
+      b.tri(dark,brow,edge,ridge);
+      b.tri(0x59359b,ridge,edge,[s*12,19,26]);
+      light.tri(0xd99bff,ridge,edge,[s*12,13.8,31.8]);
+      // The core is a single large, exposed diamond set in the forehead.
+      light.tri(0x9e42ff,[0,24,27],[s*6,16,30],[0,5,34]);
+      light.tri(s<0?0xf9eeff:0xc292ff,[0,21,29],[s*4,16,32],[0,8,34]);
+      b.tri(dark,[s*13,-7,29.5],[0,-10,31],[0,-16,27.9]);
+      b.tri(0xedceff,[s*11,-8,30],[s*5,-10,31],[s*7,-14,29]);
+    }
+  }
+
   function face(key, b, y, profile) {
+    if(key==='diamondapple')return diamondFace(b);
     if(key==='bloodorange')return bloodFace(b,profile);
     const r = radius(profile,y);
     const compact = key==='avocado';
@@ -6376,7 +6614,7 @@ globalThis.Fruits = (() => {
   function limbs(root,b,key,s,config) {
     const [r,,skin,hand,boot,cuff] = config;
     const heavy=key==='watermelon'||key==='coconut'||key==='pear';
-    const boxer=key==='apple';
+    const boxer=key==='apple'||key==='diamondapple';
     const finger=boxer?11.6:heavy?11:9.1;
     const arm = new Joint(b,'arm'+s,s*(r-6),-4,5);
     arm.rod(skin,[0,0,0],[0,-15,0],7.2,6);
@@ -6391,6 +6629,16 @@ globalThis.Fruits = (() => {
     fore.oval(hand,0,-18,0,finger,finger*1.07,finger);
     fore.oval(hand,-s*finger*.72,-15.4,finger*.49,finger*.52,finger*.7,finger*.55);
     if(key==='bloodorange')talons(fore,s);
+    else if(key==='diamondapple'){
+      for(let i=-1;i<=1;i++)crystal(fore,[i*4,-18,-3],[i*9,-31,-15+abs(i)*3],5.5);
+      const wrist=[0,-11,-8],knuckle=[0,-25,-11],ridge=[0,-17,-13];
+      for(const side of [-1,1]){
+        const corner=[side*10,-17,-7];
+        fore.tri(side===s?0x5a3996:0x8249ce,wrist,ridge,corner);
+        fore.tri(side===s?0x32174a:0x472878,knuckle,ridge,corner);
+        fore.rod(0xc985ff,knuckle,corner,1.2,.65);
+      }
+    }
     else if (boxer) {
       fore.oval(0xff5f49,0,-23,-8,6,4,3,.36);
       fore.oval(0xffbea3,-2,-24,-9.7,2.7,1.8,1.7);
@@ -6679,10 +6927,10 @@ globalThis.Fruits = (() => {
       drop.oval(0xffc49a,-1,1.3,3.8,1,1.6,.45);
     }
     root.bake();
-    if(key==='apple'||key==='bloodorange'){
+    if(key==='apple'||key==='bloodorange'||key==='diamondapple'){
       const light=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
       const glow=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.44,depthWrite:false,blending:T.AdditiveBlending});
-      if(key==='bloodorange')root.getObjectByName('rindLight').children[0].material=light;
+      if(key!=='apple')root.getObjectByName('rindLight').children[0].material=light;
       for(const s of [-1,1]){
         root.getObjectByName('coreEye'+s).children.find(c=>c.isMesh).material=light;
         const halo=root.getObjectByName('eyeGlow'+s).children[0];
@@ -6778,6 +7026,7 @@ globalThis.Fruits = (() => {
           fore.rotation.z+=s*.22;
           fore.rotation.x-=.14+.2*charge;
         }
+        if(key==='diamondapple')arm.rotation.z+=s*.19;
         const lift=max(0,s*cos(step))*walk;
         const hip=-.66*s*stride-.41*lift+(lead?-.81:1.07)*dash-.39*guard-.38*charge-.8*dodge-.97*ko;
         const knee=.84*lift+.84*guard+.8*charge+.8*dodge+.56*dash;
@@ -7821,6 +8070,7 @@ globalThis.Attacks = (() => {
     sunlight: palette(0xcc4a00,0xff7600,0xffc308,0xfffab1),
     citrus: palette(0xb64512,0xff860a,0xffd917,0xffff99),
     crimson: palette(0x550323,0xca032c,0xff3924,0xffcea2),
+    diamond: palette(0x280948,0x8233d8,0xdf91ff,0xaaffff),
     berry: palette(0x143d93,0x2583ec,0x39baff,0xbaffff),
     vine: palette(0x115640,0x1eac47,0x8dd224,0xe7ff6a),
     passion: palette(0x45144b,0x8431aa,0xd676ff,0xffecff),
@@ -8715,14 +8965,37 @@ globalThis.Attacks = (() => {
     // The transformation occurs between turns so its clock is independent
     // of replay speed, pauses and the fixed combat tick counter.
     function awaken(u,f){
-      const o=at(u,6),p=colors.crimson,fall=1-f;
+      const o=at(u,6),p=u.diamondTurns?colors.diamond:colors.crimson,fall=1-f;
       ring(o,40+75*(1-fall**3),13*fall,p[1],.87*fall);
       ring(o,34+63*(1-fall**3),5*fall,p[3],.95*fall);
       for(let i=0;i<16;i++){
         const a=i*TAU/16+.79*f;
         const q=polar(o,a,31+f*(45+noise(i)*35),22*fall+pulse(f)*(70+68*noise(i+1)));
-        if(i%3)droplet(q,8*fall);
+        if(i%3&&u.diamondTurns)lathe(up(q,-18*fall),up(q,24*fall),[0,0,.57,9*fall,1,0],p,5,a);
+        else if(i%3)droplet(q,8*fall);
         else spark(q,14*pulse(f),p[3]);
+      }
+    }
+    function diamondTrail(u,key,frames){
+      const p=colors.diamond;
+      let head=at(u,4);
+      for(let i=min(floor(t),frames.length-1);i>=0&&t-i<14;i--){
+        const past=frames[i].units[key];
+        if(!past?.diamondTurns)break;
+        const dx=head[0]-past.x,dy=head[1]-past.y,step=hypot(dx,dy);
+        if(step>=75)break;
+        if(step<.1)continue;
+        const d=unit(dx,dy),tail=at(past,4),fade=1-(t-i)/14;
+        for(const sign of [-1,1]){
+          const edge=sign*22*fade;
+          mist.quad(head,tail,along(tail,d,0,edge),along(head,d,0,edge),p[0],fade,p[2],.67*fade);
+        }
+        if(!quiet){
+          const q=along(tail,d,0,(i%2?1:-1)*(8+noise(i)*18),25*pulse(fade));
+          lathe(q,along(q,d,-24*fade,0,32*fade),[0,0,.42,8*fade,1,0],p,5,i);
+          if(i%3===0)spark(up(q,28*fade),10*fade,p[3]);
+        }
+        head=tail;
       }
     }
     function bloodTrail(u,key,frames){
@@ -9141,6 +9414,17 @@ globalThis.Attacks = (() => {
         return;
       }
       if(age>=22 || age < -13)return;
+      if(e.effect==='Black Diamond'){
+        if(age>=0&&age<17&&!quiet){
+          const f=age/17,o=at(e,44),p=colors.diamond;
+          spark(o,42*pulse(f),p[3]);
+          for(let i=0;i<22;i++){
+            const a=i*TAU/22,q=polar(o,a,(62+noise(i)*55)*f,75*noise(i+1)*pulse(f)-32*f);
+            lathe(q,polar(q,a,34*(1-f),18*(1-f)),[0,0,.57,9*(1-f),1,0],p,5,a+f*6);
+          }
+        }
+        return;
+      }
       if(e.kind==='transfusion'&&age>=0)return transfusion(e,age,units);
       if(e.kind==='blast'&&e.bloodMoon){
         if(age>=0)moonBurst(e,age);
@@ -9191,7 +9475,7 @@ globalThis.Attacks = (() => {
         sunFlash(e,age);
         return;
       }
-      const p=units[e.actor]?.bloodOrange?colors.crimson:tint(e);
+      const p=units[e.actor]?.bloodOrange?colors.crimson:units[e.actor]?.diamondTurns?colors.diamond:tint(e);
       if(e.kind==='bud'||e.kind==='bloom'||e.kind==='ward'||e.kind==='wardBreak')return bloomEvent(e,age,units);
       if(e.kind==='bounce'||e.kind==='gate'){
         if(age>=0&&age<8)spark(at(e,38),32*(1-age/8),colors.sunlight[3]);
@@ -9309,7 +9593,7 @@ globalThis.Attacks = (() => {
       }
     }
     function shot(s,units,events) {
-      const p=tint(s),d=unit(s.dx,s.dy);
+      const p=units[s.actor]?.diamondTurns?colors.diamond:tint(s),d=unit(s.dx,s.dy);
       const dragon=!!units[s.actor]?.dragon;
       const travel=t>=Spatial.ticks&&s.move!=='needles'?0:(t-floor(t))*hypot(s.vx,s.vy)/Spatial.rate;
       const distance=min(s.range,s.distance+travel);
@@ -9410,12 +9694,17 @@ globalThis.Attacks = (() => {
       for(const key in units){
         const u=units[key];
         if(!frames)continue;
-        if(u.rotten && u.hp && frames)coreTrail(u,key,frames);
+        if(u.diamondTurns&&u.hp)diamondTrail(u,key,frames);
+        else if(u.rotten&&u.hp)coreTrail(u,key,frames);
         if(u.bloodOrange&&u.hp)bloodTrail(u,key,frames);
         aura(u,key,events);
       }
       for(const s of shots)shot(s,units,events);
-      for(const e of events)event(e,units);
+      for(const e of events){
+        // The shatter supplies its own burst in place of the normal KO sparks.
+        if(e.kind==='ko'&&e.actor===e.target&&events.some(hit=>hit.effect==='Black Diamond'&&hit.actor===e.actor&&hit.tick===e.tick))continue;
+        event(e,units);
+      }
       flush();
     }
     return {render,clear:flush,awaken};
@@ -9659,17 +9948,20 @@ const Court = (()=>{
     faces[key]=renderer.domElement.toDataURL('image/png');
     addFighter(key,fruit);
   }
-  const blood=Fruits.create('bloodorange');
-  tiny.add(blood);renderer.render(tiny,lens);
-  faces.bloodorange=renderer.domElement.toDataURL('image/png');
-  scene.add(blood);blood.visible=false;
-  const bloodModels={orange:blood},bloodStart=new Map();
-  function bloodModel(key){
-    if(!bloodModels[key]){
-      bloodModels[key]=Fruits.create('bloodorange');
-      scene.add(bloodModels[key]);
+  const mutations={orange:'bloodorange',apple:'diamondapple'};
+  const mutationModels={},mutationStart=new Map();
+  function mutationModel(key){
+    if(!mutationModels[key]){
+      mutationModels[key]=Fruits.create(mutations[Spatial.species(key)]);
+      scene.add(mutationModels[key]);
     }
-    return bloodModels[key];
+    return mutationModels[key];
+  }
+  for(const [key,id] of Object.entries(mutations)){
+    const fruit=mutationModel(key);
+    tiny.add(fruit);renderer.render(tiny,lens);
+    faces[id]=renderer.domElement.toDataURL('image/png');
+    scene.add(fruit);fruit.visible=false;
   }
   // Keep the same unit and base when changing form. Both portraits are
   // rendered from the actual dragon, with a closer crop for the scoreboard.
@@ -10275,7 +10567,7 @@ const Court = (()=>{
       placed.push({x:target.x,y:target.y-21*scale,w:Math.max(21,39*scale),h:42*scale});
     }
     const sorted=Object.keys(units).filter(k=>units[k].hp>0).sort((a,b)=>screen(units[a]).y-screen(units[b]).y);
-    const crowded=model.state.draft7||sorted.some(k=>units[k].bloodOrange);
+    const crowded=model.state.draft7||sorted.some(k=>units[k].bloodOrange||units[k].diamondTurns>0);
     if(crowded||sorted.some(k=>units[k].mini))for(const k of sorted){
       const u=units[k],foot=screen(u),head=screen(u,u.mini?70:u.dragon?154:98);
       placed.push({x:foot.x,y:head.y,w:Spatial.radius(u)*scale,h:foot.y-head.y+6});
@@ -10295,10 +10587,10 @@ const Court = (()=>{
       const status=u.callImmune?'Immune':[root,turns?turns===1?'Last turn':turns+' turns':'',effects].filter(Boolean).join(' · ');
       const hp=u.hp;
       const real=!!showReal(k,body);
-      const code=[hp,selected,status,team,mirrored,u.dragon,u.linked,u.bloodOrange,real].join('/');
+      const code=[hp,selected,status,team,mirrored,u.dragon,u.linked,u.bloodOrange,u.diamondTurns,real].join('/');
       if(tag.dataset.code!==code){
         tag.dataset.code=code;
-        const title=u.bloodOrange?'Blood Orange':f.name;
+        const title=u.bloodOrange?'Blood Orange':u.diamondTurns>0?'Black Diamond':f.name;
         const name=mirrored?(team?'Red ':'Blue ')+title:title;
         const badge=mirrored?`<strong style="background:${team?'#ff866e':'#57cdff'};color:#122734;min-width:1.25em;line-height:1.25;text-align:center;border-radius:3px">${team?'R':'B'}</strong>`:'';
         tag.className='hp-box '+(team?'enemy ':'')+(selected?'chosen ':'')+(u.dragon||u.linked?'bonded':'');
@@ -10306,7 +10598,7 @@ const Court = (()=>{
         tag.classList.toggle('reinforcement',!!turns);
         tag.setAttribute('aria-label',(real?'Real ':'')+name+' '+hp+' HP. '+f.element+' type. '+status+'. Inspect fighter.');
         const stateLabel=root?'<em style="color:#ffda71;display:block">'+(u.mini?root:status)+'</em>':status?'<em>'+status+'</em>':'';
-        tag.style.backgroundColor=u.bloodOrange?'#500e28':'';
+        tag.style.backgroundColor=u.bloodOrange?'#500e28':u.diamondTurns>0?'#321550':'';
         tag.innerHTML='<span>'+badge+Art.icon(u.dragon?'dragon':u.linked?'bond':f.element)+title+' <b>'+hp+'</b></span><i><i style="width:'+hp/f.hp*100+'%"></i></i>'+stateLabel;
       }
       if(u.mini){
@@ -10362,7 +10654,8 @@ const Court = (()=>{
     shown.length=0;
     for(const k in units){
       if(!models[k])addFighter(k,Fruits.create(Spatial.species(k)));
-      const u=units[k],fruit=u.dragon?dragonModel(k):u.bloodOrange?bloodModel(k):models[k],ground=feet[k];
+      const u=units[k],mutated=u.bloodOrange||u.diamondTurns>0;
+      const fruit=u.dragon?dragonModel(k):mutated?mutationModel(k):models[k],ground=feet[k];
       shown.push(fruit,ground);
       if(u.mini)fruit.scale.setScalar(.76);
       fruit.visible=true;ground.visible=!!u.hp;
@@ -10377,11 +10670,10 @@ const Court = (()=>{
         const f=run?.morph.has(k)&&!slow?phase(run.time/13):1;
         fruit.scale.setScalar(1.1*(1-.43*(1-f)**3+.11*Math.sin(f*Math.PI)));
       }
-      if(u.bloodOrange){
-        // Activation happens between orders. Detect it on the first visible
-        // frame, including when the preceding turn has been skipped.
-        if(!bloodStart.has(k))bloodStart.set(k,clock);
-        const age=clock-bloodStart.get(k);
+      if(mutated){
+        // Detect the first visible frame even if the activation was skipped.
+        if(!mutationStart.has(k))mutationStart.set(k,clock);
+        const age=clock-mutationStart.get(k);
         const f=slow?1:phase(age/.54);
         fruit.scale.setScalar(1.1*(1-.26*(1-f)**3+.19*Math.sin(f*Math.PI)));
         if(!slow&&age<1&&u.hp)attacks.awaken(u,age);
@@ -10393,8 +10685,8 @@ const Court = (()=>{
       ground.scale.setScalar(Spatial.radius(u)/Spatial.body);
       ground.children[3].material.color.set(palette[team]);
       const real=showReal(k,u);
-      ground.children[4].visible=!!(real||k===model.actor||u.charged||u.linked||u.dragon||u.shattered||u.reinforcement);
-      ground.children[4].material.color.set(u.shattered?'#61fcff':real||k===model.actor||u.charged?gold:u.reinforcement?'#c2ff42':'#ff91ec');
+      ground.children[4].visible=!!(real||k===model.actor||u.charged||u.linked||u.dragon||u.shattered||u.reinforcement||u.diamondTurns>0);
+      ground.children[4].material.color.set(u.shattered?'#61fcff':real||k===model.actor||u.charged?gold:u.reinforcement?'#c2ff42':u.diamondTurns>0?'#c29aff':'#ff91ec');
     }
   }
   // Overlaid beam hits share one damage number. The log and VFX still
@@ -10415,6 +10707,13 @@ const Court = (()=>{
   function floatingText(e,t){
     if(e.kind==='hit'&&e.target?.includes('#'))return;
     const q=phase(t), hit=e.kind==='hit'||e.kind==='burn', ko=e.kind==='ko';
+    if(e.effect==='Black Diamond'){
+      const v=screen(e,85),size=limit(20*scale,14,26);
+      ink.globalAlpha=phase((1-q)*4);
+      label('SHATTER!',{x:limit(v.x,3*size,width-3*size),y:Math.max(size,v.y-28*q)},size,'#f5d8ff');
+      ink.globalAlpha=1;
+      return;
+    }
     if(e.effect==='Bloodlust'){
       // Keep the drain clear of the HP plate and simultaneous healing.
       const v=screen(e),size=limit(21*scale,14,26),top=tags.get(e.actor)?.courtTop;
@@ -10576,14 +10875,14 @@ const Court = (()=>{
       const morph=new Set(result.events.filter(e=>e.kind==='dragon').map(e=>e.actor));
       const shatters=result.events.filter(e=>e.kind==='shatter'||e.kind==='needles').map(e=>e.tick);
       const lastTick=result.frames.length-1;
-      const finishAt=lastTick+(result.events.some(e=>e.tick===lastTick&&(e.effect==='Bloodlust'||['blast','crowd','retreat','ko'].includes(e.kind)))?17:4);
+      const finishAt=lastTick+(result.events.some(e=>e.tick===lastTick&&(e.effect==='Bloodlust'||e.effect==='Black Diamond'||['blast','crowd','retreat','ko'].includes(e.kind)))?17:4);
       const moons=result.events.filter(e=>e.kind==='moonrise').map(e=>({...e,duration:Spatial.bloodMoves[e.move].windup*Spatial.rate}));
       const moonHits=result.events.filter(e=>e.kind==='blast'&&e.bloodMoon);
       run={...result,time:0,index:0,onEvent,done,dragonIcons,morph,shatters,moons,moonHits,lastTick,finishAt,labels:labelsFor(result.events)};previous=performance.now()
     },
     skip:finish,
     frameUnits(){return run?.frames[Math.min(run.lastTick,Math.floor(run.time))].units},
-    cancel(){if(run){run=null;attacks.clear()}bloodStart.clear();model=null;hover=null;drag=null;island.discard();dirty=true},
+    cancel(){if(run){run=null;attacks.clear()}mutationStart.clear();model=null;hover=null;drag=null;island.discard();dirty=true},
     settings(speed,reduced){pace=speed;slow=reduced;dirty=true},
     pause(value){paused=value;previous=performance.now();dirty=true}
   };
@@ -10764,7 +11063,7 @@ const Court = (()=>{
   const input=(id,description,placeholder)=>`<label class="peer-field" for="${id}">${description}
     <textarea id="${id}" rows="2" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"
       maxlength="32768" placeholder="${placeholder}" ${id==='peer-code'?'readonly':''}></textarea></label>`;
-  function create({onView,onLost,onBack}){
+  function create({onView,onLost,onBack,mutations=true}){
     let side=null,discovery=true,peer=null,duel=null,stage='rooms',busy=false;
     let prefill=/^#room=(\d{4})$/.exec(location.hash)?.[1]||'';
     if(prefill&&location.protocol==='https:')history.replaceState(null,'',location.pathname+location.search);
@@ -10777,6 +11076,8 @@ const Court = (()=>{
         <span>Competitive draft · Best of 3<small>One ban per player each round. Neither player can reuse an Ultimate.</small></span></label>
       <label class="peer-network peer-size"><input id="peer-seven" type="checkbox" ${size===7?'checked':''}>
         <span>7v7 · 3 starters<small>Host option. Leave off for 5v5 with two starters.</small></span></label>
+      <label class="peer-network peer-size"><input id="peer-mutations" type="checkbox" ${mutations?'checked':''}>
+        <span>Allow Mutations<small>Each player can choose Black Diamond Apple or Blood Orange. Ultimates stay available either way.</small></span></label>
       <details class="peer-pool" id="peer-fields">
         <summary>Battlefield pool <strong id="peer-pool-count">${poolLabel()}</strong></summary>
         ${Battlefields.controls(pool)}
@@ -10784,12 +11085,15 @@ const Court = (()=>{
       </details>
     </div>`;
     const fieldList=()=>`<p class="peer-fields-list"><b>${pool.length===1?'Battlefield':'Battlefields'}</b> ${fieldNames()}</p>`;
-    const format=()=>(size===7?'7v7 · 3 starters':'5v5 · 2 starters')+(competitive?' · Best of 3':'');
+    const format=()=>(size===7?'7v7 · 3 starters':'5v5 · 2 starters')+(competitive?' · Best of 3':'')+
+      (mutations?' · Mutations on':' · Mutations off');
     function bindHostOptions(){
       const series=$('peer-competitive');
       series.addEventListener('change',()=>{competitive=series.checked});
       const option=$('peer-seven');
       option.addEventListener('change',()=>{size=option.checked?7:5});
+      const allow=$('peer-mutations');
+      allow.addEventListener('change',()=>{mutations=allow.checked});
       Battlefields.bind($('selection'),ids=>{
         pool=ids.slice();
         $('peer-pool-count').textContent=poolLabel();
@@ -10947,7 +11251,7 @@ const Court = (()=>{
             return;
           }
           announce('Connected. Choosing first pick…');
-          duel=FruitDuel.create({side,size,pool,competitive,onError:fail,onView,
+          duel=FruitDuel.create({side,size,pool,competitive,mutations,onError:fail,onView,
             send(msg){
               if(connection.connected)connection.send(msg);
               else queued.push(msg);
@@ -11031,7 +11335,7 @@ const Court = (()=>{
   const point=p=>({x:p.x,y:p.y});
   const cap=v=>v.charAt(0).toUpperCase()+v.slice(1);
   const portrait=k=>`<img class="portrait" width="80" height="80" draggable="false" src="${Court.faces[species(k)]}" alt="">`;
-  const prefs={speed:1,muted:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,difficulty:'normal',blueLevel:'normal',redLevel:'normal'};
+  const prefs={mutations:true,speed:1,muted:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,difficulty:'normal',blueLevel:'normal',redLevel:'normal'};
   const levels={easy:'Easy',normal:'Medium',hard:'Hard',extra:'Extra Hard'};
   const soloLevels={...levels,normal:'Normal'};
   const levelText={
@@ -11054,10 +11358,14 @@ const Court = (()=>{
   const ultimatePicks=[null,null];
   // Online lineups are shown from the local player's perspective. The peer
   // protocol handles its own commitment and only publishes the active form.
-  const bloodPicks=[false,false];
+  const mutationPicks=[null,null];
+  try{prefs.mutations=localStorage.getItem('fruit-blitz-mutations')!=='off'}catch{}
   const bloodRules=`After five turns on the field, Orange keeps its HP and walking range but replaces Momentum and its actions with Bloodlust, Blood Moon and Transfusion. It takes ${Spatial.bloodDamage}× damage and loses ${Spatial.bloodlust} HP at the end of each active turn. Bench time pauses both effects. Your choice stays secret until activation and uses no Ultimate slot.`;
+  const diamondRules=`Start a turn on the field below 60 HP to upgrade Rotten Core for three active turns. Double base speed and physical damage, gain 50% walking range and refresh Blaze Rush. It heals ${Spatial.diamond.heal} HP on contact. You cannot switch out. Apple shatters after turn three, even at full HP. A linked Dragon falls with it.`;
+  const mutationRules={orange:bloodRules,apple:diamondRules};
   // Preview state belongs to the viewer, never to a draft or a live unit.
   const forms={
+    apple:{model:'diamondapple',label:'Black Diamond',icon:'diamond'},
     orange:{model:'bloodorange',label:'Blood Orange',icon:'mutation'},
     grape:{model:'split',label:'Split Grapes'},
     coconut:{model:'shattered',label:'Last Stand'},
@@ -11071,6 +11379,8 @@ const Court = (()=>{
   const shared=()=>mode==='draft'||mode==='online';
   const opponent=()=>mode==='online'?'Rival':'CPU';
   let online=null,remoteView=null;
+  const mutationsEnabled=()=>online?(remoteView?.mutations??prefs.mutations):phase==='draft'?prefs.mutations:state.mutations!==false;
+  const eligibleMutation=k=>!!mutationRules[k]&&mutationsEnabled();
   let battlefield=null,competitive=false,series=null;
   const roundRules=()=>series?{competitive:true,used:series.used,field:battlefield}:undefined;
   function updateFieldLabel(){
@@ -11107,8 +11417,8 @@ const Court = (()=>{
     Court.cancel();clearTimeout(botTimer);close();
     firstPick=contest=selectedFruit=swapSlot=remoteView=null;
     redPicks=[];draft=[];ultimatePicks.fill(null);saveCrown=false;
-    mode='online';battlefield=series=null;bloodPicks.fill(false);
-    online=FruitOnline.create({onView:receiveMatch,onBack:exitOnline,onLost:onlineLobby});
+    mode='online';battlefield=series=null;mutationPicks.fill(null);
+    online=FruitOnline.create({mutations:prefs.mutations,onView:receiveMatch,onBack:exitOnline,onLost:onlineLobby});
     draftTeam();
     if(message)$('peer-note').textContent=message;
   }
@@ -11121,7 +11431,7 @@ const Court = (()=>{
     battlefield=view.field;
     if(view.phase==='ban'||view.phase==='draft'||view.phase==='lineup'){
       series=view.series||null;
-      if(!previous||view.round!==previous.round)bloodPicks.fill(false);
+      if(!previous||view.round!==previous.round)mutationPicks.fill(null);
       // Both players see themselves as the left column in the draft.
       // Rebuild it from public picks only, preserving private lineup edits.
       if(!previous||view.round!==previous.round||view.size!==previous.size||view.picks.length!==previous.picks.length||
@@ -11173,7 +11483,7 @@ const Court = (()=>{
       battlefield=ready?Battlefields.draw():null;
     }
     mode='draft';contest=ready?FruitDraft.create(Math.random,draftSize,roundRules()):null;
-    bloodPicks.fill(false);
+    mutationPicks.fill(null);
     saveCrown=false;
     selectedFruit=swapSlot=firstPick=null;
     draft=[];redPicks=[];ultimatePicks.fill(null);
@@ -11215,10 +11525,10 @@ const Court = (()=>{
   const switchLocked=()=>cmds[dragonKey()]?.move==='dragon'||Spatial.switchLocked(state,player);
   const crowdLocked=k=>unit(k)?.reinforcement||team(player).crowd?.pear===k;
   const crowdLockMessage='Pear and the reinforcement cannot switch while Three’s a Crowd is active.';
-  const options=()=>unit(actor)?.mini||unit(actor)?.bloodOrange||crowdLocked(actor)||switchLocked()||Spatial.rooted(unit(actor))?[]:team(player).bench.filter(k=>unit(k).hp&&!Object.values(cmds).some(c=>c.actor!==actor&&c.target===k));
+  const options=()=>unit(actor)?.mini||unit(actor)?.bloodOrange||unit(actor)?.diamondTurns||crowdLocked(actor)||switchLocked()||Spatial.rooted(unit(actor))?[]:team(player).bench.filter(k=>unit(k).hp&&!Object.values(cmds).some(c=>c.actor!==actor&&c.target===k));
   const move=(k,i)=>Spatial.move(state,k,i);
-  const formPicture=k=>portrait(unit(k)?.bloodOrange?'bloodorange':unit(k)?.dragon?'dragon':k);
-  const fighterName=k=>unit(k)?.bloodOrange?'Blood Orange':name(k);
+  const formPicture=k=>portrait(unit(k)?.diamondTurns?'diamondapple':unit(k)?.bloodOrange?'bloodorange':unit(k)?.dragon?'dragon':k);
+  const fighterName=k=>unit(k)?.diamondTurns?'Black Diamond':unit(k)?.bloodOrange?'Blood Orange':name(k);
   function plannedPartner(){
     const key=dragonKey();
     if(!key)return null;
@@ -11235,12 +11545,14 @@ const Court = (()=>{
     return Math.round(m.power*Spatial.physicalFactor(k,u,m)*(linkedOrder(k)?Spatial.dragonLink.dealt:1));
   }
   function formInfo(partner){
-    const ally=partner?name(partner):'Active partner';
+    const ally=partner?fighterName(partner):'Active partner';
+    const timer=partner&&unit(partner)?.diamondTurns;
     return `<section class="form-info">
       <div class="form-hero">${portrait('wings')}<div><small>ULTIMATE</small><h3>Dragon Form</h3>
         <b>2× damage dealt</b><br>50% less damage taken<br>Larger hit radius · 32 → 52
       </div></div>
-      <div class="form-ally">${partner?portrait(partner):icon('bond')}<div><b>${ally}</b><br>${linkPercent}% more damage dealt and ${linkPercent}% less taken</div></div>
+      <div class="form-ally">${partner?formPicture(partner):icon('bond')}<div><b>${ally}</b><br>${linkPercent}% more damage dealt and ${linkPercent}% less taken</div></div>
+      ${timer?'<p><b>Apple shatters '+(timer===1?'this turn':'in '+timer+' turns')+'. Dragonfruit will fall with it.</b></p>':''}
       <div class="form-risk"><p><b>If Dragonfruit falls,</b> ${partner?name(partner):'its partner'} falls too, even through Guard.</p>
         <p><b>If ${partner?name(partner):'the partner'} falls first,</b> Dragonfruit falls too, even at full HP.</p></div>
       <p>Once per match, Dragonfruit spends its whole turn transforming in place. This clears its route. <b>${lockMessage}</b> Ring Out still deals damage.</p>
@@ -11252,7 +11564,7 @@ const Court = (()=>{
     if(eligible.length>1){
       modal('Choose your Dragon Link',formInfo()+
         '<p>Only the ally you choose shares the boost and the knockout. Select one to transform this turn.</p><div class="link-picks">'+
-        eligible.map(k=>'<button class="slot" data-action="transform" data-partner="'+k+'">'+formPicture(k)+'<span><b>Link '+name(k)+'</b><small>'+unit(k).hp+' / '+fighters[k].hp+' HP</small></span></button>').join('')+
+        eligible.map(k=>'<button class="slot" data-action="transform" data-partner="'+k+'">'+formPicture(k)+'<span><b>Link '+fighterName(k)+'</b><small>'+(unit(k).diamondTurns?'Both fall in '+unit(k).diamondTurns+' turn'+(unit(k).diamondTurns===1?'':'s'):unit(k).hp+' / '+fighters[k].hp+' HP')+'</small></span></button>').join('')+
         '</div><div class="options">'+action('close','Cancel')+'</div>');
       return;
     }
@@ -11276,13 +11588,15 @@ const Court = (()=>{
     if(speed)speed.textContent=prefs.speed+'×';
   }
   function start(a,b){
+    const mutations=mutationsEnabled();
     Court.cancel();
     watchPaused=false;
     close();
     firstPick=null;redPicks=[];
     $('game').dataset.mode=mode;
     Showcase.hide();$('lobby').hidden=true;phase='move';$('game').dataset.phase=phase;
-    state=online?remoteView.state:Spatial.create(a,b,ultimatePicks.map(k=>k??null),{draft7:mode==='draft'&&contest?.size===7,field:battlefield,bloodOrange:bloodPicks});
+    state=online?remoteView.state:Spatial.create(a,b,ultimatePicks.map(k=>k??null),{draft7:mode==='draft'&&contest?.size===7,field:battlefield,mutations,
+      bloodOrange:mutationPicks.map(k=>k==='orange'),blackDiamond:mutationPicks.map(k=>k==='apple')});
     battlefield=state.field;
     Battlefields.present(battlefield,false,true);
     $('game').dataset.starters=state.draft7?'3':'2';
@@ -11467,8 +11781,13 @@ const Court = (()=>{
         suns?'<button data-move="suns" class="dragon-trigger sun-trigger" title="Ultimate · Twin Suns (F)">'+icon('suns')+'Twin Suns</button>':'';
       const linked=linkedOrder(actor);
       const seeded=active(1-player).some(k=>unit(k).bud);
-      const transforming=species(actor)==='orange'&&bloodPicks[0]&&(solo()||online);
-      const detail=u.bloodOrange?bloodWarning||`${Spatial.bloodDamage}× damage taken · Bloodlust −${Spatial.bloodlust} HP at turn end.`:
+      const selected=(solo()||online)&&mutationPicks[0]===species(actor);
+      const transforming=selected&&species(actor)==='orange';
+      const detail=u.diamondTurns?(u.diamondTurns===1?
+        (linkedOrder(actor)?'Shatters this turn. Your linked Dragon will fall too.':'Final turn! Apple shatters at the end of this turn.'):
+        `Black Diamond · ${u.diamondTurns} turns left. Double speed and physical damage. No switching.`):
+        selected&&species(actor)==='apple'?'Black Diamond activates if you start a turn below 60 HP. You then have three turns to live.':
+        u.bloodOrange?bloodWarning||`${Spatial.bloodDamage}× damage taken · Bloodlust −${Spatial.bloodlust} HP at turn end.`:
         transforming?`Blood Orange · ${Math.min(5,u.orangeTurns)}/5 field turns complete. Bench time pauses the count.`:
         u.swarm?'Gold marks the real one. Move once, aim once.':Spatial.canSwarm(state,actor)?'Invincible on placement. Copies last three more turns.':
         Spatial.canDivide(state,actor)?'Split now for '+Spatial.splitHP(u.hp)+' HP each. Invincible this turn.':
@@ -11486,7 +11805,7 @@ const Court = (()=>{
         crowd?(crowd.turns===1?'Last turn for ':crowd.turns+' turns left for ')+name(crowd.key)+'. Protect Pear.':'';
       const trapped=Spatial.rooted(u),rootTurns=Math.min(3,u.rootSlow);
       const promptText=trapped?'Rooted · '+rootTurns+(rootTurns===1?' turn':' turns'):dest?'Route set for '+fighterName(actor):'Move '+fighterName(actor);
-      title(promptText,trapped?'Half speed and range. No Dodge, Guard, Switch or shields.':u.bloodOrange?detail:callHint||detail,(dest?action('clearroute','Stay here','quiet'):'')+formButton);
+      title(promptText,trapped?'Half speed and range. No Dodge, Guard, Switch or shields.':u.bloodOrange||u.diamondTurns?detail:callHint||detail,(dest?action('clearroute','Stay here','quiet'):'')+formButton);
       choices.classList.toggle('blood-skills',!!u.bloodOrange);
       const skills=(u.bloodOrange?Spatial.bloodMoves:fighters[actor].moves).map((_,i)=>{
         const m=move(actor,i),cd=cooldown(actor,i);
@@ -11499,6 +11818,7 @@ const Court = (()=>{
       choices.innerHTML=u.bloodOrange?skills:skills+'<div class="aux">'+['dodge','guard','swap'].map(i=>{
         const c=cooldown(actor,i);
         if(Spatial.rootBlocked(state,actor,i))return `<button data-move="${i}" disabled title="${rootLock}" aria-label="${move(actor,i).name} blocked by Root Quake">${art(actor,i)} ${move(actor,i).name}</button>`;
+        if(i==='swap'&&u.diamondTurns)return '<button data-move="swap" disabled title="Black Diamond Apple cannot switch">'+icon('bond')+' Switch</button>';
         if(i==='swap'&&u.mini)return '<button data-move="swap" disabled title="Mini grapes cannot switch">'+icon('bond')+' Switch</button>';
         if(i==='swap'&&crowdLocked(actor))return '<button data-move="swap" disabled title="'+crowdLockMessage+'">'+icon('bond')+' Switch</button>';
         if(i==='swap'&&switchLocked())return `<button data-move="swap" disabled title="${lockMessage}" aria-label="Switch locked. ${lockMessage}">${icon('bond')} Switch</button>`;
@@ -11665,6 +11985,13 @@ const Court = (()=>{
           Sound.ui('start');
         }
       }
+      for(const k of ['apple','apple@1']){
+        if(next.units[k]?.diamondTurns&&!unit(k)?.diamondTurns){
+          const side=next.teams.findIndex(t=>t.active.includes(k));
+          entry.events.push({kind:'blackDiamond',actor:k,tick:Spatial.ticks,text:sides[side]+' Apple becomes Black Diamond Apple for three turns!'});
+          Sound.ui('start');
+        }
+      }
       state=next;
       if(series&&state.winner!==null){
         if(online)series=remoteView.series;
@@ -11722,6 +12049,16 @@ const Court = (()=>{
      <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.twinBloom?' × 2':a.count?' × '+a.count:'')+' · ':''}${a.twinBloom?a.radius+' radius · '+a.windup+'s / '+a.secondWindup+'s':(a.range?a.range+' range · ':'')+Number(a.windup.toFixed(2))+'s cast'} · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
   }
   function formData(id,mini){
+    if(id==='apple'){
+      const u={hp:59,diamondTurns:Spatial.diamond.turns},units={apple:u};
+      const moves=fighters.apple.moves.map((_,i)=>{
+        const m=Spatial.move({units},id,i);
+        return {...m,power:Math.round(m.power*Spatial.physicalFactor(id,u,m))};
+      });
+      return {title:'Black Diamond',role:'Mutation',stats:facts(id,units),moves,
+        passive:{name:'Three turns',desc:'Start below 60 HP. Double speed and physical damage. Blaze Rush heals 45 HP. No switching. Apple shatters on turn three.'},
+        detail:diamondRules};
+    }
     if(id==='orange')return {title:'Blood Orange',role:'Mutation',stats:facts(id),
       moves:Spatial.bloodMoves,passive:{name:'Bloodlust',desc:`Take ${Spatial.bloodDamage}× damage. Lose ${Spatial.bloodlust} HP after healing at the end of each turn on the field. This can knock you out. Neither move costs HP. No Dodge, Guard or Switch.`},
       detail:bloodRules};
@@ -11759,7 +12096,7 @@ const Court = (()=>{
     return title+f.stats+(id==='grape'?miniPicker(mini):'')+passive+more;
   }
   function manualPreviewButton(id){
-    if(!forms[id])return '';
+    if(!forms[id]||mutationRules[id]&&!mutationsEnabled())return '';
     return `<button class="preview-toggle" data-action="manual-form" data-form="${id}" aria-expanded="false" aria-controls="form-detail">${icon(forms[id].icon||ultimates[id].icon)}Preview ${forms[id].label}</button>`;
   }
   function releaseManualPreview(){
@@ -11820,13 +12157,13 @@ const Court = (()=>{
     const units=match?{...state.units,...Court.frameUnits()}:null;
     const u=units?.[k];
     const beam=species(k)==='pineapple'?Spatial.move({units:{[k]:{charged:true}}},k,3):null;
-    return `<div class="bio">${portrait(u?.bloodOrange?'bloodorange':u?.dragon?'dragon':k)}<div><h3>${u?.bloodOrange?'Blood Orange':f.name}</h3>${element(f.element)} · ${u?.bloodOrange?'Transformed':f.role} ${match?' · '+u.hp+'/'+(u.divided?120:f.hp)+' HP':''}</div>${u?.bloodOrange?'':manualPreviewButton(species(k))}</div>
+    return `<div class="bio">${portrait(u?.diamondTurns?'diamondapple':u?.bloodOrange?'bloodorange':u?.dragon?'dragon':k)}<div><h3>${u?.diamondTurns?'Black Diamond Apple':u?.bloodOrange?'Blood Orange':f.name}</h3>${element(f.element)} · ${u?.bloodOrange||u?.diamondTurns?'Transformed':f.role} ${match?' · '+u.hp+'/'+(u.divided?120:f.hp)+' HP':''}</div>${u?.bloodOrange||u?.diamondTurns?'':manualPreviewButton(species(k))}</div>
        ${forms[species(k)]?'<div id="form-detail" hidden><div id="manual-art"></div><div id="manual-form-bio"></div></div>':''}
        <div id="regular-profile">
        ${u?.divided?'<p>Shared slot &middot; '+Object.keys(units).filter(id=>units[id].mini===k).map(id=>name(id)+' '+units[id].hp+'/40').join(' &middot; ')+'</p>':facts(k,units)}
        ${matchup(f.element)}
-       ${u?.bloodOrange||u?.shattered?'':'<p class="passive"><b>'+f.passive.name+'</b> · '+f.passive.desc+'</p>'}
-       ${species(k)==='orange'&&!u?.bloodOrange?'<p><b>Mutation</b> · Choose Blood Orange below your lineup. '+bloodRules+'</p>':''}
+       ${u?.bloodOrange||u?.diamondTurns||u?.shattered?'':'<p class="passive"><b>'+f.passive.name+'</b> · '+f.passive.desc+'</p>'}
+       ${eligibleMutation(species(k))&&!u?.bloodOrange&&!u?.diamondTurns?'<p><b>Mutation · '+forms[species(k)].label+'</b> · '+mutationRules[species(k)]+'</p>':''}
        ${match?Spatial.statuses({units,teams:state.teams},k).map(s=>'<p><b>'+s.name+'</b> '+s.desc+'</p>').join(''):''}
        ${ultimateInfo(k,u)}
        ${(u?.bloodOrange?Spatial.bloodMoves:f.moves).map((a,i)=>{
@@ -11850,7 +12187,7 @@ const Court = (()=>{
       <div id="manual-page">${k==='rules'?guideBasics():profile(k)}</div></div>`);
     const target=panel.querySelector('[aria-pressed=true]');
     if(target){target.parentElement.scrollLeft=target.offsetLeft-55;target.parentElement.scrollTop=target.offsetTop-220}
-    if(showForm&&forms[k])manualPreview(k,true,draftMini);
+    if(showForm&&forms[k]&&!previewRotten(k))manualPreview(k,true,draftMini);
   }
   const competitiveRules=`<h3>Competitive Draft · Best of 3</h3>
     <p>First to two wins. A draw gives neither team a point. Each round starts with a new battlefield and a fresh draft. All enabled fields appear once before a repeat.</p>
@@ -11880,7 +12217,7 @@ const Court = (()=>{
       ${draftRules}
       <h3>Online 1v1</h3><p>Choose Create room, then send the four digits to a friend. They enter them under Join a friend and press Join room. The draft starts as soon as you connect. Keep both games open. The same optional Ultimate rule applies to your first two picks. Each player arranges their own lineup privately.</p>
       <h3>Ultimates</h3><p>A gold crown marks an available Ultimate. Outside shared drafts, the first eligible fruit gets the crown automatically. Tap the selected Ultimate below your lineup to unequip it, or tap another to move the crown. Last Stand triggers automatically. Press <b>F</b> for other Ultimates.</p>
-      <h3>Mutation</h3><p>A red drop marks Orange. Turn on Blood Orange below your lineup to transform after five turns on the field. The choice stays secret until then and uses no Ultimate slot.</p>
+      <h3>Mutations</h3><p>${mutationsEnabled()?'Choose up to one per team below your lineup. The violet diamond marks Black Diamond Apple and the red drop marks Blood Orange. Tap again to unequip. Your pick stays secret until it transforms. Your Ultimate slot is separate.':'Mutations are off for this game. Apple keeps Rotten Core and Orange keeps Momentum. Ultimates are available.'}</p>
       <p>The court measures 1,000 by 600 units. Speed is in units per second. Move range is the farthest you can walk during a turn. Cast time starts when the turn begins. Projectiles keep flying if their shooter falls.</p>
       <h3>Shared actions</h3>${['dodge','guard','swap'].map(i=>moveCard(move('apple',i))).join('')}
       <p>Lemon can normally dodge every turn. Switching sends the new fighter to the same position. A knockout brings in the first reserve after the turn.</p>
@@ -11928,20 +12265,25 @@ const Court = (()=>{
     const match=state.draft7?action('draft','New draft'):mode==='watch'?action('draft','Change teams'):action('draft','Change team')+action('opponent',mode==='local'?'Play CPU':'Local 1v1');
     const poolSettings=online?(remoteView?'<h3>Host battlefields</h3><p>'+remoteView.pool.map(id=>Spatial.fields[id].name).join(', ')+'</p>':'<p>Open Battlefield pool in the room setup to choose maps as the host.</p>'):
       Battlefields.controls()+(series?'<p>Changes apply to your next series.</p>':(phase!=='draft'||contest||firstPick)?'<p>Changes apply to the next battlefield draw.</p>':'');
-    modal('Settings',poolSettings+difficulty+
+    const mutationSettings=online?'<h3>Mutations</h3><p>'+(remoteView?'Host rules · '+(remoteView.mutations?'One per team':'Off'):'The host sets this when creating the room.')+'</p>':
+      group('Mutations','mutations',[[true,'On'],[false,'Off']])+
+      '<p>One per team. Off keeps regular Apple and Orange. Ultimates stay available.'+(phase==='draft'?'':' Changes apply at the next team selection.')+'</p>';
+    modal('Settings',poolSettings+mutationSettings+difficulty+
       group('Battle speed','speed',[[1,'1×'],[1.5,'1.5×'],[2,'2×']])+group('Motion','reduced',[[false,'Full'],[true,'Reduced']])+group('Sound','muted',[[false,'On'],[true,'Off']])+
       (series?'<h3>Competitive Draft</h3><div class="options">'+action('series-details','Scorecard')+action(online?'peer-leave':'series-leave','Leave series')+'</div>':
       online?(remoteView?'<h3>Online 1v1</h3>'+action('peer-leave','Leave match'):''):phase==='draft'||(phase==='play'&&mode!=='watch')?'':'<h3>New match</h3><div class="options">'+action('restart','Restart')+match+'</div>'));
     if(!online)bindPool();
   }
+  const previewRotten=k=>k==='apple'&&mutationPicks[firstPick?1:0]!=='apple';
   function showDraftModel(){
     const show=$('form-preview').getAttribute('aria-pressed')==='true';
-    const model=show?(forms[previewKey]?.model||(previewKey==='dragonfruit'?'dragon':previewKey)):previewKey;
-    Showcase.show(model,prefs.reduced,show&&previewKey==='apple',draftMini);
+    const rotten=show&&previewRotten(previewKey);
+    const model=show&&!rotten?(forms[previewKey]?.model||(previewKey==='dragonfruit'?'dragon':previewKey)):previewKey;
+    Showcase.show(model,prefs.reduced,rotten,draftMini);
   }
   function previewForm(show){
-    const k=previewKey,btn=$('form-preview'),apple=k==='apple',dragon=k==='dragonfruit';
-    btn.hidden=!apple&&!dragon&&!forms[k];
+    const k=previewKey,btn=$('form-preview'),apple=previewRotten(k),dragon=k==='dragonfruit';
+    btn.hidden=!apple&&!dragon&&(!forms[k]||!!mutationRules[k]&&!mutationsEnabled());
     show=show&&!btn.hidden;
     btn.setAttribute('aria-pressed',String(show));
     if(!btn.hidden){
@@ -11949,7 +12291,7 @@ const Court = (()=>{
       btn.innerHTML=icon(apple?'crack':forms[k]?.icon||ultimates[k].icon)+(show?'Base form':'Preview '+label);
     }
     showDraftModel();
-    const expanded=show&&!!forms[k];
+    const expanded=show&&!apple&&!!forms[k];
     $('playerbio').classList.toggle('alternate',expanded);
     if(expanded){
       $('playerbio').innerHTML=formSummary(k,draftMini,false);
@@ -11966,29 +12308,29 @@ const Court = (()=>{
     previewForm(false);
   }
   function powerButton(k,side,locked=false){
-    const mutation=k==='orange';
+    const mutation=eligibleMutation(k);
     const label=mutation?'Mutation':'Ultimate';
-    const title=mutation?forms.orange.label:ultimates[k].name;
-    const equipped=mutation?bloodPicks[side]:ultimatePicks[side]===k;
-    const attr=mutation?'data-action="blood-orange"':`data-ultimate="${k}"`;
-    const hint=mutation?bloodRules:(equipped?'Unequip':'Equip')+' · '+title;
+    const title=mutation?forms[k].label:ultimates[k].name;
+    const equipped=mutation?mutationPicks[side]===k:ultimatePicks[side]===k;
+    const attr=mutation?(k==='apple'?'data-action="black-diamond"':'data-action="blood-orange"'):`data-ultimate="${k}"`;
+    const hint=mutation?'One Mutation per team. '+mutationRules[k]:(equipped?'Unequip':'Equip')+' · '+title;
     const owner=name(k)+(mutation?'':'<em> · Ultimate</em>');
     return `<button class="lineup-choice" ${attr} aria-pressed="${equipped}" aria-label="${name(k)} ${label}, ${title}" title="${hint}" ${locked?'disabled':''}>
-      ${icon(mutation?'mutation':'ultimate')}<span><small>${owner}</small><b>${title}</b></span>${equipped?icon('check'):''}</button>`;
+      ${icon(mutation?forms[k].icon:'ultimate')}<span><small>${owner}</small><b>${title}</b></span>${equipped?icon('check'):''}</button>`;
   }
   function lineupPowers(side){
-    const choices=draft.filter(k=>ultimates[k]||k==='orange').map(k=>powerButton(k,side));
+    const choices=draft.filter(k=>ultimates[k]||eligibleMutation(k)).map(k=>powerButton(k,side));
     if(!choices.length)return '';
     return `<div class="lineup-powers" role="group" aria-label="Lineup abilities">${choices.join('')}</div>`;
   }
   function rosterMarker(k,crown){
-    if(k==='orange')return {attrs:'data-mutation title="Mutation · Blood Orange"',label:', Blood Orange Mutation',art:icon('mutation')};
+    if(eligibleMutation(k))return {attrs:`data-mutation="${k}" title="Mutation · ${forms[k].label}"`,label:', '+forms[k].label+' Mutation',art:icon(forms[k].icon)};
     if(crown)return {attrs:`data-crown="${crown}" title="Ultimate · ${ultimates[k].name}"`,label:', Ultimate '+ultimates[k].name,art:icon('ultimate')};
     return {attrs:'',label:'',art:''};
   }
   function lineupBadge(k,side){
     if(k===ultimatePicks[side])return icon('ultimate');
-    return k==='orange'&&bloodPicks[side]?icon('mutation'):'';
+    return mutationPicks[side]===k?icon(forms[k].icon):'';
   }
   function contestGrid(){
     const open=!contest||contest.crownOpen(0);
@@ -12062,7 +12404,7 @@ const Court = (()=>{
       const body=`${icon(closed?'close':'ultimate')}<span><small>${owner}${id?(series?' · Equipped':' · Locked'):closed?'':' · Ultimate'}</small><b>${title}</b></span>`;
       return `<div class="side-${side^(online?.side||0)}">${id?`<button data-guide="${id}" title="View ${name(id)}’s Ultimate">${body}${icon('next')}</button>`:body}
         ${!side&&offer?action('save-crown',saveCrown?'Equip now':second?'Skip Ultimate':'Save for pick 2','save-crown'):''}</div>`;
-    }).join('')+(contest.done&&draft.includes('orange')?powerButton('orange',0,ready):'')+'</div>';
+    }).join('')+(contest.done?draft.filter(eligibleMutation).map(k=>powerButton(k,0,ready)).join(''):'')+'</div>';
   }
   function showContest(modeButtons){
     clearTimeout(botTimer);
@@ -12092,7 +12434,7 @@ const Court = (()=>{
         return `<div data-side="${side^(online?.side||0)}" aria-current="${i===picks.length?'step':'false'}" title="${title}" aria-label="${title}">${picks[i]?portrait(picks[i]):side?rival:'You'}</div>`;
       }).join('')}</div>`;
     const lineup=`<div class="lineup${triples?' triples':''}"><strong>${triples?'Starting trio':'Starting pair'}</strong><div class="pick-tools"><strong>Bench</strong>${tools}</div>
-      ${draft.map((k,i)=>`<button class="spot" data-slot="${i}" ${ready?'disabled':''} aria-pressed="${swapSlot===i}" aria-label="${i<starters?'Starter '+(i+1):'Bench '+(i-starters+1)}, ${name(k)}${ultimatePicks[0]===k?', Ultimate':k==='orange'&&bloodPicks[0]?', Mutation':''}">${portrait(k)}${lineupBadge(k,0)}</button>`).join('')}</div>`;
+      ${draft.map((k,i)=>`<button class="spot" data-slot="${i}" ${ready?'disabled':''} aria-pressed="${swapSlot===i}" aria-label="${i<starters?'Starter '+(i+1):'Bench '+(i-starters+1)}, ${name(k)}${ultimatePicks[0]===k?', Ultimate':mutationPicks[0]===k?', Mutation':''}">${portrait(k)}${lineupBadge(k,0)}</button>`).join('')}</div>`;
     if(series)modeButtons=seriesBar();
     else if(online)modeButtons=`<div class="online-info side-${online.side}"><b>You · ${sides[online.side]}</b>${action('peer-leave','Leave','quiet')}</div>`;
     $('selection').innerHTML=`
@@ -12111,7 +12453,8 @@ const Court = (()=>{
     $('notice').textContent='';
     const watch=mode==='watch';
     const side=firstPick?1:0;
-    if(!draft.includes('orange'))bloodPicks[side]=false;
+    if(!mutationsEnabled())mutationPicks.fill(null);
+    else if(!draft.includes(mutationPicks[side]))mutationPicks[side]=null;
     if(!shared()){
       if(!draft.length)ultimatePicks[side]=undefined;
       else if(ultimatePicks[side]!==null&&!draft.includes(ultimatePicks[side])){
@@ -12197,6 +12540,13 @@ const Court = (()=>{
       }
       const difficultyChanged=d.pref==='difficulty'&&prefs.difficulty!==d.value;
       prefs[d.pref]=d.pref==='difficulty'?d.value:JSON.parse(d.value);
+      if(d.pref==='mutations'){
+        try{localStorage.setItem('fruit-blitz-mutations',prefs.mutations?'on':'off')}catch{}
+        if(phase==='draft')draftTeam();
+        settings();
+        panel.querySelector('[data-pref=mutations][aria-pressed=true]')?.focus({preventScroll:true});
+        return;
+      }
       if(d.pref==='difficulty'&&mode==='draft'&&phase==='draft'){
         const inSettings=panel.open;
         if(difficultyChanged&&contest?.done)redPicks=contest.lineup(prefs.difficulty).order;
@@ -12244,12 +12594,13 @@ const Court = (()=>{
       return;
     }
     switch(d.action){
-      case 'blood-orange':{
-        if(phase!=='draft'||!draft.includes('orange')||shared()&&!contest?.done||online&&remoteView.locked[online.side])break;
+      case 'black-diamond':case 'blood-orange':{
+        const key=d.action==='black-diamond'?'apple':'orange';
+        if(phase!=='draft'||!eligibleMutation(key)||!draft.includes(key)||shared()&&!contest?.done||online&&remoteView.locked[online.side])break;
         const side=firstPick?1:0;
-        bloodPicks[side]=!bloodPicks[side];
-        keepPreview=true;previewKey='orange';draftTeam();previewForm(bloodPicks[side]);
-        $('selection').querySelector('[data-action=blood-orange]').focus({preventScroll:true});
+        mutationPicks[side]=mutationPicks[side]===key?null:key;
+        keepPreview=true;previewKey=key;draftTeam();previewForm(mutationPicks[side]===key);
+        $('selection').querySelector('[data-action="'+d.action+'"]').focus({preventScroll:true});
         break;
       }
       case 'form-preview':previewForm(btn.getAttribute('aria-pressed')!=='true');break;
@@ -12332,7 +12683,7 @@ const Court = (()=>{
         break;
       case 'mode-local':case 'mode-cpu':case 'mode-watch':{
         const changed=mode!==d.action.slice(5);
-        if(changed){battlefield=Battlefields.draw();bloodPicks.fill(false)}
+        if(changed){battlefield=Battlefields.draw();mutationPicks.fill(null)}
         if(mode==='draft'){draft=[];redPicks=[];ultimatePicks.fill(null);selectedFruit=swapSlot=null}
         clearTimeout(botTimer);contest=series=null;
         mode=d.action.slice(5);if(mode!=='watch')redPicks=[];draftTeam(changed);break;
@@ -12341,7 +12692,7 @@ const Court = (()=>{
         if(mode==='watch')redPicks=draft;
         draft=firstPick;firstPick=null;previewKey=draft[0];draftTeam();break;
       case 'mirror':case 'random':{
-        bloodPicks[firstPick?1:0]=false;
+        mutationPicks[firstPick?1:0]=null;
         draft=d.action==='mirror'?[...firstPick]:randomFive();
         ultimatePicks[firstPick?1:0]=d.action==='mirror'?ultimatePicks[0]:undefined;
         previewKey=draft[0];draftTeam();break;
@@ -12349,12 +12700,12 @@ const Court = (()=>{
       case 'clear':draft=[];draftTeam();break;
       case 'new':
         if(online){
-          if(contest?.done&&!remoteView.locked[online.side])submitOnline({type:'lineup',order:draft,bloodOrange:bloodPicks[0]});
+          if(contest?.done&&!remoteView.locked[online.side])submitOnline({type:'lineup',order:draft,bloodOrange:mutationPicks[0]==='orange',blackDiamond:mutationPicks[0]==='apple'});
           break;
         }
         if(mode==='draft'){
           if(contest?.done){
-            bloodPicks[1]=Tactics.pickBloodOrange(redPicks,draft,prefs.difficulty);
+            mutationPicks[1]=mutationsEnabled()?Tactics.pickMutation(redPicks,draft,prefs.difficulty):null;
             start(draft,redPicks);
           }
           break;
@@ -12368,7 +12719,7 @@ const Court = (()=>{
           else {
             const other=randomFive();
             ultimatePicks[1]=Tactics.pickUltimate(other);
-            bloodPicks[1]=Tactics.pickBloodOrange(other,draft,prefs.difficulty);
+            mutationPicks[1]=mutationsEnabled()?Tactics.pickMutation(other,draft,prefs.difficulty):null;
             start(draft,other);
           }
         }

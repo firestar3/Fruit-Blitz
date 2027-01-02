@@ -4,13 +4,19 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
-## Blood Orange
+## Mutations
 
-A red drop marks Orange’s optional **Mutation**. Pick Orange and turn on **Blood Orange** below your lineup. You can also equip one Ultimate, marked by a gold crown. Your opponent sees the change only after Orange spends five turns on the field.
+Each team can choose one secret Mutation below its lineup or skip it. Choose Apple’s violet diamond or Orange’s red drop. Tap the selected card again to clear it. A gold crown marks a separate Ultimate slot.
 
-In Vs CPU, Local 1v1 and CPU vs CPU, the first eligible fruit gets the crown automatically. Tap the selected Ultimate to unequip it, or select another to move the crown. Blood Orange stays independent of the Ultimate slot.
+Turn off **Settings → Mutations** to play with regular Apple and Orange. All Ultimates remain available. The online host controls this rule for both players.
+
+**[Black Diamond Apple](Field%20Manual.md#black-diamond-apple)** transforms when Apple starts an active turn below 60 HP. Speed and physical damage double, walking range rises by 50% and Blaze Rush refreshes and heals 45 HP on contact. Apple can’t switch out and shatters after its third active turn, even at full health. Regular Apple keeps its original Rotten Core.
+
+**[Blood Orange](Field%20Manual.md#blood-orange)** transforms after five turns on the field.
 
 Blood Orange takes **2× incoming damage** and loses **30 HP to Bloodlust** at the end of each active turn. Neither move costs HP. Blood Moon strikes a 350-unit radius for 60 power after two seconds and restores **20 HP per direct knockout** before Bloodlust. Transfusion heals one ally for up to 90 HP. [Read the transformation rules](Field%20Manual.md#blood-orange).
+
+In Vs CPU, Local 1v1 and CPU vs CPU, the first eligible fruit gets the crown automatically. Tap the selected Ultimate to unequip it, or select another to move the crown. Each team chooses its Mutation separately from its Ultimate.
 
 ## Competitive Draft
 

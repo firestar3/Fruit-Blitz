@@ -2,7 +2,7 @@
 
 **Win by knocking out every opposing fruit.** Standard teams have two active fighters and three reserves. The optional [7v7 draft modifier](#7v7-draft-modifier) starts three fighters with four in reserve. Both teams move and attack at the same time.
 
-[Start a match](#start-a-match) · [Online 1v1](#online-1v1) · [Draft vs CPU](#draft-vs-cpu) · [CPU vs CPU](#cpu-vs-cpu) · [Controls](#controls) · [Timing and aim](#timing-and-aim) · [Elements](#elements) · [Status effects](#status-effects) · [Ultimates](#ultimates) · [Fighter guide](#fighter-guide)
+[Start a match](#start-a-match) · [Online 1v1](#online-1v1) · [Draft vs CPU](#draft-vs-cpu) · [CPU vs CPU](#cpu-vs-cpu) · [Controls](#controls) · [Timing and aim](#timing-and-aim) · [Elements](#elements) · [Status effects](#status-effects) · [Mutations](#mutations) · [Ultimates](#ultimates) · [Fighter guide](#fighter-guide)
 
 ## Battlefields
 
@@ -188,11 +188,19 @@ Slots 1 and 3 take the flanks. Slot 2 starts further forward in the center. Slot
 | Divide and Conquer | Three mini grapes share one regular slot. With both teammates alive, plan five independent actions. Only the last sibling’s knockout opens a reserve slot. |
 | Clone Swarm | Four decoys copy Strawberry’s one route and aim. They never consume an order or a reserve. |
 
+## Mutations
+
+Each team may equip **one Mutation per game** alongside its Ultimate. Look for Apple’s violet diamond or Orange’s red drop. Choose [Black Diamond Apple](#black-diamond-apple) or [Blood Orange](#blood-orange) below your lineup, or leave both off. Tapping the selected card clears it. Choosing the other card replaces it. In a shared draft, choose after the last pick. Your opponent learns your choice only when the fruit transforms.
+
+The first-two-pick limit applies only to Ultimates. In Competitive Draft, you can choose a Mutation again in each new round. Copying another player’s lineup leaves your Mutation slot empty.
+
+**Settings → Mutations** turns both options on or off. This device remembers your preference. Changes during a battle apply next time you select teams. Online, the host sets the rule for the room before connecting. Turning Mutations off keeps regular Apple with Rotten Core, regular Orange with Momentum and every Ultimate.
+
 ## Ultimates
 
 Each team has **one Ultimate slot per match**. A gold crown marks eligible fruits. In Draft vs CPU and Online 1v1, equip an Ultimate on your first or second pick or leave the slot empty for the match.
 
-In other modes, the first eligible fruit gets the crown automatically. Tap the selected Ultimate below your lineup to unequip it, or choose another to move the crown. If you unequip it, the slot stays empty as you edit the team. Clear or Quick pick starts a new lineup with automatic selection. Blood Orange is independent of this choice.
+In other modes, the first eligible fruit gets the crown automatically. Tap the selected Ultimate below your lineup to unequip it, or choose another to move the crown. If you unequip it, the slot stays empty as you edit the team. Clear or Quick pick starts a new lineup with automatic selection. Your Mutation slot is independent of this choice.
 
 The crown stays with the chosen fruit, even on the bench. A knockout never passes it to another fighter. Outside shared drafts, both teams can choose the same Ultimate. Copying a lineup copies the choice, which you can then change. In CPU vs CPU you choose both sides. In solo play the CPU chooses its own.
 
@@ -320,6 +328,21 @@ Cast times use seconds from the start of the turn. Cooldowns use full turns. Ran
 - **Power Up** · Heal 18 HP and deal 50% more damage for the next 2 turns.
 
 **Court tip** · Watch for dark red cracks, yellow eyes and a trail of fire. At 30 HP, a boosted Blaze Rush takes Apple to exactly 60 HP and keeps Rotten Core active. Healing even 1 more HP turns it off.
+
+#### Black Diamond Apple
+
+Equip Apple’s violet diamond during lineup selection. Normal Rotten Core works until Apple **starts a turn on the field below 60 HP**. At 60 HP or more the Mutation waits. Once triggered, Apple keeps its current HP and turns into Black Diamond Apple for **three active turns**, including this one.
+
+| Stat | Regular Apple | Rotten Core | Black Diamond |
+| --- | ---: | ---: | ---: |
+| Speed | 175 | 218.75 | 350 |
+| Walking range | 185 | 185 | 278 |
+| Blaze Rush power | 47 | 59 | 94 |
+| Blaze Rush healing on contact | 12 HP | 30 HP | 45 HP |
+
+Blaze Rush is ready immediately when Apple transforms. The bonuses replace the usual Rotten Core bonuses. Seed Shot, Heat Wave and Power Up keep their normal effects. Healing above 60 HP cannot turn the Mutation off.
+
+**Apple shatters at the end of its third active turn**, even at full health or behind Guard. Its last move resolves first. A linked Dragonfruit falls too. Apple can Dodge and Guard, but cannot choose Switch. If Ring Out or the end of Three’s a Crowd returns Apple to the bench, its remaining turns pause until it returns.
 
 [Back to fighter guide](#fighter-guide)
 
@@ -551,7 +574,7 @@ Existing barriers fall when you are caught. New shields and wards, including tho
 
 #### Blood Orange
 
-Orange’s red drop marks its **Mutation**. Select **Blood Orange** below your lineup to equip it. A crimson button with a checkmark confirms the choice. Select it again to keep regular Orange. In a shared draft, this option appears after both teams finish picking. The Mutation stays secret until it happens. It works alongside any Ultimate, and using it in Competitive Draft leaves the option available in later rounds.
+Orange’s red drop marks its **Mutation**. It shares the slot with Black Diamond Apple. Select **Blood Orange** below your lineup to equip it. A crimson button with a checkmark confirms the choice. Select it again to keep regular Orange. In a shared draft, this option appears after both teams finish picking. The Mutation stays secret until it happens. It works alongside any Ultimate, and using it in Competitive Draft leaves the option available in later rounds.
 
 Orange transforms permanently at the start of its **sixth active turn**. Bench time pauses the count. An immediate switch counts for the incoming fruit. A fruit that arrives at the end of a turn starts counting on the next turn.
 
