@@ -4,6 +4,10 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
+## Blood Orange
+
+Turn on **Blood Orange** while arranging your lineup. Your opponent sees the change only after Orange spends five turns on the field. Blood Orange takes triple damage and has two moves. Blood Moon strikes a 500-unit radius for 85 power after two seconds. Transfusion trades 30 HP to heal one ally for up to 90 HP. [Read the transformation rules](Field%20Manual.md#blood-orange).
+
 ## Competitive Draft
 
 Turn on **Competitive** in Draft vs CPU or the online host settings for a best-of-three series in 5v5 or 7v7. Every round has a fresh draft and one fruit ban per player. Maps rotate through the enabled pool. Each Ultimate activated by either side is locked for the rest of the series. Its fruit stays draftable. [Read the series rules](Field%20Manual.md#competitive-draft).

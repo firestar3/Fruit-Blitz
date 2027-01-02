@@ -547,6 +547,21 @@ Existing barriers fall when you are caught. New shields and wards, including tho
 
 **Court tip** · Choose a route close to the edge of your move ring. Walk sideways to line up Peel Disc and build Momentum before it leaves your hand.
 
+#### Blood Orange
+
+Turn on **Blood Orange** while arranging a full lineup that includes Orange. This optional transformation stays secret until it happens. It works alongside any Ultimate, and using it in Competitive Draft leaves the option available in later rounds.
+
+Orange transforms permanently at the start of its **sixth active turn**. Bench time pauses the count. An immediate switch counts for the incoming fruit. A fruit that arrives at the end of a turn starts counting on the next turn.
+
+Blood Orange keeps its current HP and walking ability. It takes **3× incoming damage** and loses Momentum, all four regular moves, Dodge, Guard and Switch. These two Citrus moves have no cooldown.
+
+| Move | Effect | Cast |
+|---|---|---|
+| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **500 units** of that point for **85 power**. A knockout before release cancels the attack. | 2s |
+| **Transfusion** | Heal one active teammate for up to **90 HP**, then pay **30 HP**. The cost stays fixed and can knock out Blood Orange. | 0.4s |
+
+Transfusion cannot target Blood Orange itself or Coconut in Last Stand. If your target switches, the incoming fighter receives the heal. Sacrificing Blood Orange while linked to Dragonfruit knocks out both fighters.
+
 [Back to fighter guide](#fighter-guide)
 
 ### Lime
