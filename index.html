@@ -382,7 +382,7 @@ h3:first-child{margin-top:0}
 #playerbio p b{font-weight:1000;color:var(--lime)}
 .abilities{gap:.41em;font-size:.94em;margin-top:1.2em;font-weight:900}
 .abilities span:not(.mark){margin-left:.65em}
-#selection{padding:clamp(12px,2.8vh,60px) 4vw;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;font-size:clamp(14px,1.18vw,23px)}
+#selection{padding:clamp(12px,2.8vh,60px) 4vw;align-self:stretch;display:flex;flex-direction:column;justify-content:safe center;min-width:0;min-height:0;font-size:clamp(14px,1.18vw,23px)}
 .pick-head{justify-content:space-between}
 .pick-head strong{font:400 2em var(--title)}
 .pick-head strong span{color:var(--dim);font-size:.7em}
@@ -483,7 +483,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  .abilities .mark{width:1.7em}
  .abilities span:not(.mark){margin-left:.3em}
  .abilities>.icon{display:none}
- #selection{flex:2.27;padding:2.5vh 3.6vw max(2.4vh,env(safe-area-inset-bottom));font-size:clamp(13px,3.2vw,19px);justify-content:center}
+ #selection{flex:2.27;padding:2.5vh 3.6vw max(2.4vh,env(safe-area-inset-bottom));font-size:clamp(13px,3.2vw,19px)}
  .pick-head h2{font-size:clamp(28px,8.5vw,58px)}
  #selection>p{font-size:clamp(12px,3vw,17px);margin-bottom:1.25em}
  .roster,.lineup{gap:1.25vw}
@@ -742,93 +742,72 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  #game[data-mode=watch] #live{font-size:13px}
 }
 
-/* One Ultimate slot, shared by the five picks. */
-.ult-picker{display:grid;grid-template-columns:0.78fr repeat(3,1fr);align-items:stretch;gap:.56em;margin-top:1.55vh}
-.ult-picker strong{display:flex;align-items:center;gap:.38em;font:400 1.24em var(--title)}
-.ult-picker strong .icon{color:#a7680e}
-.ult-picker button{justify-content:flex-start;text-align:left;border:1.5px solid #91a8ae;padding:.4em .62em;border-radius:7px;gap:.6em;min-width:0}
-.ult-picker button b{display:block;font:400 1.05em/1.05 var(--title)}
-.ult-picker button small{font-size:.75em;line-height:1.2;margin-top:.16em}
-.ult-picker button .icon{width:1.68em;height:1.68em}
-.ult-picker button .check{width:1em;height:1em;margin-left:auto}
-.ult-picker button[aria-pressed=false]:enabled:hover{background:#fff3bf;border-color:#956312}
-.ult-picker button:disabled{background:#eeeee6;color:#526165;border:1px dashed #a5b1a9}
-.ult-picker button:disabled .icon{color:inherit}
-.ult-picker button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:white}
-.ult-picker button[aria-pressed=true] small{color:#cfe0eb}
-.ult-picker button[aria-pressed=true] .check{color:var(--lime)}
-.ult-picker button[aria-pressed=true] .crack{color:#75f3ff}
-.ult-picker button[aria-pressed=false]:enabled .crack{color:#087888}
-@media(max-width:1200px){
- .ult-picker button .check{display:none}
- .ult-picker button{gap:.3em;padding-inline:.3em}
+/* Only picked fruits contribute controls below the team. */
+.lineup-powers{display:flex;gap:.56em;margin-top:1.55vh;container:abilities/inline-size;flex-wrap:wrap}
+.lineup-powers+.start-row{margin-top:1.5vh}
+.lineup-choice{position:relative;border:2px solid #b4bdae;background:#fffef6;border-radius:7px;text-align:left;justify-content:flex-start;gap:.56em;padding:.42em .75em;min-width:0}
+.lineup-powers>button{flex:1 1 0;min-height:3.35em}
+.lineup-powers>button:only-child{max-width:max(50%,15em)}
+.lineup-choice span{display:grid;gap:.1em;min-width:0}
+.lineup-choice b,.draft-crowns>.lineup-choice b{font:400 1.1em/1.05 var(--title);color:inherit;text-wrap:balance}
+.lineup-choice small{font:900 .77em/1.1 Nunito}
+.lineup-powers em{font-style:normal}
+.lineup-powers [data-ultimate] small{color:var(--dim)}
+.lineup-powers .ultimate{color:#996209}
+.lineup-choice .check{margin-left:auto;color:var(--lime)}
+.lineup-powers [data-ultimate][aria-pressed=false]:hover{border-color:#a37713;background:#fff3bf}
+.lineup-powers [data-ultimate][aria-pressed=true]{color:white;background:var(--dark);border-color:var(--dark)}
+.lineup-powers [aria-pressed=true] .ultimate{color:#ffde55}
+.lineup-powers [data-ultimate][aria-pressed=true] small{color:#d5e4ec}
+.lineup-powers:has(>:nth-child(4)) em{display:none}
+@container abilities (max-width:780px){
+ .lineup-powers:has(>:nth-child(4))>button{gap:.3em;padding:.4em;font-size:clamp(12px,2.1cqw,16px)}
+ .lineup-powers:has(>:nth-child(4)) .check{position:absolute;right:4px;top:3px;width:.9em;height:.9em}
 }
-@media(max-width:560px){
- .ult-picker strong{display:none}
- #selection .ult-picker{grid-template-columns:repeat(3,1fr)}
- #selection .ult-picker button{justify-content:center}
+@container abilities (max-width:570px){
+ .lineup-powers>button{gap:.4em;padding:.4em .5em;font-size:clamp(12px,3.35cqw,15px)}
+ .lineup-powers:has(>:nth-child(3)) em{display:none}
+ .lineup-powers:has(>:nth-child(3)) .check{position:absolute;right:4px;top:3px;width:.9em;height:.9em}
+ .lineup-powers:has(>:nth-child(4))>button{flex-basis:30%}
 }
-.ult-picker button[aria-pressed=true] .suns{color:#ffd360}
-.ult-picker button[aria-pressed=false]:enabled .dragon{color:#923a75}
-.ult-picker button[aria-pressed=false]:enabled .suns{color:#a24c0f}
-.ult-picker+.start-row{margin-top:1.5vh}
+@container abilities (max-width:380px){
+ .lineup-powers:has(>:nth-child(3))>button{gap:.25em;padding:.35em}
+ .lineup-powers:has(>:nth-child(3))>button>:is(.ultimate,.mutation){display:none}
+ .lineup-powers:has(>:nth-child(3))>button{justify-content:center;text-align:center}
+ .lineup-powers em{display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5),(max-height:565px){
+ .lineup-powers{gap:5px;margin-top:1.1vh}
+ .lineup-powers>button{min-height:42px}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #selection:has(.lineup-powers>:nth-child(4)),#game[data-mode=watch] #selection:has(.lineup-powers){
+   flex:2.5;padding-block:8px
+ }
+ #selection:has(.lineup-powers>:nth-child(4)) .lineup{margin-top:7px}
+ #selection:has(.lineup-powers>:nth-child(4)) .spot{height:clamp(42px,5.5vh,72px)}
+ #selection:has(.lineup-powers>:nth-child(4))>p{margin:3px 0 8px}
+}
 @media(min-width:761px) and (min-height:566px) and (min-aspect-ratio:4/5){
  #lobby{min-height:max(626px,36vw)}
  .roster{min-height:272px}
  #selection{padding-block:min(2.15vh,34px)}
 }
-@media(max-width:980px),(max-aspect-ratio:4/5){
- .ult-picker{gap:6px;margin-top:1.25vh;grid-template-columns:.7fr repeat(3,1fr)}
- .ult-picker button{padding:5px;gap:5px;min-height:40px}
- .ult-picker strong{font-size:1.07em}
- .ult-picker button b{font-size:1em}
- .ult-picker button .icon{width:1.4em;height:1.4em}
- .ult-picker button .check{width:.85em;height:.85em}
-}
 @media(max-width:530px){
- .ult-picker strong{flex-direction:column;justify-content:center;gap:0}
- .ult-picker button{gap:4px;padding:4px}
- .ult-picker button b{font-size:clamp(11px,3.3vw,15px)}
- .ult-picker button small{font-size:clamp(9px,2.58vw,12px)}
- .ult-picker button .check{display:none}
- .ult-picker button .icon{width:1.25em}
  .spot .ultimate{width:1.29em}
  #game[data-phase=draft] #lobby{min-height:723px}
  #game[data-phase=draft][data-mode=watch] #lobby{min-height:752px}
  .start-row .btn:not(.main){font-size:12px;gap:3px;padding-inline:.54em}
 }
 @media(max-width:350px){
- .ult-picker button .icon{display:none}
- .ult-picker button{justify-content:center;text-align:center}
  #game[data-phase=draft] #lobby{min-height:748px}
 }
 @media(orientation:landscape) and (max-height:565px){
  #game[data-phase=draft] #lobby{min-height:505px}
- .ult-picker{margin-top:7px}
- .ult-picker button{font-size:12px;padding:3px 5px;min-height:34px}
 }
 /* Keep every order visible when a roster slot contains three grapes. */
-#selection .ult-picker{grid-template-columns:repeat(var(--owners,4),minmax(0,1fr))}
-.ult-picker strong{display:none}
-.ult-picker button{justify-content:center;text-align:center;gap:.25em;padding:.32em}
-.ult-picker button b{white-space:normal}
-.ult-picker button .check{display:none}
-.ult-picker button[aria-pressed=true] .divide{color:#ccacff}
-.ult-picker button[aria-pressed=true] .crowd{color:var(--lime)}
-.ult-picker button[aria-pressed=false]:enabled .crowd{color:#537715}
 .hp-box.reinforcement:not(.chosen){box-shadow:0 0 0 2px var(--lime)}
 .hp-box.reinforcement em{color:var(--lime)}
-#selection .ult-picker:has(button:nth-of-type(6)) button span{min-width:0}
-#selection .ult-picker:has(button:nth-of-type(6)) button small{line-height:1.1}
-@media(max-width:1450px){
- #selection .ult-picker:has(button:nth-of-type(6)) button .icon{display:none}
- #selection .ult-picker:has(button:nth-of-type(6)) button b{font-size:clamp(11px,1.08vw,15px)}
- #selection .ult-picker:has(button:nth-of-type(6)) .pick-word{display:none}
-}
-@media(max-width:370px){
- #selection .ult-picker:has(button:nth-of-type(6)) button b{font-size:10px}
- #selection .ult-picker:has(button:nth-of-type(6)) button small{font-size:8px}
-}
 #pair:has(> :nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-width:21vw}
 #pair:has(> :nth-child(3)) .fighter-tab{min-height:0;flex-direction:column;gap:1px;text-align:center;justify-content:center;font-size:clamp(10px,1vw,14px);padding:2px}
 #pair:has(> :nth-child(3)) .fighter-tab .icon{display:none}
@@ -839,11 +818,6 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 #choices.review:has(> :nth-child(4)) .slot .portrait{width:32px}
 #choices.review:has(> :nth-child(4)) .slot b{white-space:normal}
 #choices.review:has(> :nth-child(4)) .slot .icon{display:none}
-@media(max-width:1120px){
- .ult-picker button .icon{display:none}
- .ult-picker button b{font-size:clamp(11px,1.32vw,15px)}
- .ult-picker button small{font-size:clamp(9px,1.1vw,12px)}
-}
 @media(max-width:720px) and (min-height:541px),(max-aspect-ratio:4/5){
  #pair:has(> :nth-child(3)){grid-template-columns:repeat(auto-fit,minmax(22%,1fr))}
  #pair:has(> :nth-child(3)) .fighter-tab{max-height:46px;min-height:38px}
@@ -855,8 +829,6 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  #choices.review:has(> :nth-child(4)) .slot small{font-size:9px;line-height:1}
  #choices.review:has(> :nth-child(4)) .slot .portrait{width:22px}
  #choices.review:has(> :nth-child(4)) .slot b{font-size:12px}
- #selection .ult-picker{gap:3px}
- #selection .ult-picker button{padding:2px;min-height:47px}
  #prompt:has([data-move=divide]) span{display:none}
  #prompt:has([data-move=divide]) strong{max-width:none;flex:1}
  #prompt:has([data-move=crowd])>span{display:none}
@@ -890,7 +862,6 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 .candidate[data-owner]:not([data-owner=""]) img{opacity:.56}
 .candidate[data-owner] i{width:auto;padding:0 .45em;color:white;font-size:.83em;background:#146194}
 .candidate[data-owner=CPU] i{background:#aa3629}
-.candidate[data-owner]>.ultimate{background:var(--dark);color:#ffde55;border-radius:50%;padding:2px;width:1.3em;height:1.3em}
 .spot[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--dark);background:#ffdf74}
 .hp-box.real-berry{outline:2px solid #ffda46}
 .hp-box.real-berry::before{content:"REAL";position:absolute;top:100%;left:50%;transform:translateX(-50%);background:#ffda46;color:#132634;font:400 12px/1 var(--title);letter-spacing:.06em;padding:3px 8px;border-radius:0 0 6px 6px}
@@ -921,10 +892,14 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 .draft-crowns button[data-guide]{width:100%}
 .draft-crowns .save-crown{background:white;padding:.45em .6em;border-radius:5px;font-size:.84em;font-weight:950}
 .draft-crowns .save-crown,.draft-crowns .next{margin-left:auto}
-.draft-crowns .save-crown:hover,.draft-crowns button:hover b{text-decoration:underline}
-.candidate[data-crown]>.ultimate{display:block;inset:3px auto auto 3px;padding:2px;width:1.36em;height:1.36em}
-.candidate[data-crown=locked]>.ultimate{left:auto;right:3px}
-.candidate[data-crown=locked]>.icon:not(.ultimate){display:none}
+.draft-crowns .save-crown:hover,.draft-crowns button[data-guide]:hover b{text-decoration:underline}
+/* Keep each fruit's marker visible when a pick number occupies the corner. */
+.candidate:is([data-crown],[data-mutation])>:is(.ultimate,.mutation){display:block;inset:3px auto auto 3px;padding:2px;width:1.36em;height:1.36em;background:var(--dark);color:#ffde55;border-radius:50%}
+.candidate[data-mutation]>.mutation{color:#ff4765;background:#541328}
+.lineup .spot>:is(.ultimate,.mutation){inset:auto auto 3px 3px;width:1.38em;height:1.38em}
+.spot>.mutation{color:#ff4765;background:#541328;border-radius:50%;padding:2px}
+.candidate:is([data-crown],[data-mutation]):has(i)>:is(.ultimate,.mutation){left:auto;right:3px}
+.candidate:is([data-crown],[data-mutation]):has(i)>.icon:first-child{display:none}
 #game[data-mode=draft] .start-row{margin-top:1.75vh}
 #game[data-mode=draft] .start-row .main{min-width:38%}
 .cpu-levels button{white-space:nowrap}
@@ -942,7 +917,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  .draft-crowns>div{padding:5px;min-height:40px}
  .draft-crowns .save-crown{font-size:10px;padding:4px;max-width:5.5em;text-align:center}
  .draft-crowns>div:has(.save-crown)>.icon{display:none}
- .candidate[data-crown]>.ultimate{width:1.14em;height:1.14em;top:2px}
+ .candidate:is([data-crown],[data-mutation])>:is(.ultimate,.mutation){width:1.18em;height:1.18em;top:2px}
  #game[data-mode=draft] #selection>p{min-height:2.65em;margin-bottom:.5em}
  #game[data-mode=draft] .start-row .main{min-width:42%}
  .draft-progress,.draft-difficulty{margin-top:1.26vh}
@@ -957,7 +932,6 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 @media(orientation:landscape) and (max-width:760px) and (max-height:565px){
  #selection .roster .candidate b{font-size:1.58vw}
  #selection .roster .candidate span{font-size:1.39vw}
- #selection .ult-picker:has(button:nth-of-type(6)) button small{font-size:1.35vw}
 }
 /* Shared drafts only. Keep the modifier beside difficulty so the roster
    and start button stay in the same place for both formats. */
@@ -977,7 +951,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 @media(max-width:760px),(max-aspect-ratio:4/5){
  .pick-track.triples{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
  .pick-track.triples div{height:clamp(22px,3.25vh,34px);font-size:.95em}
- .lineup.triples .spot .ultimate{width:1.2em;height:1.2em;left:0;top:auto;bottom:0}
+ .lineup .spot>:is(.ultimate,.mutation){width:1.2em;height:1.2em;left:0;bottom:0}
  .draft-difficulty header button{min-height:2.3em}
 }
 
@@ -1331,17 +1305,24 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
 </style>
   <style>
 /* Blood Orange is chosen in the lineup, independently of the crown. */
-.blood-toggle{border:2px solid #883040;background:#fff6e7;color:#831f32;border-radius:8px;gap:.55em;padding:.32em .72em;font-size:clamp(12px,1.09vw,20px);text-align:left;white-space:nowrap}
-.blood-toggle span{font:400 1.22em/1.1 var(--title)}
-.blood-toggle small{display:block;color:inherit;font:850 .72em/1.25 Nunito}
-.blood-toggle i{display:flex;background:#9e746d;border-radius:1em;width:2.25em;padding:.19em}
-.blood-toggle i:after{content:'';display:block;border-radius:50%;background:white;width:1em;height:1em}
-.blood-toggle[aria-pressed=true]{background:#872033;color:#fff8e8}
-.blood-toggle[aria-pressed=true] .shade{color:#ffbe74}
-.blood-toggle[aria-pressed=true] i{justify-content:flex-end;background:var(--lime)}
-.blood-toggle[aria-pressed=true] i:after{background:var(--dark)}
-.blood-toggle:hover:enabled{box-shadow:0 2px #57122b}
-#form-preview:has(.shade),#panel [data-form=orange]{background:#831f32;color:white}
+.lineup-choice[data-action=blood-orange]{border-color:#af4955;background:#fff0eb;color:#831f32}
+.lineup-choice[data-action=blood-orange] small{color:inherit}
+.lineup-choice .mutation{color:#c8173c}
+.lineup-choice[data-action=blood-orange][aria-pressed=false]:enabled:hover{background:#ffe1df;border-color:#912438}
+.lineup-choice[data-action=blood-orange][aria-pressed=true]{background:#872033;color:#fff8e8;border-color:#872033}
+.lineup-choice[aria-pressed=true] .mutation,#form-preview .mutation,#panel [data-form=orange] .mutation{color:#ff8593}
+#form-preview:has(.mutation),#panel [data-form=orange]{background:#831f32;color:white}
+.draft-crowns:has(.lineup-choice){grid-template-columns:repeat(3,minmax(0,1fr));container:locked-powers/inline-size}
+@container locked-powers (max-width:570px){
+ .draft-crowns>div,.draft-crowns>.lineup-choice{padding:.36em .45em;min-width:0}
+ .draft-crowns :is(.next,.close){display:none}
+ .draft-crowns b{font-size:1.05em}
+ .draft-crowns>.lineup-choice .check{position:absolute;right:4px;top:3px;width:.95em;height:.95em}
+}
+@container locked-powers (max-width:420px){
+ .draft-crowns :is(.ultimate,.mutation){display:none}
+ .draft-crowns>.lineup-choice small{font-size:.88em}
+}
 #playerbio.alternate:has(.abilities .citrus) .identity h2{font-size:clamp(24px,3.85vw,74px)}
 #choices.move.blood-skills{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}
 .blood-skills .skill{gap:1em;padding:1em 1.4em}
@@ -1350,8 +1331,6 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
 .blood-skills .skill b{font:400 1.48em/1.1 var(--title)}
 .blood-skills .skill small{color:#5c3440}
 @media(max-width:960px),(max-aspect-ratio:4/5){
- .blood-toggle{gap:5px;font-size:clamp(10px,2.82vw,13px);padding:4px 6px}
- .pick-head:has(.blood-toggle) h2{font-size:clamp(23px,6.65vw,37px)}
  .blood-skills .skill{gap:.5em;padding:.6em}
  .blood-skills .skill b{font-size:clamp(15px,3.7vw,19px)}
  .blood-skills .skill small{white-space:normal;line-height:1.25}
@@ -1359,11 +1338,6 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
 @media(max-width:720px) and (min-height:541px),(max-aspect-ratio:4/5){
  #choices.move.blood-skills{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
  .blood-skills .skill{gap:3vw;padding:3px 3vw}
-}
-@media(max-height:550px) and (orientation:landscape){
- .blood-toggle{font-size:10px;padding-block:1px}
- .blood-toggle small{display:none}
- .pick-head:has(.blood-toggle) h2{font-size:6vh}
 }
 
 </style>
@@ -5589,6 +5563,7 @@ const Art=(()=>{
     divide:'<circle cx="12" cy="5" r="3.3"/><circle cx="5" cy="17" r="3.3"/><circle cx="19" cy="17" r="3.3"/><path d="M12 9v4m-4 2 4-2 4 2"/>',
     crack:'<path d="m10 2-7 5-1 9 7 6 1-7-4-4 5-3zM15 2l-1 7-4 3 4 3-1 7 9-6-1-9Z"/>',
     ultimate:'<path fill="currentColor" stroke="none" d="m2 5 5.5 5L12 2l4.5 8L22 5l-2 12H4Zm2.5 14h15v3h-15Z"/>',
+    mutation:'<path fill="currentColor" stroke="none" d="M12 1C10 5 4 10 4 14a8 8 0 1 0 16 0C20 10 14 5 12 1Z"/><path d="M8 14q0 3 3 4" stroke="#fff8de" stroke-width="2"/>',
     suns:'<g fill="currentColor" stroke="none"><path d="m9 0 1.9 4.4 4.5-1.8-1.8 4.5L18 9l-4.4 1.9 1.8 4.5-4.5-1.8L9 18l-1.9-4.4-4.5 1.8 1.8-4.5L0 9l4.4-1.9-1.8-4.5 4.5 1.8Z"/><circle cx="18" cy="18" r="3.7"/></g><path d="M18 12v2m0 8v1m-6-5h2m8 0h1" stroke-width="1.6"/>',
     play:'<path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/>',
     pause:'<path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/>',
@@ -11081,7 +11056,7 @@ const Court = (()=>{
   const bloodRules=`After five turns on the field, Orange keeps its HP and walking range but replaces Momentum and its actions with Bloodlust, Blood Moon and Transfusion. It takes ${Spatial.bloodDamage}× damage and loses ${Spatial.bloodlust} HP at the end of each active turn. Bench time pauses both effects. Your choice stays secret until activation and uses no Ultimate slot.`;
   // Preview state belongs to the viewer, never to a draft or a live unit.
   const forms={
-    orange:{model:'bloodorange',label:'Blood Orange',icon:'shade'},
+    orange:{model:'bloodorange',label:'Blood Orange',icon:'mutation'},
     grape:{model:'split',label:'Split Grapes'},
     coconut:{model:'shattered',label:'Last Stand'},
     strawberry:{model:'swarm',label:'Clone Swarm'}
@@ -11745,7 +11720,7 @@ const Court = (()=>{
      <p>${a.desc}</p><small>${a.power?a.power+' power'+(a.twinBloom?' × 2':a.count?' × '+a.count:'')+' · ':''}${a.twinBloom?a.radius+' radius · '+a.windup+'s / '+a.secondWindup+'s':(a.range?a.range+' range · ':'')+Number(a.windup.toFixed(2))+'s cast'} · ${a.cd?a.cd+' turn cooldown':'No cooldown'}${remaining?' · '+remaining+' turns left':''}</small></div></div>`;
   }
   function formData(id,mini){
-    if(id==='orange')return {title:'Blood Orange',role:'Hidden form',stats:facts(id),
+    if(id==='orange')return {title:'Blood Orange',role:'Mutation',stats:facts(id),
       moves:Spatial.bloodMoves,passive:{name:'Bloodlust',desc:`Take ${Spatial.bloodDamage}× damage. Lose ${Spatial.bloodlust} HP after healing at the end of each turn on the field. This can knock you out. Neither move costs HP. No Dodge, Guard or Switch.`},
       detail:bloodRules};
     if(id==='grape'){
@@ -11849,7 +11824,7 @@ const Court = (()=>{
        ${u?.divided?'<p>Shared slot &middot; '+Object.keys(units).filter(id=>units[id].mini===k).map(id=>name(id)+' '+units[id].hp+'/40').join(' &middot; ')+'</p>':facts(k,units)}
        ${matchup(f.element)}
        ${u?.bloodOrange||u?.shattered?'':'<p class="passive"><b>'+f.passive.name+'</b> · '+f.passive.desc+'</p>'}
-       ${species(k)==='orange'&&!u?.bloodOrange?'<p><b>Hidden transformation</b> · Choose Blood Orange when arranging your lineup. '+bloodRules+'</p>':''}
+       ${species(k)==='orange'&&!u?.bloodOrange?'<p><b>Mutation</b> · Choose Blood Orange below your lineup. '+bloodRules+'</p>':''}
        ${match?Spatial.statuses({units,teams:state.teams},k).map(s=>'<p><b>'+s.name+'</b> '+s.desc+'</p>').join(''):''}
        ${ultimateInfo(k,u)}
        ${(u?.bloodOrange?Spatial.bloodMoves:f.moves).map((a,i)=>{
@@ -11902,7 +11877,8 @@ const Court = (()=>{
       ${Battlefields.guide(battlefield)}
       ${draftRules}
       <h3>Online 1v1</h3><p>Choose Create room, then send the four digits to a friend. They enter them under Join a friend and press Join room. The draft starts as soon as you connect. Keep both games open. The same optional Ultimate rule applies to your first two picks. Each player arranges their own lineup privately.</p>
-      <h3>Ultimates</h3><p>Pear, Strawberry, Grape, Coconut, Pineapple and Dragonfruit have Ultimates. Outside shared drafts, you can change the crown below your lineup before battle. Last Stand triggers automatically. Press <b>F</b> for other Ultimates. See each fruit’s profile for the full rules.</p>
+      <h3>Ultimates</h3><p>A gold crown marks an available Ultimate. Outside shared drafts, pick a crowned fruit to see its Ultimate below your lineup. Choose one for your team. Last Stand triggers automatically. Press <b>F</b> for other Ultimates.</p>
+      <h3>Mutation</h3><p>A red drop marks Orange. Turn on Blood Orange below your lineup to transform after five turns on the field. The choice stays secret until then and uses no Ultimate slot.</p>
       <p>The court measures 1,000 by 600 units. Speed is in units per second. Move range is the farthest you can walk during a turn. Cast time starts when the turn begins. Projectiles keep flying if their shooter falls.</p>
       <h3>Shared actions</h3>${['dodge','guard','swap'].map(i=>moveCard(move('apple',i))).join('')}
       <p>Lemon can normally dodge every turn. Switching sends the new fighter to the same position. A knockout brings in the first reserve after the turn.</p>
@@ -11987,21 +11963,30 @@ const Court = (()=>{
     draftMini='purple';
     previewForm(false);
   }
-  function bloodToggle(side,locked=false){
-    if(!draft.includes('orange'))return '';
-    return `<button class="blood-toggle" data-action="blood-orange" aria-pressed="${bloodPicks[side]}" title="${bloodRules}" ${locked?'disabled':''}>
-      ${icon('shade')}<span>Blood Orange<small>Secret · 5 field turns</small></span><i aria-hidden="true"></i></button>`;
+  function powerButton(k,side,locked=false){
+    const mutation=k==='orange';
+    const label=mutation?'Mutation':'Ultimate';
+    const title=mutation?forms.orange.label:ultimates[k].name;
+    const equipped=mutation?bloodPicks[side]:ultimatePicks[side]===k;
+    const attr=mutation?'data-action="blood-orange"':`data-ultimate="${k}"`;
+    const hint=mutation?bloodRules:(equipped?'Equipped':'Equip')+' · '+title;
+    const owner=mutation?'Mutation':name(k)+'<em> · Ultimate</em>';
+    return `<button class="lineup-choice" ${attr} aria-pressed="${equipped}" aria-label="${name(k)} ${label}, ${title}" title="${hint}" ${locked?'disabled':''}>
+      ${icon(mutation?'mutation':'ultimate')}<span><small>${owner}</small><b>${title}</b></span>${equipped?icon('check'):''}</button>`;
   }
-  function ultimatePicker(chosen){
-    const options=Object.entries(ultimates);
-    if(!options.length)return '<p>No Ultimate available on your team.</p>';
-    return '<div class="ult-picker" style="--owners:'+options.length+'" role="group" aria-label="Choose one Ultimate for this team"><strong>'+icon('ultimate')+' Ultimate</strong>'+
-      options.map(([k,ult])=>{
-        const owned=draft.includes(k),equipped=chosen===k;
-        const label=owned?name(k):'<span class="pick-word">Pick </span>'+name(k);
-        return `<button data-ultimate="${k}" aria-pressed="${equipped}" ${owned?'':'disabled'} title="${owned?'Equip '+ult.name:'Add '+name(k)+' to this team'}">
-          ${icon(ult.icon)}<span><b>${ult.name}</b><small>${label}</small></span>${equipped?icon('check'):''}</button>`;
-      }).join('')+'</div>';
+  function lineupPowers(side){
+    const choices=draft.filter(k=>ultimates[k]||k==='orange').map(k=>powerButton(k,side));
+    if(!choices.length)return '';
+    return `<div class="lineup-powers" role="group" aria-label="Lineup abilities">${choices.join('')}</div>`;
+  }
+  function rosterMarker(k,crown){
+    if(k==='orange')return {attrs:'data-mutation title="Mutation · Blood Orange"',label:', Blood Orange Mutation',art:icon('mutation')};
+    if(crown)return {attrs:`data-crown="${crown}" title="Ultimate · ${ultimates[k].name}"`,label:', Ultimate '+ultimates[k].name,art:icon('ultimate')};
+    return {attrs:'',label:'',art:''};
+  }
+  function lineupBadge(k,side){
+    if(k===ultimatePicks[side])return icon('ultimate');
+    return k==='orange'&&bloodPicks[side]?icon('mutation'):'';
   }
   function contestGrid(){
     const open=!contest||contest.crownOpen(0);
@@ -12012,13 +11997,13 @@ const Court = (()=>{
       const banned=contest?.bans.includes(k),spent=series?.used.includes(k);
       const available=!banned&&!spent&&!owner&&ultimates[k]&&open;
       const label=banned?'Banned':owner?owner+' '+(Math.max(cpu,you)+1):spent?'Base only':'';
-      const crown=locked||available;
+      const marker=rosterMarker(k,locked?'locked':available?'open':null);
       const blocked=contest&&!(contest.banning?contest.canBan(0,k):contest.canPick(0,k));
       return `<button class="candidate ${f.element}" data-pick="${k}" data-owner="${owner}"
-        aria-pressed="${selectedFruit===k}" aria-label="${f.name}, ${label||f.role}${crown?', '+ultimates[k].name:''}"
+        aria-pressed="${selectedFruit===k}" aria-label="${f.name}, ${label||f.role}${marker.label}"
         ${banned?'data-banned title="Banned for this round"':spent?'data-spent title="'+ultimates[k].name+' is out for this series"':''}
-        ${blocked?'disabled':''} ${crown?'data-crown="'+(locked?'locked':'open')+'" title="'+ultimates[k].name+'"':''}>
-        ${icon(f.element)}${portrait(k)}<b>${name(k)}</b><span>${f.role}</span>${label?'<i>'+label+'</i>':''}${crown?icon('ultimate'):''}</button>`;
+        ${blocked?'disabled':''} ${banned?'':marker.attrs}>
+        ${icon(f.element)}${portrait(k)}<b>${name(k)}</b><span>${f.role}</span>${label?'<i>'+label+'</i>':''}${banned?'':marker.art}</button>`;
     }).join('')+'</div>';
   }
   function draftIntro(modeButtons){
@@ -12062,7 +12047,7 @@ const Court = (()=>{
       <div class="start-row">${seriesBar()}<button class="btn main" data-action="lock-ban" ${yours&&selectedFruit?'':'disabled'}>${!yours?rival+' banning…':selectedFruit?'Ban '+name(selectedFruit):'Ban fruit'}</button></div>`;
     if(!online&&!yours)botTimer=setTimeout(cpuPick,900);
   }
-  function draftCrowns(){
+  function draftCrowns(ready){
     const offer=crownOffer();
     return '<div class="draft-crowns" aria-live="polite">'+ultimatePicks.map((id,side)=>{
       const owner=side?opponent():'You';
@@ -12075,7 +12060,7 @@ const Court = (()=>{
       const body=`${icon(closed?'close':'ultimate')}<span><small>${owner}${id?(series?' · Equipped':' · Locked'):closed?'':' · Ultimate'}</small><b>${title}</b></span>`;
       return `<div class="side-${side^(online?.side||0)}">${id?`<button data-guide="${id}" title="View ${name(id)}’s Ultimate">${body}${icon('next')}</button>`:body}
         ${!side&&offer?action('save-crown',saveCrown?'Equip now':second?'Skip Ultimate':'Save for pick 2','save-crown'):''}</div>`;
-    }).join('')+'</div>';
+    }).join('')+(contest.done&&draft.includes('orange')?powerButton('orange',0,ready):'')+'</div>';
   }
   function showContest(modeButtons){
     clearTimeout(botTimer);
@@ -12105,13 +12090,13 @@ const Court = (()=>{
         return `<div data-side="${side^(online?.side||0)}" aria-current="${i===picks.length?'step':'false'}" title="${title}" aria-label="${title}">${picks[i]?portrait(picks[i]):side?rival:'You'}</div>`;
       }).join('')}</div>`;
     const lineup=`<div class="lineup${triples?' triples':''}"><strong>${triples?'Starting trio':'Starting pair'}</strong><div class="pick-tools"><strong>Bench</strong>${tools}</div>
-      ${draft.map((k,i)=>`<button class="spot" data-slot="${i}" ${ready?'disabled':''} aria-pressed="${swapSlot===i}" aria-label="${i<starters?'Starter '+(i+1):'Bench '+(i-starters+1)}, ${name(k)}${ultimatePicks[0]===k?', Ultimate':''}">${portrait(k)}${ultimatePicks[0]===k?icon('ultimate'):''}</button>`).join('')}</div>`;
+      ${draft.map((k,i)=>`<button class="spot" data-slot="${i}" ${ready?'disabled':''} aria-pressed="${swapSlot===i}" aria-label="${i<starters?'Starter '+(i+1):'Bench '+(i-starters+1)}, ${name(k)}${ultimatePicks[0]===k?', Ultimate':k==='orange'&&bloodPicks[0]?', Mutation':''}">${portrait(k)}${lineupBadge(k,0)}</button>`).join('')}</div>`;
     if(series)modeButtons=seriesBar();
     else if(online)modeButtons=`<div class="online-info side-${online.side}"><b>You · ${sides[online.side]}</b>${action('peer-leave','Leave','quiet')}</div>`;
     $('selection').innerHTML=`
-      <div class="pick-head" aria-live="polite"><h2>${header}</h2>${done&&draft.includes('orange')?bloodToggle(0,ready):`<strong>${Math.min(order.length,picks.length+1)}<span>/${order.length}</span></strong>`}</div>
+      <div class="pick-head" aria-live="polite"><h2>${header}</h2><strong>${Math.min(order.length,picks.length+1)}<span>/${order.length}</span></strong></div>
       <p role="status">${hint}</p>
-      ${contestGrid()}${done?lineup:track}${draftCrowns()}
+      ${contestGrid()}${done?lineup:track}${draftCrowns(ready)}
       <div class="start-row">${modeButtons}<button class="btn main" data-action="${done?'new':'lock-fruit'}" ${done&&!ready||yours&&selectedFruit?'':'disabled'}>${button}</button></div>`;
     if(!online&&turn===1)botTimer=setTimeout(cpuPick,900);
   }
@@ -12126,7 +12111,6 @@ const Court = (()=>{
     const side=firstPick?1:0;
     if(!draft.includes('orange'))bloodPicks[side]=false;
     if(!shared()&&!draft.includes(ultimatePicks[side]))ultimatePicks[side]=draft.find(k=>ultimates[k])||null;
-    const equipped=ultimatePicks[side];
     const first=watch?'Blue team':'Player 1',second=watch?'Red team':'Player 2';
     const heading=mode==='cpu'?'Choose your five':(firstPick?second:first)+' · Pick five';
     const hint=draft.length===5?'Tap a pick to remove it. A new fruit replaces slot 5.':firstPick?'Pick any five, including Player 1’s fruits. First two start.':'First two start on the field. '+(mode==='local'?'Player 2':'The CPU')+' picks next.';
@@ -12139,15 +12123,16 @@ const Court = (()=>{
       preferences();preview(previewKey);return;
     }
     $('selection').innerHTML=`
-      <div class="pick-head"><h2>${heading}</h2>${draft.length===5&&draft.includes('orange')?bloodToggle(side):`<strong>${draft.length}<span>/5</span></strong>`}</div>
+      <div class="pick-head"><h2>${heading}</h2><strong>${draft.length}<span>/5</span></strong></div>
       ${watch?cpuLevels():'<p>'+hint+'</p>'}
       <div class="roster">${roster.map(k=>{
         const f=fighters[k],n=draft.indexOf(k);
-        return `<button class="candidate ${f.element}" data-pick="${k}" aria-pressed="${n>=0}" aria-label="${f.name}, ${cap(f.element)}, ${f.role}">${icon(f.element)}${portrait(k)}<b>${f.name}</b><span>${f.role}</span>${n>=0?'<i>'+(n+1)+'</i>':''}</button>`;
+        const marker=rosterMarker(k,ultimates[k]?'open':null);
+        return `<button class="candidate ${f.element}" data-pick="${k}" ${marker.attrs} aria-pressed="${n>=0}" aria-label="${f.name}, ${cap(f.element)}, ${f.role}${marker.label}">${icon(f.element)}${portrait(k)}<b>${f.name}</b><span>${f.role}</span>${n>=0?'<i>'+(n+1)+'</i>':''}${marker.art}</button>`;
       }).join('')}</div>
       <div class="lineup"><strong>Starting pair</strong><div class="pick-tools"><strong>Bench</strong>${action('random',icon('shuffle')+' Quick pick','quiet')}${action('clear','Clear','quiet')}</div>
-      ${Array.from({length:5},(_,i)=>draft[i]?`<button class="spot" data-remove="${draft[i]}" aria-label="Remove ${name(draft[i])}">${portrait(draft[i])}${icon('close')}${equipped===draft[i]?icon('ultimate'):''}</button>`:`<div class="spot empty">${i+1}</div>`).join('')}</div>
-      ${ultimatePicker(equipped)}
+      ${Array.from({length:5},(_,i)=>draft[i]?`<button class="spot" data-remove="${draft[i]}" aria-label="Remove ${name(draft[i])}">${portrait(draft[i])}${icon('close')}${lineupBadge(draft[i],side)}</button>`:`<div class="spot empty">${i+1}</div>`).join('')}</div>
+      ${lineupPowers(side)}
       <div class="start-row">${firstPick?action('first-team',icon('back')+' '+first,'btn')+action('mirror',watch?'Copy Blue':'Copy P1','btn'):modeButtons}
       <button class="btn main" data-action="new" ${draft.length===5?'':'disabled'}>${nextLabel} ${icon('next')}</button></div>`;
     preferences();preview(previewKey);

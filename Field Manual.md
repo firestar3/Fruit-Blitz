@@ -190,7 +190,7 @@ Slots 1 and 3 take the flanks. Slot 2 starts further forward in the center. Slot
 
 ## Ultimates
 
-Each team has **one Ultimate slot per match**. Pear, Strawberry, Grape, Coconut, Pineapple and Dragonfruit can carry it. In Draft vs CPU and Online 1v1, equip one on your first or second pick or leave the slot empty for the match. In the other modes, use the selector beneath your lineup to change the holder before battle. A team with no eligible fighters plays without an Ultimate.
+Each team has **one Ultimate slot per match**. A gold crown marks eligible fruits. In Draft vs CPU and Online 1v1, equip an Ultimate on your first or second pick or leave the slot empty for the match. In other modes, the first eligible fruit gets the crown. Each Ultimate you pick appears below your lineup, where you can change the holder before battle. A team with no eligible fighters plays without an Ultimate.
 
 The crown stays with the chosen fruit, even on the bench. A knockout never passes it to another fighter. Outside shared drafts, both teams can choose the same Ultimate. Copying a lineup copies the choice, which you can then change. In CPU vs CPU you choose both sides. In solo play the CPU chooses its own.
 
@@ -549,7 +549,7 @@ Existing barriers fall when you are caught. New shields and wards, including tho
 
 #### Blood Orange
 
-Turn on **Blood Orange** while arranging a full lineup that includes Orange. This optional transformation stays secret until it happens. It works alongside any Ultimate, and using it in Competitive Draft leaves the option available in later rounds.
+Orange’s red drop marks its **Mutation**. Select **Blood Orange** below your lineup to equip it. A crimson button with a checkmark confirms the choice. Select it again to keep regular Orange. In a shared draft, this option appears after both teams finish picking. The Mutation stays secret until it happens. It works alongside any Ultimate, and using it in Competitive Draft leaves the option available in later rounds.
 
 Orange transforms permanently at the start of its **sixth active turn**. Bench time pauses the count. An immediate switch counts for the incoming fruit. A fruit that arrives at the end of a turn starts counting on the next turn.
 
