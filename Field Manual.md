@@ -557,7 +557,7 @@ Blood Orange keeps its current HP and walking ability. It takes **3× incoming d
 
 | Move | Effect | Cast |
 |---|---|---|
-| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **500 units** of that point for **85 power**. A knockout before release cancels the attack. | 2s |
+| **Blood Moon** | Aim anywhere on the court. Hit every enemy within **300 units** of that point for **85 power**. A knockout before release cancels the attack. | 2s |
 | **Transfusion** | Heal one active teammate for up to **90 HP**, then pay **30 HP**. The cost stays fixed and can knock out Blood Orange. | 0.4s |
 
 Transfusion cannot target Blood Orange itself or Coconut in Last Stand. If your target switches, the incoming fighter receives the heal. Sacrificing Blood Orange while linked to Dragonfruit knocks out both fighters.

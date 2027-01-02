@@ -1675,8 +1675,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ]);
   // This is a form of the existing Orange slot, never an extra draft pick.
   const bloodMoves=[
-    skill('Blood Moon','blast','special','citrus',85,0,60,1200,500,0,
-      'Strike every enemy within 500 units of the chosen point after 2 seconds. A knockout before release cancels the strike.',
+    skill('Blood Moon','blast','special','citrus',85,0,60,1200,300,0,
+      'Strike every enemy within 300 units of the chosen point after 2 seconds. A knockout before release cancels the strike.',
       {bloodMoon:true}),
     skill('Transfusion','support','special','citrus',0,0,12,0,0,0,
       'Give one active ally up to 90 HP at a cost of 30 HP. You can sacrifice your last HP to heal them.',
@@ -3552,6 +3552,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const reach=Spatial.reach(state,actor,0);
       const escape=step(state,unit,foe,mate,reach,true,random,true);
       const dest=tactical?avoidVent(state,unit,escape,reach):escape;
+      // A two-second cast leaves time for a full walk. A midpoint that
+      // barely touches two hitboxes is a poor bet if both can walk clear.
+      const targets=foes.map(key=>{
+        const stride=Math.min(Spatial.reach(state,key,0),Spatial.speed(state,key)*moon.windup);
+        return {key,stride,radius:moon.radius+Spatial.radius(units[key])};
+      });
       const center=foes.reduce((p,k)=>({x:p.x+units[k].x/foes.length,y:p.y+units[k].y/foes.length}),{x:0,y:0});
       const aims=[mix(center,{x:500,y:300},.32),...foes.map(k=>point(units[k]))];
       for(let i=0;i<foes.length;i++)for(let j=i+1;j<foes.length;j++)
@@ -3559,15 +3565,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const danger=tactical&&(unit.hp<=36||distance(unit,foe)<300)&&!unit.barrier;
       for(const aim of aims){
         const damage={};
-        for(const key of foes){
-          const gap=distance(units[key],aim);
-          if(gap>moon.radius+Spatial.radius(units[key]))continue;
+        let anchored=false;
+        for(const {key,stride,radius} of targets){
+          const margin=radius-distance(units[key],aim);
+          if(margin<0)continue;
+          if(margin>=Math.min(moon.radius/2,stride/2+level.error/3))anchored=true;
           const hit=hitEstimate(0,key,moon.windup);
           // A late cast is much less reliable than the fast rescue.
-          hit.amount*=Math.min(1,.45+(moon.radius-gap)/380)*(danger ? .55 : 1);
+          hit.amount*=(.4+.6*Math.min(1,margin/Math.max(1,stride)))*(danger ? .55 : 1);
           damage[key]=hit;
         }
-        if(Object.keys(damage).length)offer(0,dest,aim,0,damage);
+        if(anchored)offer(0,dest,aim,0,damage);
       }
       for(const key of allies){
         const ally=units[key];
@@ -4949,7 +4957,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const Match=globalThis.FruitMatch || require('./match.js');
   const S=globalThis.Spatial || require('./spatial.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v20';
+  const opening='coin-v21';
   const publicChoice=type=>type==='pick'||type==='ban';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -5637,7 +5645,7 @@ globalThis.Fruits = (() => {
   };
 
   // Keep Orange's silhouette so its original reach and footprint read correctly.
-  shapes.bloodorange=[32,46,0xe32819,0x980325,0x401331,0xff9c37,4,shapes.orange[7]];
+  shapes.bloodorange=[32,46,0xa31319,0x2a1421,0x291321,0xf24710,4,shapes.orange[7]];
   const material = new T.MeshLambertMaterial({vertexColors: true, flatShading: true, side:T.DoubleSide});
   const cache = new Map();
   const pigments = new Map();
@@ -5726,7 +5734,7 @@ globalThis.Fruits = (() => {
 
   function skin(b, key, color, profile) {
     const n = key==='watermelon' ? 40 : 24;
-    const peel = key==='apple' ? [] : null;
+    const peel = key==='apple'||key==='bloodorange' ? [] : null;
     let previous;
     for (let i=0;i<profile.length;i+=2) {
       const row = [];
@@ -5751,7 +5759,8 @@ globalThis.Fruits = (() => {
           if(key==='bloodorange'){
             const a=(j+.5)*tau/n;
             const blot=sin(5*a+i*.51)+sin(3*a-i*.28)+cos(9*a+i*1.63)*.67;
-            c=cos(a)>.51&&profile[i]>=-12?color:blot<-.97?0x680d2c:blot<.08?0x970822:blot<1?0xc3181d:0xf34410;
+            const face=cos(a)>.64&&profile[i]>=-22;
+            c=face?(profile[i]===1?0xdd2411:color):blot<-.97?0x220f1d:blot<.4?0x431420:blot<1?0x69101c:0x931214;
           }
           if(key==='peach')c=profile[i]<0?0xffb37c:profile[i]<18?0xff9779:0xff7777;
           if(key==='cherry')c=profile[i]<0?0xae0642:profile[i]<16?0xe40d45:0xfe3249;
@@ -5773,21 +5782,23 @@ globalThis.Fruits = (() => {
       previous = row;
       if(peel)peel.push(row);
     }
-    if(peel)appleCracks(b,peel);
+    if(key==='bloodorange')bloodRind(b,peel);
+    else if(peel)appleCracks(b,peel);
   }
 
   // Place tapered splits on the actual peel, including the lobes at the stem.
   // Each point specifies a column around the fruit, a profile row and a width.
-  function appleCracks(body,peel) {
-    const cracks=new Joint(body,'cracks');
-    cracks.visible=false;
-    const point=(x,y)=>{
+  function peelPoint(peel,x,y,lift=1.018) {
       const i=Math.floor(x), k=Math.floor(y), row=peel[k], next=peel[k+1];
       const j=(i+row.length)%row.length, h=(j+1)%row.length, u=x-i, v=y-k;
       // Use the same diagonal as skin() so the ribbon stays flush on each facet.
       return V(row[j]).multiplyScalar(1-max(u,v)).addScaledVector(V(next[h]),min(u,v))
-        .addScaledVector(V(u>v?row[h]:next[j]),abs(u-v)).multiplyScalar(1.018).toArray();
-    };
+        .addScaledVector(V(u>v?row[h]:next[j]),abs(u-v)).multiplyScalar(lift).toArray();
+  }
+  function appleCracks(body,peel) {
+    const cracks=new Joint(body,'cracks');
+    cracks.visible=false;
+    const point=(x,y)=>peelPoint(peel,x,y);
     function split(path){
       let prev;
       for(let i=1;i<path.length;i++){
@@ -5810,6 +5821,40 @@ globalThis.Fruits = (() => {
       side([[8,5,.3],[9,4,.14],[10.4,3,0]]);
     }
     split([[12,9,.53],[11.3,8,.42],[12.4,7,.33],[11.5,6,.35],[12.8,5,.25],[12,4,0]]);
+  }
+
+  // The scorched shell curls up along the edges of the bright citrus seams.
+  function bloodRind(body,peel){
+    const fire=new Joint(body,'rindLight');
+    for(const s of [-1,1]){
+      const p=(x,y,h)=>peelPoint(peel,s*x,y,h);
+      const seam=path=>{
+        for(let i=1;i<path.length;i++){
+          const [a,b,w]=path[i-1],[x,y,v]=path[i];
+          const n=Math.ceil(Math.hypot(x-a,y-b)*6);
+          let l,r,m;
+          for(let j=0;j<=n;j++){
+            const f=j/n,k=a+(x-a)*f,h=b+(y-b)*f,t=w+(v-w)*f;
+            const left=p(k-t,h,1.026),right=p(k+t,h,1.026),mid=p(k,h,1.03);
+            if(j){
+              fire.quad(0xff2509,l,left,right,r);
+              fire.quad(0xff9d24,l,left,mid,m);
+            }
+            l=left;r=right;m=mid;
+          }
+        }
+      };
+      for(let i=0;i<3;i++){
+        const k=i*3.2;
+        const off=.15*sin(k+2*s);
+        body.tri(0x240e1d,p(k+3.1,3,1.05),p(k+4.1,5.1,1.09),p(k+5.5,4.6,1.04));
+        body.tri(0x451224,p(k+3.1,3,1.05),p(k+5.5,4.6,1.04),p(k+4.7,2.25,1.1));
+        body.tri(0x240e1d,p(k+3.1,3,1.05),p(k+4.7,2.25,1.1),p(k+3.4,.9,1.025));
+        seam([[k+4.4,6.1,.15],[k+3.65,4.7,.22],[k+3.95+off,4.05,.11],
+          [k+3.14,3.43,.15],[k+3.45,2.79,.1],[k+2.36,1.04,0]]);
+        seam([[k+3.2,3.43,.1],[k+2.61,3.73,.09],[k+2.1,3.51,0]]);
+      }
+    }
   }
 
   // A curled, ridged leaf with a separate bright edge and a pointed tip.
@@ -5858,11 +5903,35 @@ globalThis.Fruits = (() => {
     for(const s of [-1,1]) {
       const x=s*11;
       b.oval(ink,x,24,17.6,11,10,6,-.65,s*.33);
-      b.oval(blood?gold:white,x,25,19,10,8.5,5.7,-.65,s*.33);
-      b.oval(blood?0x490e35:0x0076ae,x,26,20,8.8,7.4,5.4,-.65,s*.33);
-      b.oval(blood?0xa2082c:0x58f6ff,x,28.1,20,7.6,5,4.37,-.65,s*.33);
-      b.oval(white,x-2.7,28,24,2.7,1.7,1.2,-.65,s*.33,.35);
+      b.oval(blood?0xd84b0d:white,x,25,19,10,8.5,5.7,-.65,s*.33);
+      b.oval(blood?0x130d19:0x0076ae,x,26,20,8.8,7.4,5.4,-.65,s*.33);
+      b.oval(blood?0x4c0b23:0x58f6ff,x,28.1,20,7.6,5,4.37,-.65,s*.33);
+      if(blood){
+        b.rod(0xff5a18,[x-2*s,31,22],[x+2*s,27,25],.18,.84);
+        b.rod(0xff3504,[x+2*s,27,25],[x-2*s,24,25.6],.84,.29);
+      }else b.oval(white,x-2.7,28,24,2.7,1.7,1.2,-.65,s*.33,.35);
     }
+  }
+
+  // Folded, hooked leaves form a crown around the old stem and goggles.
+  function bloodCrown(top){
+    for(const s of [-1,1]){
+      let L,R,M;
+      for(const [x,y,z,w] of [[4,29,-4,3],[13,37,-6,8],[26,43,-9,7],[33,51,-8,4],[35,61,-3,0]]){
+        const left=[s*(x-w),y+w*.34,z-w*.54],right=[s*(x+w),y-w*.57,z+w*.15];
+        const mid=[s*x,y,z+w*.79];
+        if(M){
+          top.quad(y>51?0xff5412:0x9c1024,L,left,mid,M);
+          top.quad(y>51?0x991022:0x290d1c,M,mid,right,R);
+          top.quad(0x491123,L,left,right,R);
+          top.rod(0xf6370c,M,mid,1,y>51?.15:.9);
+        }
+        L=left;M=mid;R=right;
+      }
+      blade(top,s*15,31,-10,s*1.88,31,9,7,0x781127,0xe71b15);
+      blade(top,s*4,34,-9,s*2.5,23,22,9,0x260f1d,0x9d1524);
+    }
+    blade(top,0,31,-1,-2.94,23,29,10,0x7f0721,0xff2d07);
   }
 
   function kiwiRuff(b,profile) {
@@ -6080,10 +6149,8 @@ globalThis.Fruits = (() => {
         const blood=key==='bloodorange';
         goggles(b,blood);
         top.rod(blood?0x4a182e:0x266836,[0,29,0],[5,39,-2],3.4,2.3);
-        if(blood){
-          blade(top,4,37,0,1.85,35,14,12,0x78122d,0xff3511);
-          blade(top,4,36,0,-2.23,28,14,9,0x471731,0xcc0d2e);
-        }else{
+        if(blood)bloodCrown(top);
+        else{
           sprout(top,5,37,1);
           blade(top,3,34,-1,-2.23,24,11,10);
         }
@@ -6150,7 +6217,63 @@ globalThis.Fruits = (() => {
     }
   }
 
+  function bloodFace(b,profile){
+    const closed=new Joint(b,'dazed');
+    const night=0x180c19;
+    for(const s of [-1,1]){
+      const eye=new Joint(b,'eye'+s,s*11.6,3.35,27.4);
+      eye.rotation.set(-.13,s*.39,0);
+      const fire=new Joint(eye,'coreEye'+s);
+      // Layered tapered lids leave a sliver of light at the outer corner.
+      const lens=(joint,color,scale,z)=>{
+        const p=(x,y,h=0)=>[s*x*scale,y*scale,z+h];
+        const rim=[p(-10.7,-.5),p(-2,3.1,1.4),p(12.7,8.4,-1),p(9,-2),p(3,-5.8,.7),p(-5,-5.7,.6)];
+        for(let i=0;i<rim.length;i++)joint.tri(color,rim[i],rim[(i+1)%rim.length],p(0,-1,2.3));
+      };
+      lens(eye,night,1.19,2.2);
+      lens(fire,0xd60019,1,3.2);
+      lens(fire,0xff2d0d,.76,4.08);
+      fire.oval(0xff8f20,-1*s,-1,6.4,3,4.65,.6);
+      fire.oval(0x250419,-1*s,-1,6.8,1.12,4.3,.5);
+      fire.oval(0xffedaf,-2*s,1.5,7.3,.91,1.13,.41);
+      const halo=new Joint(fire,'eyeGlow'+s,0,0,9);
+      const rim=a=>[17*cos(a),11*sin(a)+s*5*cos(a),0];
+      for(let i=0;i<20;i++){
+        halo.vertex(0xf90112,0,-1,0);
+        halo.vertex(0,...rim(i*tau/20));
+        halo.vertex(0,...rim((i+1)*tau/20));
+      }
+      const a=[s*.2,.6,33],m=[s*12,5.4,32.7],n=[s*29,15,17.5],ridge=[s*11,12.9,31.1];
+      b.tri(night,a,m,ridge);b.tri(night,m,n,ridge);
+      b.tri(0x710e20,a,ridge,[s*3,13.5,28]);
+      b.tri(0x431420,ridge,n,[s*20,16,22]);
+      b.rod(0xed2409,ridge,n,.73,.12);
+      b.rod(night,a,m,1.7,1.95);b.rod(night,m,n,1.95,.55);
+      for(const d of [-1,1])closed.rod(night,[s*7,3-4*d,32],[s*16,3+4*d,27],2);
+    }
+    // Wrap the grin around the peel. A ridge down each fang separates
+    // the ivory front from the amber edge in profile.
+    const tooth=(x,f,lift=1.4)=>{
+      const u=x/19,spread=1-u*u;
+      const y=-4.9-4*spread-12.4*f*spread;
+      const z=sqrt(max(0,radius(profile,y)**2-x*x))*.925;
+      return [x,y,z+lift];
+    };
+    for(let i=0;i<20;i++){
+      const x=i*1.9-19,r=x+1.9;
+      b.quad(night,tooth(x,0),tooth(r,0),tooth(r,1),tooth(x,1));
+    }
+    for(let i=0;i<7;i++){
+      const x=(i-3)*4.6,tip=tooth(x-.4,.55+(i%2?.27:0),3.21);
+      const ridge=tooth(x,0,3.3);
+      b.tri(0xffebbf,tooth(x-2.16,.02,2.68),ridge,tip);
+      b.tri(0xd8956e,tooth(x+2.16,.02,2.68),ridge,tip);
+      if(i<6)b.tri(0xffdeb2,tooth(x+.33,.97,2.45),tooth(x+4.2,.97,2.45),tooth(x+2.3,.58,3.2));
+    }
+  }
+
   function face(key, b, y, profile) {
+    if(key==='bloodorange')return bloodFace(b,profile);
     const r = radius(profile,y);
     const compact = key==='avocado';
     const masked = key==='grape';
@@ -6169,19 +6292,18 @@ globalThis.Fruits = (() => {
       eye.oval(0x19172c,-s*1.35,.8,5.28,rx*.48,ry*.54,2.1);
       eye.oval(0xffffff,-s*1.3-1.7,3.14,7.15,2.08,2.5,.93);
       eye.oval(white,-s*1.3+1.95,-2,7.21,1.1,1.2,.7);
-      if(key==='apple'||key==='bloodorange'){
-        const blood=key==='bloodorange';
+      if(key==='apple'){
         const fire=new Joint(eye,'coreEye'+s);
-        fire.visible=blood;
+        fire.visible=false;
         fire.oval(0x300920,0,0,0,rx,ry,4.1);
-        fire.oval(blood?0x82021b:0xff7900,0,-.45,.8,rx-1.2,ry-1.6,4.2);
-        fire.oval(blood?0xff0521:0xffdb04,-s*.6,-.65,2.4,6.9,7.4,4);
-        fire.oval(blood?0xff5d26:0xfffa81,-s,0,4.4,blood?3:4.4,6.1,3.1);
-        fire.oval(blood?0xffefbf:0xffffeb,-s,.3,5.6,blood?1:1.7,4.8,2.4);
+        fire.oval(0xff7900,0,-.45,.8,rx-1.2,ry-1.6,4.2);
+        fire.oval(0xffdb04,-s*.6,-.65,2.4,6.9,7.4,4);
+        fire.oval(0xfffa81,-s,0,4.4,4.4,6.1,3.1);
+        fire.oval(0xffffeb,-s,.3,5.6,1.7,4.8,2.4);
         const halo=new Joint(fire,'eyeGlow'+s,0,0,10);
         const rim=a=>[15*cos(a),16*sin(a),-1];
         for(let i=0;i<16;i++){
-          halo.vertex(blood?0xff0010:0xffa000,0,0,0);
+          halo.vertex(0xffa000,0,0,0);
           halo.vertex(0,...rim(i*tau/16));
           halo.vertex(0,...rim((i+1)*tau/16));
         }
@@ -6215,6 +6337,25 @@ globalThis.Fruits = (() => {
     }
   }
 
+  // Overlapping knuckle plates carry curved, three-facet ivory talons.
+  function talons(fore,s){
+    fore.rod(0x4f1521,[0,-8,0],[0,-13,0],10,9.6);
+    fore.rod(0xfa4607,[0,-11,0],[0,-12,0],10,10);
+    fore.rod(0x78101a,[s*7.4,-10,0],[s*15.4,-5,1],4,0);
+    for(let i=-1;i<=1;i++){
+      const x=i*5.8,y=-22.5+abs(i)*1.7;
+      fore.oval(0x731321,x,y,-4,4,5,4.5);
+      fore.oval(0x311324,x,y-.7,-4,3.8,4.9,4.4);
+      const p=[x,y-2.9,-3.5],l=[x-2.69,y-.1,-6],r=[x+2.69,y-.1,-6];
+      const m=[x+i*.73,y-2.6,-10.8],tip=[x*.92,y+3.4,-17+abs(i)*2.3];
+      fore.tri(0xffc068,p,l,m);
+      fore.tri(0xfff0be,p,r,m);
+      fore.tri(0xffdf91,l,m,tip);
+      fore.tri(0xf8994e,r,m,tip);
+      fore.tri(0xc1380d,l,r,tip);
+    }
+  }
+
   function limbs(root,b,key,s,config) {
     const [r,,skin,hand,boot,cuff] = config;
     const heavy=key==='watermelon'||key==='coconut'||key==='pear';
@@ -6232,14 +6373,15 @@ globalThis.Fruits = (() => {
     }
     fore.oval(hand,0,-18,0,finger,finger*1.07,finger);
     fore.oval(hand,-s*finger*.72,-15.4,finger*.49,finger*.52,finger*.7,finger*.55);
-    if (boxer) {
+    if(key==='bloodorange')talons(fore,s);
+    else if (boxer) {
       fore.oval(0xff5f49,0,-23,-8,6,4,3,.36);
       fore.oval(0xffbea3,-2,-24,-9.7,2.7,1.8,1.7);
     } else {
       for (let i=-1;i<=1;i++) fore.oval(hand,i*4,-20,-finger*.62,3.4,5.1,3.7);
     }
 
-    const leg = new Joint(root,'leg'+s,s*(heavy?15:12),25,1);
+    const leg = new Joint(root,'leg'+s,s*(heavy||key==='bloodorange'?15:12),25,1);
     const calf = new Joint(leg,'calf'+s,0,-9,0);
     const foot = new Joint(calf,'foot'+s,0,-9,0);
     leg.rod(ink,[0,2,0],[0,-9,0],6.4,5.5);
@@ -6523,8 +6665,8 @@ globalThis.Fruits = (() => {
     if(key==='apple'||key==='bloodorange'){
       const light=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
       const glow=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.44,depthWrite:false,blending:T.AdditiveBlending});
+      if(key==='bloodorange')root.getObjectByName('rindLight').children[0].material=light;
       for(const s of [-1,1]){
-        if(key==='bloodorange')root.getObjectByName('eye'+s).children.find(c=>c.isMesh).visible=false;
         root.getObjectByName('coreEye'+s).children.find(c=>c.isMesh).material=light;
         const halo=root.getObjectByName('eyeGlow'+s).children[0];
         halo.castShadow=false;
@@ -6589,8 +6731,8 @@ globalThis.Fruits = (() => {
       const blink=(time+phase)%3.54;
       if(drops)drops.forEach((drop,i)=>{
         const a=i*tau/drops.length+time*1.9+.42;
-        const radius=55+4*sin(time*3+i)+9*charge;
-        drop.position.set(radius*sin(a),45-21*cos(a)+9*sin(a*2+time)+25*charge,radius*cos(a));
+        const radius=53+3*sin(time*3+i)+9*charge;
+        drop.position.set(radius*sin(a),49-18*cos(a)+10*sin(a*2+time)+25*charge,radius*cos(a));
         drop.rotation.z=.32*cos(a);
         drop.scale.setScalar((i%2?.82:1.14)*(1-ko));
       });
@@ -6613,6 +6755,12 @@ globalThis.Fruits = (() => {
           s*(.48+.09*breath-.27*jab-.4*guard+.66*charge+.7*dodge+.93*hit+.87*ko),'YXZ');
         fore.rotation.set(-1.54+.09*breath+.31*s*stride+1.34*jab+.86*sweep+1.3*fire+.54*hit+.39*guard+
           1.48*ko-.26*charge,0,-s*(.18+.29*guard+.4*jab));
+        if(drops){
+          arm.rotation.z+=s*(.46+.1*breath);
+          arm.rotation.y+=s*.14;
+          fore.rotation.z+=s*.22;
+          fore.rotation.x-=.14+.2*charge;
+        }
         const lift=max(0,s*cos(step))*walk;
         const hip=-.66*s*stride-.41*lift+(lead?-.81:1.07)*dash-.39*guard-.38*charge-.8*dodge-.97*ko;
         const knee=.84*lift+.84*guard+.8*charge+.8*dodge+.56*dash;
@@ -8602,21 +8750,88 @@ globalThis.Attacks = (() => {
       ring(at(e,6),19+58*f,6*fade,colors.heal[2],.94*fade);
       ring([e.ox,e.oy,7],48-28*f,5*fade,p[1],.92*fade);
     }
+    const basalt=palette(0x130d22,0x41051a,0x910923,0xf53711);
+    function moonPull(e,f){
+      if(quiet||f<0||f>=1)return;
+      const o=at(e,5),p=colors.crimson;
+      // Loose pieces of the floor spiral up towards the eclipse.
+      for(let i=0;i<39;i++){
+        const spread=noise(i+14),k=(noise(i)+f*(.66+spread*.94))%1;
+        const a=i*2.4+k*(1.1+spread*.6);
+        const r=e.radius*(.65+.31*spread)*(1-.72*k);
+        const h=(38+124*spread)*k*k;
+        const q=polar(o,a,r,h);
+        const life=pulse(k)*min(1,f*6,(1-f)*9);
+        const size=life*(3+spread*6);
+        if(i%3===0){
+          const tail=polar(q,a-.65,1.6*size,-1.7*size);
+          lathe(tail,up(q,size),[0,0,.47,size,1,0],[basalt[0],basalt[2],p[2]],4,a);
+        }else{
+          const tail=polar(q,a-1.05,3*size,-1.4*size);
+          mist.tri(polar(q,a,size*.3),polar(q,a,-size*.3),tail,p[2],life,p[1],0);
+          gem(q,size*.28,p[3],life);
+        }
+      }
+    }
     function moonBurst(e,age){
       const f=age/22,h=1-f,p=colors.crimson,o=at(e,5),r=e.radius;
-      const swept=r*(1-h**4);
-      ring(o,swept,min(swept,72*h),p[1],.54*h);
-      ring(o,swept,min(swept,15*h),p[3],.95*h);
-      ring(o,swept*.8,min(swept*.8,10*h),p[2],.85*h);
+      const swept=r*(1-h**6),force=min(1,age*.72)*h;
+      // Show the entire hit boundary at release, then send a shock front
+      // out to it. The cooling ground stays split for the rest of the burst.
+      ring(o,r,5+10*h,p[2],.84*h);
+      ring(o,r-4,3,p[3],.96*h);
+      ring(o,swept,min(swept,54*h),p[1],.74*h);
+      ring(o,swept,min(swept,10*h),p[3],.95*h);
       if(quiet)return;
-      for(let i=0;i<32;i++){
-        const a=i*TAU/32;
-        const reach=swept*(.36+noise(i)*.64);
-        const q=polar(o,a,reach,7);
-        const top=polar(q,a,30*h,48*h+125*pulse(f)*noise(i+1));
-        lance(q,top,16*h,p[1],.8*h);
-        lance(q,top,6*h,p[3],.94*h);
-        if(i%2)spark(top,12*h,p[3]);
+      ring(o,r,r,basalt[0],.77*h);
+      for(let i=0;i<13;i++){
+        const a=i*TAU/13,span=r*(.68+.31*noise(i+9));
+        let from=o,w=19*force;
+        for(let j=1;j<=8;j++){
+          const angle=a+.29*(noise(i*9+j)-.5);
+          const to=polar(o,angle,j/8*span,2);
+          const next=force*(8-j)*(.56+noise(i*13+j)*1.35);
+          const cross=a+PI/2;
+          for(const sign of [1,-1]){
+            const outside=polar(from,cross,sign*w),end=polar(to,cross,sign*next);
+            mist.quad(outside,end,to,from,basalt[0],h,p[2],.99);
+            mist.quad(between(from,outside,.44),between(to,end,.44),to,from,p[2],h,p[3],.98);
+          }
+          if(j%3===0){
+            const fork=polar(to,angle+(j===3?1:-1)*.94,span*.24);
+            mist.tri(from,to,fork,p[1],.8*h,p[2],.09);
+            mist.tri(polar(to,cross,next),to,fork,p[3],h,p[2],.76*h);
+          }
+          w=next;from=to;
+        }
+      }
+      // Faceted shards erupt in waves. Their outside faces are black rock
+      // and their inward edges catch the light of the central impact.
+      for(let i=0;i<27;i++){
+        const a=i*2.4,spoke=noise(i+7),reach=r*(.32+.58*spoke);
+        const lift=pulse(clamp((f-.17*spoke)*1.31))**.52;
+        if(lift<=0)continue;
+        const base=polar(o,a,reach,1);
+        const point=polar(base,a,min(r-reach,59)*lift,(64+116*noise(i))*lift);
+        const w=(12+15*noise(i+4))*lift;
+        const left=polar(base,a+PI/2,w),right=polar(base,a-PI/2,w);
+        const edge=polar(base,a,-w*1.45),back=polar(base,a,w*1.15);
+        core.tri(left,point,back,basalt[0],1,basalt[1]);
+        core.tri(back,point,right,basalt[1],1,basalt[2]);
+        core.tri(right,point,edge,basalt[2],1,p[2]);
+        core.tri(edge,point,left,p[2],1,p[3]);
+        lance(edge,point,w*.21,p[3],.95);
+        const ember=up(point,14+lift*37*noise(i+1));
+        gem(ember,lift*6,p[2]);
+        spark(ember,lift*5,p[3]);
+      }
+      // Brief vertical column at the exact impact point.
+      const flare=clamp(1-age/12);
+      if(flare>0){
+        const apex=up(o,390*sqrt(flare));
+        lathe(o,apex,[0,100*flare,.4,23*flare,1,6],[p[1],p[2]],12,0,.58*flare);
+        lathe(o,apex,[0,57*flare,.22,15*flare,1,0],[p[3],p[2]],12,0,.96*flare);
+        ring(o,84*flare,78*flare,p[3],.88*flare);
       }
     }
 
@@ -8904,6 +9119,10 @@ globalThis.Attacks = (() => {
 
     function event(e,units) {
       const age=t-e.tick;
+      if(e.kind==='moonrise'){
+        if(units[e.actor]?.hp)moonPull(e,age/(Spatial.bloodMoves[e.move].windup*Spatial.rate));
+        return;
+      }
       if(age>=22 || age < -13)return;
       if(e.kind==='transfusion'&&age>=0)return transfusion(e,age,units);
       if(e.kind==='blast'&&e.bloodMoon){
@@ -9189,6 +9408,181 @@ globalThis.Attacks = (() => {
 
 </script>
   <script>
+// The eclipse is a sphere with its own emissive surface and a corona behind
+// the limb. Both use the attack's simulation time, including during replays.
+const BloodMoon=(()=>{
+  'use strict';
+  const T=THREE;
+  const vertexShader=`
+    varying vec3 local;
+    void main(){
+      local=position;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`;
+  const common=`
+    varying vec3 local;
+    uniform float charge;
+    float hash(vec2 p){
+      vec3 a=fract(p.xyx*vec3(.1031,.1030,.0973));
+      a+=dot(a,a.yzx+33.33);
+      return fract((a.x+a.y)*a.z);
+    }
+    float cloud(vec2 p){
+      vec2 cell=floor(p), f=fract(p);
+      f=f*f*(3.-2.*f);
+      return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),
+                 mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);
+    }
+    float rock(vec2 p){
+      mat2 m=mat2(1.61,1.21,-1.21,1.61);
+      return .56*cloud(p)+.27*cloud(m*p)+.17*cloud(m*m*p);
+    }
+    float inside(float d){
+      float w=max(.002,fwidth(d)*.55);
+      return 1.-smoothstep(-w,w,d);
+    }
+    const vec3 coal=vec3(.042,.006,.055);
+    const vec3 heat=vec3(1.,.095,.025);
+    const vec3 gold=vec3(1.,.82,.41);`;
+  const corona=common+`
+    void main(){
+      float r=length(local.xy);
+      if(r<.975 || r>1.82)discard;
+      vec2 v=local.xy/r;
+      float d=max(0.,r-1.);
+      float s=charge*3.3;
+      float swirl=rock(v*6.+vec2(s*.38,d*3.-s));
+      float flame=rock(v*19.+vec2(swirl*4.,-s*1.6));
+      float filaments=cloud(v*48.+swirl*2.-s);
+      float lengthScale=.085+.30*swirl*swirl+.14*filaments*flame;
+      float heatline=exp(-d/lengthScale*1.75);
+      float tongues=1.-smoothstep(.0,.12,d-lengthScale*(.2+flame));
+      vec3 c=mix(vec3(.30,.006,.083),heat,clamp(.24+flame+heatline*.65,0.,1.));
+      c+=vec3(1.,.54,.10)*pow(heatline,2.)+gold*(1.-smoothstep(.0,.032,d));
+      float a=max(heatline,exp(-d*3.)*.80)+tongues*flame*.89;
+      gl_FragColor=vec4(c,min(a,1.)*(1.-smoothstep(.6,.81,d)));
+    }`;
+  const surface=common+`
+    // Two irregular rows of interlocking teeth along a crescent jaw.
+    float fang(vec2 p,float span,float seed){
+      float x=p.x*8.5+seed;
+      float tooth=hash(vec2(floor(x),seed));
+      float h=p.y/(span*(.32+.44*tooth)+.001);
+      float edge=abs(fract(x)-.5+sign(p.x)*h*.19);
+      return inside(edge-.49+.45*h)*inside(h-1.);
+    }
+    void main(){
+      vec3 n=normalize(local);
+      vec2 p=n.xy;
+      float x=abs(p.x);
+      float rim=1.-n.z;
+      float wake=smoothstep(.04,.47,charge);
+      float rage=smoothstep(.50,.96,charge);
+      // Volcanic rock with fissures exposing a hot interior.
+      vec2 uv=p*(1.+rim*.55);
+      float weather=rock(uv*6.+1.7);
+      float grit=rock(uv*23.);
+      float rift=abs(cloud(uv*3.9+weather*.85)-.53)+.025*grit;
+      float lava=(1.-smoothstep(.02,.053,rift))*(.45+rage*.5)*smoothstep(.25,.68,length(p));
+      vec3 c=mix(coal,vec3(.84,.045,.064),smoothstep(.24,.77,weather)*(.45+.72*grit));
+      c+=heat*lava+vec3(.67,.03,.015)*pow(rim,2.)+gold*pow(rim,8.);
+      // The eye opens over the first half of the cast. The pupil narrows
+      // as the jaw opens. The brow sweeps up into the cracked outer shell.
+      vec2 eye=p-vec2(0.,.212);
+      float arch=eye.y-.30*x*x;
+      float lid=abs(arch)-(.025+.248*wake)*(1.-pow(x/.76,1.42));
+      float socket=lid-.125+.055*weather;
+      c=mix(c,coal,inside(socket)*.93);
+      c+=heat*exp(-abs(socket)*38.)*.60;
+      float ir=length(eye);
+      vec3 iris=mix(vec3(.82,.025,.005),gold,1.-smoothstep(.055,.241,ir));
+      iris+=vec3(.23,.14,.067)*cloud(normalize(eye+vec2(.00001))*20.+ir*3.);
+      vec3 sclera=mix(vec3(.99,.23,.07),vec3(1.,.93,.60),1.-smoothstep(.018,.18,abs(arch)));
+      vec3 light=mix(sclera,iris,inside(ir-.252));
+      light*=1.-.76*inside(abs(ir-.25)-.019);
+      float slit=x-(.093-.053*rage)*(1.-pow(abs(eye.y)/.258,1.42));
+      light=mix(light,coal,inside(slit));
+      light+=vec3(1.,.94,.79)*inside(length(eye-vec2(-.092,.097))-.031);
+      c=mix(c,heat,inside(lid-.029));
+      c=mix(c,light,inside(lid));
+      c+=vec3(1.,.28,.07)*exp(-abs(arch)*93.)*smoothstep(.34,.68,x)*wake;
+      // Black throat and firelit enamel. The outline curves with the globe.
+      float width=max(0.,1.-pow(x/.795,2.));
+      float upper=-.197+.35*x*x;
+      float span=width*(.31+.115*wake+.205*rage);
+      float depth=upper-p.y;
+      float mouth=max(-depth,depth-span);
+      float lip=inside(mouth-.037)*inside(x-.813);
+      c=mix(c,vec3(.73,.025,.048),lip);
+      float upperRow=fang(vec2(p.x,depth),span,0.);
+      float lowerRow=fang(vec2(p.x,span-depth),span,.5);
+      float enamel=clamp(min(depth,span-depth)*6.,0.,1.);
+      vec3 teeth=mix(vec3(.81,.12,.043),vec3(1.,.95,.66),sqrt(enamel));
+      vec3 throat=coal*.45+vec3(.38,.002,.03)*rage*exp(-11.*abs(depth-span*.62)-x*4.);
+      c=mix(c,mix(throat,teeth,max(upperRow,lowerRow)),inside(mouth)*inside(x-.795));
+      gl_FragColor=vec4(c,1.);
+    }`;
+
+  // A single mesh of twisting, torn streamers. The core is in shadow and
+  // the side facing the burning rim picks up an incandescent edge.
+  function streamers(){
+    const geometry=new T.BufferGeometry(),indices=[],colors=[];
+    const count=9,steps=24;
+    for(let i=0;i<count;i++)for(let k=0;k<=steps;k++){
+      const j=3*(i*(steps+1)+k),u=k/steps;
+      if(k)indices.push(j-3,j-2,j,j,j-2,j+1,j-2,j-1,j+1,j+1,j-1,j+2);
+      colors.push(.014,.001,.014,1-u*u,.070,.002,.014,1-u*u,1,.063,.01,.93-u*.85);
+    }
+    geometry.setIndex(indices);
+    geometry.setAttribute('color',new T.Float32BufferAttribute(colors,4));
+    const points=new T.BufferAttribute(new Float32Array(3*colors.length/4),3);
+    points.setUsage(T.DynamicDrawUsage);geometry.setAttribute('position',points);
+    const ribbons=new T.Mesh(geometry,new T.MeshBasicMaterial({
+      vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false
+    }));
+    ribbons.material.forceSinglePass=true;
+    ribbons.frustumCulled=false;ribbons.renderOrder=1;
+    ribbons.userData.flow=f=>{
+      for(let i=0;i<count;i++){
+        const seed=i*19.07,offset=i*2*Math.PI/count+f*.76;
+        const reach=(.54+.24*Math.cos(seed))*(.83+.23*Math.sin(f*12+seed));
+        for(let k=0;k<=steps;k++){
+          const u=k/steps,a=offset-.84*u+.14*Math.sin(u*8-f*9+seed)*u;
+          const r=1+reach*u+.041*Math.sin(u*12-f*12+seed);
+          const w=(1-u)**1.55*(.083+.031*Math.sin(u*14+seed-6*f));
+          const j=3*(i*(steps+1)+k);
+          const x=Math.cos(a),y=Math.sin(a),z=-.033+.17*u*Math.sin(seed+u*7+f*8);
+          points.setXYZ(j,(r-w)*x,(r-w)*y,z);
+          points.setXYZ(j+1,(r+w*.36)*x,(r+w*.36)*y,z);
+          points.setXYZ(j+2,(r+w)*x,(r+w)*y,z);
+        }
+      }
+      points.needsUpdate=true;
+    };
+    return ribbons;
+  }
+  function create(scene){
+    const moon=new T.Group();
+    const uniforms={charge:{value:0}};
+    const body=new T.Mesh(new T.SphereGeometry(1,80,52),
+      new T.ShaderMaterial({vertexShader,fragmentShader:surface,uniforms}));
+    const fire=new T.Mesh(new T.PlaneGeometry(3.65,3.65),
+      new T.ShaderMaterial({vertexShader,fragmentShader:corona,uniforms,transparent:true,depthWrite:false}));
+    fire.position.z=-.02;
+    const wisps=streamers();
+    moon.add(body,fire,wisps);
+    scene.add(moon);
+    moon.userData.setProgress=f=>{
+      uniforms.charge.value=f;
+      wisps.userData.flow(f);
+    };
+    return moon;
+  }
+  return {create};
+})();
+
+</script>
+  <script>
 // World units are shared with the fixed-step simulation. Only this module projects them into pixels.
 const Court = (()=>{
   const T=THREE, get=id=>document.getElementById(id), stage=get('stage'), ink=get('overlay').getContext('2d');
@@ -9214,7 +9608,7 @@ const Court = (()=>{
   }
   const daylight=lights(scene,true);
   const daySky=daylight.sky.color.clone(),daySun=daylight.sun.color.clone();
-  const duskSky=new T.Color('#e284bc'),duskSun=new T.Color('#ff8378');
+  const duskSky=new T.Color('#ce688c'),duskSun=new T.Color('#ff6251');
   const island=battlefield(scene);
   const models={},faces={},feet={};
   const tiny=new T.Scene(), lens=new T.OrthographicCamera(-48,48,49,-47,1,400);
@@ -9338,79 +9732,106 @@ const Court = (()=>{
     }
     return {root,base,star,crown};
   }
-  // The moon faces both arena camera angles. A bright crescent picks out
-  // the silhouette while the darker craters stay on the shaded hemisphere.
+  // Set the eclipse high over its target, allowing for the rotated mobile
+  // camera and for an aim point right against the far edge of the court.
   const moons=[];
-  function makeMoon(){
-    const group=new T.Group();
-    const sphere=new T.SphereGeometry(1,104,72),pos=sphere.attributes.position,colors=[];
-    const craters=[[-.41,.37,.24],[.12,.54,.12],[-.26,-.18,.13],[.35,.13,.25],[.14,-.53,.18],[-.63,-.36,.1]];
-    const base=new T.Color('#6c052c'),red=new T.Color('#e71821'),hot=new T.Color('#ff7633');
-    for(let i=0;i<pos.count;i++){
-      const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-      const lit=phase(.35-.53*x+.44*y-.16*z);
-      const c=base.clone().lerp(red,lit);
-      for(const [cx,cy,r] of craters){
-        const d=Math.hypot(x-cx,y-cy)/r;
-        if(d<1)c.multiplyScalar(.38+.26*phase(d));
-        else if(d<1.2&&y<cy)c.lerp(hot,.32);
-      }
-      c.lerp(hot,phase((lit-.55)*2.2+(1-z)*.42));
-      colors.push(c.r,c.g,c.b);
+  let eclipse=0;
+  function moonAnchor(target,r,other){
+    // Pick the clearest angle once from the opening positions. Using the
+    // moving fighters here would make the moon jump around during a cast.
+    const bodies=Object.values(run.frames[0].units).filter(u=>u.hp).map(u=>screen(u,48));
+    const inset=1.19*r,offset=r+64*scale;
+    let best;
+    for(let i=-6;i<=6;i++){
+      const angle=i*Math.PI/8;
+      const x=limit(target.x+Math.sin(angle)*offset,inset,width-inset);
+      const y=limit(target.y-Math.cos(angle)*offset,inset,height-inset);
+      const overlap=(p,gap)=>Math.max(0,gap-Math.hypot(p.x-x,p.y-y));
+      const cost=Math.abs(i)*r*.09+overlap(target,r+49*scale)*4+
+        (other?overlap(other,2.23*r)*5:0)+bodies.reduce((sum,p)=>sum+overlap(p,r+36*scale),0);
+      if(!best||cost<best.cost)best={x,y,cost,width,height};
     }
-    sphere.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    group.add(new T.Mesh(sphere,new T.MeshBasicMaterial({vertexColors:true})));
-    const rim=mesh(new T.RingGeometry(.985,1.06,64),'#ffbc75');
-    const glow=mesh(new T.RingGeometry(1,1.8,64,7),'#ff1231',.74);
-    const points=glow.geometry.attributes.position,alpha=[];
-    for(let i=0;i<points.count;i++)alpha.push(1,1,1,phase((1.8-Math.hypot(points.getX(i),points.getY(i)))/.8)**2);
-    glow.geometry.setAttribute('color',new T.Float32BufferAttribute(alpha,4));
-    glow.material.vertexColors=true;
-    glow.material.side=T.FrontSide;
-    group.add(glow,rim);scene.add(group);
-    return group;
+    return best;
   }
   function positionMoons(units){
-    let count=0,eclipse=0;
+    let count=0;
+    eclipse=0;
     for(const e of run?.moons||[]){
       const f=(run.time-e.tick)/e.duration;
       if(f<0||f>=1||!units[e.actor]?.hp)continue;
-      const moon=moons[count++]??=makeMoon();
-      const r=slow?36:32+19*phase(f*3);
-      const ground=screen(e),above=Math.max(0,(ground.y-r*scale-6)/scale/Math.cos(tilt));
-      const h=Math.max(r+3,Math.min(above,slow?126:60+118*Math.sin(f*Math.PI*.8)));
-      moon.visible=true;
-      moon.position.set(e.x,h,e.y);
+      const moon=moons[count]??=BloodMoon.create(scene);
+      const target=screen(e),r=Math.min(108*scale,height*.173,width*.155);
+      if(e.anchor?.width!==width||e.anchor.height!==height)
+        e.anchor=moonAnchor(target,r,count?moons[0].userData.anchor:null);
+      const {x,y}=e.anchor;
+      moon.userData.anchor=e.anchor;
+      moon.userData.target=target;
+      const plunge=slow?0:phase((f-.83)/.17)**3;
+      const grow=slow ? .78 : (.28+.58*(1-(1-phase(f*3))**3)+.14*f)*(1-plunge*.74);
+      const dx=(x-target.x)*(1-plunge),dy=(target.y-y)*(1-plunge);
+      moon.position.set(dx/scale,dy/scale,250).applyQuaternion(camera.quaternion).add(new T.Vector3(e.x,0,e.y));
       moon.quaternion.copy(camera.quaternion);
-      moon.scale.setScalar(slow?r:r*phase(f*7+.3)*(1-phase((f-.9)*10)**2));
-      eclipse=Math.max(eclipse,slow?.3:phase(f*4));
+      moon.scale.setScalar(r*grow/scale);
+      moon.userData.setProgress(slow ? .69 : f);
+      moon.visible=true;
+      count++;
+      eclipse=Math.max(eclipse,slow ? .42 : phase(f*4));
     }
     for(let i=count;i<moons.length;i++)moons[i].visible=false;
-    daylight.sky.intensity=1.95-1.04*eclipse;
+    for(const e of run?.moonHits||[]){
+      const age=run.time-e.tick;
+      if(age>=0&&age<17)eclipse=Math.max(eclipse,(slow ? .42 : 1)*(1-age/17));
+    }
+    daylight.sky.intensity=1.95-1.16*eclipse;
     daylight.sky.color.copy(daySky).lerp(duskSky,eclipse);
-    daylight.sun.intensity=2.04-1.07*eclipse;
+    daylight.sun.intensity=2.04-.91*eclipse;
     daylight.sun.color.copy(daySun).lerp(duskSun,eclipse);
   }
   function moonZones(units){
+    if(eclipse===0)return;
+    ink.save();
+    // The vignette and ground tracings never cover a hovering moon.
+    for(const moon of moons){
+      if(!moon.visible)continue;
+      const {x,y,z}=moon.position,c=screen({x,y:z},y);
+      ink.beginPath();ink.rect(0,0,width,height);
+      ink.moveTo(c.x+moon.scale.x*scale,c.y);
+      ink.arc(c.x,c.y,moon.scale.x*scale,0,Math.PI*2);
+      ink.clip('evenodd');
+    }
+    const dim=ink.createRadialGradient(width/2,height/2,0,width/2,height/2,Math.hypot(width,height)/2);
+    dim.addColorStop(0,'#20001900');dim.addColorStop(.55,'#22001638');dim.addColorStop(1,'#110319e6');
+    ink.globalAlpha=eclipse;ink.fillStyle=dim;ink.fillRect(0,0,width,height);ink.globalAlpha=1;
+    ink.beginPath();
+    for(const [x,y] of [[0,0],[1000,0],[1000,600],[0,600]]){
+      const p=screen({x,y},3);
+      ink.lineTo(p.x,p.y);
+    }
+    ink.closePath();ink.clip();
     for(const e of run.moons){
       const f=(run.time-e.tick)/e.duration;
       if(f<0||f>=1||!units[e.actor]?.hp)continue;
-      ink.save();
-      ink.beginPath();
-      for(const [x,y] of [[0,0],[1000,0],[1000,600],[0,600]]){
-        const p=screen({x,y},3);
-        ink.lineTo(p.x,p.y);
-      }
-      ink.closePath();ink.clip();
       const zone=arc(e,e.radius),center=screen(e,5);
-      trace(zone,'#560c2c',6,[],'#bc003017');
-      trace(zone,'#ff9973',2,[9,4]);
-      trace(arc(e,58),'#43072c',6);
-      trace(arc(e,58,-Math.PI/2,-Math.PI/2+2*Math.PI*f),'#ffdc88',4);
+      trace(zone,'#28051c',Math.max(5,8*scale),[],'#69051f40');
+      trace(zone,'#ff2736',Math.max(3,5*scale));
+      trace(zone,'#ffce92',Math.max(1,1.7*scale));
+      const progress=slow ? .46 : f;
+      for(let i=0;i<24;i++){
+        // Teeth close in from the outer edge. The outer edge stays fixed.
+        const a=i*Math.PI/12+progress*.39;
+        const point=(angle,r)=>screen({x:e.x+r*Math.cos(angle),y:e.y+r*Math.sin(angle)},5);
+        const root=e.radius-9,length=(i%3===0?50:21)*(.48+.7*progress);
+        const p=point(a-.048,root),q=point(a+.048,root),end=point(a+.065,root-length);
+        trace([p,q,end,p],'#5b001c',1,[],'#ff472caa');
+        trace([p,end],'#ffbd80',1);
+      }
+      trace(arc(e,49),'#270418',6,[],'#210317cd');
+      const start=sideways?Math.PI:-Math.PI/2;
+      trace(arc(e,49,start,start+2*Math.PI*f),'#ffcc72',3);
       const time=(e.duration*(1-f)/Spatial.rate).toFixed(1);
-      label(time+'s',center,limit(20*scale,13,22),'#fff5c1');
-      ink.restore();
+      label(time+'s',center,limit(20*scale,12,22),'#fff5c1');
     }
+    ink.restore();
   }
   const attacks=Attacks.create(scene);
   let width,height,scale,tilt,sideways,model,run=null,hover=null,drag=null,paused=false,slow=false,pace=1;
@@ -9833,6 +10254,8 @@ const Court = (()=>{
       if(!moon.visible)continue;
       const {x,y,z}=moon.position,center=screen({x,y:z},y),r=moon.scale.x*scale;
       placed.push({x:center.x,y:center.y-r,w:r,h:r*2});
+      const target=moon.userData.target;
+      placed.push({x:target.x,y:target.y-21*scale,w:Math.max(21,39*scale),h:42*scale});
     }
     const sorted=Object.keys(units).filter(k=>units[k].hp>0).sort((a,b)=>screen(units[a]).y-screen(units[b]).y);
     const crowded=model.state.draft7||sorted.some(k=>units[k].bloodOrange);
@@ -10129,7 +10552,8 @@ const Court = (()=>{
       const lastTick=result.frames.length-1;
       const finishAt=lastTick+(result.events.some(e=>['blast','crowd','retreat','ko'].includes(e.kind)&&e.tick===lastTick)?17:4);
       const moons=result.events.filter(e=>e.kind==='moonrise').map(e=>({...e,duration:Spatial.bloodMoves[e.move].windup*Spatial.rate}));
-      run={...result,time:0,index:0,onEvent,done,dragonIcons,morph,shatters,moons,lastTick,finishAt,labels:labelsFor(result.events)};previous=performance.now()
+      const moonHits=result.events.filter(e=>e.kind==='blast'&&e.bloodMoon);
+      run={...result,time:0,index:0,onEvent,done,dragonIcons,morph,shatters,moons,moonHits,lastTick,finishAt,labels:labelsFor(result.events)};previous=performance.now()
     },
     skip:finish,
     frameUnits(){return run?.frames[Math.min(run.lastTick,Math.floor(run.time))].units},
@@ -11038,7 +11462,7 @@ const Court = (()=>{
         const m=move(actor,i),cd=cooldown(actor,i);
         const power=displayedPower(actor,m);
         const blocked=blockedSkill(actor,i);
-        const meta=blocked||(m.bloodMoon?power+' power · 500 radius · 2s':m.transfusion?'−30 HP · Heal 90 · 0.4s':cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
+        const meta=blocked||(m.bloodMoon?power+' power · '+m.radius+' radius · '+m.windup+'s':m.transfusion?'−30 HP · Heal 90 · 0.4s':cd?cd+' turn'+(cd===1?'':'s')+' left':cap(m.category)+(power?' · '+power+(m.twinBloom?' ×2':m.count?' ×'+m.count:''):m.heal?' · +'+m.heal:''));
         return `<button class="skill${m.twin?' twin-ready':''}" data-move="${i}" ${cd||blocked?'disabled':''} aria-label="${m.name}. ${m.element} ${meta}. ${rootHelp(actor,m)||m.desc}">
           ${art(actor,i)}<span><b>${m.name}</b><small>${meta}</small></span><kbd>${i+1}</kbd></button>`;
       }).join('');
@@ -11070,7 +11494,7 @@ const Court = (()=>{
       const text={dodge:'Tap where to dodge',teleport:'Tap a landing point',wave:'Aim the wave',beam:'Aim the beam',projectile:'Aim the shot',dash:'Pick a dash endpoint',blast:'Place the blast'}[m.kind];
       const hint={dodge:'The larger circle shows your boosted range.',teleport:'The impact hits enemies inside the landing circle.',wave:'Tap anywhere to send a wave through the cone.',beam:'Tap anywhere to fire through everything in that line.',projectile:'Tap any point on the field. Lead a moving target.',dash:'Tap a point on the field to dash there.',blast:'Tap the ground where you expect the enemy to be.'}[m.kind];
       if(index==='suns')title('Place your sun','Tap the court. Enemies can break it by crossing its ring.');
-      else if(m.bloodMoon)title('Place Blood Moon','500 radius · Stay alive for 2 seconds to release it.');
+      else if(m.bloodMoon)title('Place Blood Moon',m.radius+' radius · Stay alive for '+m.windup+' seconds to release it.');
       else if(Spatial.rooted(unit(actor))&&rootTravel(m))title(text,rootHelp(actor,m));
       else if(m.refreshBloom)title('Land Petal Step','Hit a seeded enemy to reset the cooldown.');
       else if(staggered)title(firstAim?'Aim the sun · 2/2':'Aim Pineapple · 1/2',firstAim?'Tap where the second beam should pass at 1.8s.':'Tap where the first beam should pass at 0.6s.');
