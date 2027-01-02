@@ -11049,6 +11049,8 @@ const Court = (()=>{
     pineapple:{name:'Twin Suns',icon:'suns'},
     dragonfruit:{name:'Dragon Form',icon:'dragon'}
   };
+  // Free selection uses undefined until an eligible fruit is picked.
+  // An explicit null means the player chose to go without an Ultimate.
   const ultimatePicks=[null,null];
   // Online lineups are shown from the local player's perspective. The peer
   // protocol handles its own commitment and only publishes the active form.
@@ -11280,7 +11282,7 @@ const Court = (()=>{
     firstPick=null;redPicks=[];
     $('game').dataset.mode=mode;
     Showcase.hide();$('lobby').hidden=true;phase='move';$('game').dataset.phase=phase;
-    state=online?remoteView.state:Spatial.create(a,b,ultimatePicks,{draft7:mode==='draft'&&contest?.size===7,field:battlefield,bloodOrange:bloodPicks});
+    state=online?remoteView.state:Spatial.create(a,b,ultimatePicks.map(k=>k??null),{draft7:mode==='draft'&&contest?.size===7,field:battlefield,bloodOrange:bloodPicks});
     battlefield=state.field;
     Battlefields.present(battlefield,false,true);
     $('game').dataset.starters=state.draft7?'3':'2';
@@ -11877,7 +11879,7 @@ const Court = (()=>{
       ${Battlefields.guide(battlefield)}
       ${draftRules}
       <h3>Online 1v1</h3><p>Choose Create room, then send the four digits to a friend. They enter them under Join a friend and press Join room. The draft starts as soon as you connect. Keep both games open. The same optional Ultimate rule applies to your first two picks. Each player arranges their own lineup privately.</p>
-      <h3>Ultimates</h3><p>A gold crown marks an available Ultimate. Outside shared drafts, pick a crowned fruit to see its Ultimate below your lineup. Choose one for your team. Last Stand triggers automatically. Press <b>F</b> for other Ultimates.</p>
+      <h3>Ultimates</h3><p>A gold crown marks an available Ultimate. Outside shared drafts, the first eligible fruit gets the crown automatically. Tap the selected Ultimate below your lineup to unequip it, or tap another to move the crown. Last Stand triggers automatically. Press <b>F</b> for other Ultimates.</p>
       <h3>Mutation</h3><p>A red drop marks Orange. Turn on Blood Orange below your lineup to transform after five turns on the field. The choice stays secret until then and uses no Ultimate slot.</p>
       <p>The court measures 1,000 by 600 units. Speed is in units per second. Move range is the farthest you can walk during a turn. Cast time starts when the turn begins. Projectiles keep flying if their shooter falls.</p>
       <h3>Shared actions</h3>${['dodge','guard','swap'].map(i=>moveCard(move('apple',i))).join('')}
@@ -11969,8 +11971,8 @@ const Court = (()=>{
     const title=mutation?forms.orange.label:ultimates[k].name;
     const equipped=mutation?bloodPicks[side]:ultimatePicks[side]===k;
     const attr=mutation?'data-action="blood-orange"':`data-ultimate="${k}"`;
-    const hint=mutation?bloodRules:(equipped?'Equipped':'Equip')+' · '+title;
-    const owner=mutation?'Mutation':name(k)+'<em> · Ultimate</em>';
+    const hint=mutation?bloodRules:(equipped?'Unequip':'Equip')+' · '+title;
+    const owner=name(k)+(mutation?'':'<em> · Ultimate</em>');
     return `<button class="lineup-choice" ${attr} aria-pressed="${equipped}" aria-label="${name(k)} ${label}, ${title}" title="${hint}" ${locked?'disabled':''}>
       ${icon(mutation?'mutation':'ultimate')}<span><small>${owner}</small><b>${title}</b></span>${equipped?icon('check'):''}</button>`;
   }
@@ -12110,7 +12112,12 @@ const Court = (()=>{
     const watch=mode==='watch';
     const side=firstPick?1:0;
     if(!draft.includes('orange'))bloodPicks[side]=false;
-    if(!shared()&&!draft.includes(ultimatePicks[side]))ultimatePicks[side]=draft.find(k=>ultimates[k])||null;
+    if(!shared()){
+      if(!draft.length)ultimatePicks[side]=undefined;
+      else if(ultimatePicks[side]!==null&&!draft.includes(ultimatePicks[side])){
+        ultimatePicks[side]=draft.find(k=>ultimates[k]);
+      }
+    }
     const first=watch?'Blue team':'Player 1',second=watch?'Red team':'Player 2';
     const heading=mode==='cpu'?'Choose your five':(firstPick?second:first)+' · Pick five';
     const hint=draft.length===5?'Tap a pick to remove it. A new fruit replaces slot 5.':firstPick?'Pick any five, including Player 1’s fruits. First two start.':'First two start on the field. '+(mode==='local'?'Player 2':'The CPU')+' picks next.';
@@ -12175,7 +12182,8 @@ const Court = (()=>{
     }
     if(d.target&&!Spatial.rootBlocked(state,actor,index,d.target))return queue({target:d.target});
     if(d.ultimate&&phase==='draft'&&!shared()&&draft.includes(d.ultimate)){
-      ultimatePicks[firstPick?1:0]=d.ultimate;
+      const side=firstPick?1:0;
+      ultimatePicks[side]=ultimatePicks[side]===d.ultimate?null:d.ultimate;
       previewKey=d.ultimate;
       draftTeam();
       $('selection').querySelector('[data-ultimate="'+d.ultimate+'"]').focus({preventScroll:true});
@@ -12335,7 +12343,7 @@ const Court = (()=>{
       case 'mirror':case 'random':{
         bloodPicks[firstPick?1:0]=false;
         draft=d.action==='mirror'?[...firstPick]:randomFive();
-        ultimatePicks[firstPick?1:0]=d.action==='mirror'?ultimatePicks[0]:null;
+        ultimatePicks[firstPick?1:0]=d.action==='mirror'?ultimatePicks[0]:undefined;
         previewKey=draft[0];draftTeam();break;
       }
       case 'clear':draft=[];draftTeam();break;

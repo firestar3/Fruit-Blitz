@@ -8,6 +8,8 @@ Draft a team and aim your moves on a shared battlefield. Both teams act at once.
 
 A red drop marks Orange’s optional **Mutation**. Pick Orange and turn on **Blood Orange** below your lineup. You can also equip one Ultimate, marked by a gold crown. Your opponent sees the change only after Orange spends five turns on the field.
 
+In Vs CPU, Local 1v1 and CPU vs CPU, the first eligible fruit gets the crown automatically. Tap the selected Ultimate to unequip it, or select another to move the crown. Blood Orange stays independent of the Ultimate slot.
+
 Blood Orange takes **2× incoming damage** and loses **30 HP to Bloodlust** at the end of each active turn. Neither move costs HP. Blood Moon strikes a 350-unit radius for 60 power after two seconds and restores **20 HP per direct knockout** before Bloodlust. Transfusion heals one ally for up to 90 HP. [Read the transformation rules](Field%20Manual.md#blood-orange).
 
 ## Competitive Draft

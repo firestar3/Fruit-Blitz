@@ -190,7 +190,9 @@ Slots 1 and 3 take the flanks. Slot 2 starts further forward in the center. Slot
 
 ## Ultimates
 
-Each team has **one Ultimate slot per match**. A gold crown marks eligible fruits. In Draft vs CPU and Online 1v1, equip an Ultimate on your first or second pick or leave the slot empty for the match. In other modes, the first eligible fruit gets the crown. Each Ultimate you pick appears below your lineup, where you can change the holder before battle. A team with no eligible fighters plays without an Ultimate.
+Each team has **one Ultimate slot per match**. A gold crown marks eligible fruits. In Draft vs CPU and Online 1v1, equip an Ultimate on your first or second pick or leave the slot empty for the match.
+
+In other modes, the first eligible fruit gets the crown automatically. Tap the selected Ultimate below your lineup to unequip it, or choose another to move the crown. If you unequip it, the slot stays empty as you edit the team. Clear or Quick pick starts a new lineup with automatic selection. Blood Orange is independent of this choice.
 
 The crown stays with the chosen fruit, even on the bench. A knockout never passes it to another fighter. Outside shared drafts, both teams can choose the same Ultimate. Copying a lineup copies the choice, which you can then change. In CPU vs CPU you choose both sides. In solo play the CPU chooses its own.
 
