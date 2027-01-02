@@ -962,11 +962,12 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 /* Shared drafts only. Keep the modifier beside difficulty so the roster
    and start button stay in the same place for both formats. */
 .draft-difficulty header{display:flex;justify-content:space-between;align-items:center;gap:.5em}
-.draft-difficulty [data-action=draft-size]{font-size:.95em;min-height:2em;padding-inline:.55em;gap:.55em}
-[data-action=draft-size] span{display:flex;align-items:center;padding:.18em;width:2.22em;border-radius:1em;background:#64777b}
-[data-action=draft-size] span:after{content:"";height:.92em;width:.92em;border-radius:50%;background:white}
-[data-action=draft-size][aria-pressed=true] span{background:var(--lime);justify-content:flex-end}
-[data-action=draft-size][aria-pressed=true] span:after{background:var(--dark)}
+.draft-difficulty header strong{margin-right:auto}
+.draft-difficulty header button{font-size:.95em;min-height:2em;padding-inline:.55em;gap:.55em}
+.draft-difficulty header button span{display:flex;align-items:center;padding:.18em;width:2.22em;border-radius:1em;background:#64777b}
+.draft-difficulty header button span:after{content:"";height:.92em;width:.92em;border-radius:50%;background:white}
+.draft-difficulty header [aria-pressed=true] span{background:var(--lime);justify-content:flex-end}
+.draft-difficulty header [aria-pressed=true] span:after{background:var(--dark)}
 .pick-track.triples{grid-template-columns:repeat(14,minmax(0,1fr));gap:.18em}
 .pick-track.triples div{min-width:0;font-size:clamp(10px,1vw,20px)}
 .lineup.triples{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -977,7 +978,7 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
  .pick-track.triples{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
  .pick-track.triples div{height:clamp(22px,3.25vh,34px);font-size:.95em}
  .lineup.triples .spot .ultimate{width:1.2em;height:1.2em;left:0;top:auto;bottom:0}
- .draft-difficulty [data-action=draft-size]{min-height:2.3em}
+ .draft-difficulty header button{min-height:2.3em}
 }
 
 </style>
@@ -1012,7 +1013,10 @@ dialog.guide{width:min(94vw,890px);overflow:hidden}
 .peer-size input:checked{justify-content:flex-end;background:var(--lime)}
 .peer-size input:checked:after{background:var(--dark)}
 .peer-size input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.peer-network+.peer-options .peer-size{border-top:0;padding-top:0}
+.peer-network+.peer-options .peer-size:first-child{border-top:0;padding-top:0}
+.peer-options .peer-size+.peer-size{border-top:0}
+.peer-setup:has(> .peer-network){gap:clamp(7px,1.15vh,16px)}
+.peer-setup:has(> .peer-network) .peer-network{padding-block:.55em}
 .peer-setup .peer-size:has(:checked){color:#125986}
 #lobby:has(.peer-setup){flex-basis:auto;flex-shrink:0;grid-template-rows:minmax(min-content,1fr)}
 #selection:has(.peer-setup){min-height:min-content}
@@ -1278,6 +1282,53 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
 }
 
 </style>
+  <style>
+.series-bar{flex:1;justify-content:space-between;text-align:left;min-width:0;gap:3px;line-height:1.22;padding:.38em .65em;border-left:4px solid #196791;background:#e2eef0;border-radius:5px}
+.series-bar:hover{background:#cde7ed}
+.series-bar span{min-width:0}
+.series-bar b,.series-bar small{display:block}
+.series-bar b{font:400 1.14em var(--title)}
+.series-bar small{font-weight:850;color:#385568}
+.round-bans>div[aria-current=step]{box-shadow:inset 0 0 0 2px var(--team-color)}
+.round-bans .portrait{width:2.2em}
+.start-row [data-action=lock-ban]:enabled{background:#9d3124;color:white;box-shadow:0 3px #5c211c}
+.candidate[data-banned]{background:#e2e1da}
+.candidate[data-banned] .portrait{filter:grayscale(1);opacity:.43}
+.candidate[data-banned] i{background:#992f21}
+.candidate[data-spent][data-owner=""] i{background:#414852;color:#fff6c7}
+#teams button#turn{flex-direction:column;gap:1px;line-height:1.1;white-space:nowrap}
+#teams button#turn b{line-height:1;color:var(--lime)}
+#teams button#turn:hover b{text-decoration:underline}
+#series-result:not([hidden]){display:grid;position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;padding:clamp(10px,2.4vh,30px) 1em;border-radius:14px;text-align:center;color:#fff;background:#122734f7;box-shadow:0 6px 0 #061720,0 14px 40px #071e3155;width:min(90%,28em);font-size:clamp(12px,1.25vw,22px)}
+#series-result small{letter-spacing:.06em;text-transform:uppercase;font-weight:950;color:#c9e5ef}
+#series-result strong{font:400 clamp(28px,min(6vw,8vh),86px)/1.2 Bangers;letter-spacing:.035em;color:var(--lime)}
+#series-result b{font:400 1.65em var(--title)}
+#series-result span{border-top:1px solid #ffffff40;margin-top:.6em;padding-top:.5em}
+.series-game{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:.65em 0;border-bottom:1px solid var(--stroke)}
+.series-game small{grid-column:1/-1;color:var(--dim)}
+#choices.end:has([data-action=series-details]){min-height:52px;height:auto;align-items:center;justify-content:flex-end}
+#choices.end:has([data-action=series-details]) .btn{min-height:52px}
+#choices.end [data-action=series-details]{margin-right:auto}
+@media(max-width:720px) and (min-height:541px),(max-aspect-ratio:4/5){
+ #choices.end:has([data-action=series-details]){display:grid;grid-template-columns:1fr .8fr 1.32fr}
+ #choices.end:has([data-action=series-details]):has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}
+ #choices.end [data-action=series-details]{margin:0}
+ #choices.end .main .icon{display:none}
+}
+@media(max-width:960px),(max-aspect-ratio:4/5){
+ .draft-difficulty header strong{display:none}
+ .draft-difficulty header button{flex:auto;gap:.38em;padding-inline:.33em}
+ .series-bar{font-size:clamp(11px,2.85vw,14px);padding:.46em .45em}
+ .series-bar b{font-size:1.02em}
+ .series-bar small{font-size:.91em}
+ .series-bar .icon{display:none}
+ .candidate:is([data-banned],[data-spent]) i{font-size:clamp(8px,2.2vw,11px)}
+ #teams button#turn{font-size:9px;margin-inline:4px}
+ #series-result:not([hidden]){padding-block:9px}
+ #choices.end:has([data-action=series-details]) .btn{font-size:clamp(12px,3.5vw,17px);padding-inline:6px}
+}
+
+</style>
 </head>
 <body>
   <main id="game" aria-label="Fruit Blitz">
@@ -1305,6 +1356,7 @@ body:not(.reduced) .field-landscape.ember i{animation:field-embers 1.6s linear i
         <div id="plates"></div>
       </div>
       <div id="notice" role="status"></div>
+      <div id="series-result" role="status" hidden></div>
     </section>
     <footer id="deck" aria-label="Battle commands">
       <div id="pair"></div>
@@ -4228,10 +4280,43 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   <script>
 (() => {
   'use strict';
-  const {fighters,ultimateFruits,multiplier}=globalThis.Spatial || require('./spatial.js');
+  const {fighters,ultimateFruits,multiplier,fields,pickField,species}=globalThis.Spatial || require('./spatial.js');
   const {weights:w}=globalThis.DraftModel || require('./draft-model.js');
   const pool=Object.keys(fighters);
   const eligible=k=>ultimateFruits.includes(k);
+  function series(pool=Object.keys(fields)){
+    pickField(pool,()=>0); // Validate the selection without consuming the match RNG.
+    return {game:1,wins:[0,0],used:[],history:[],pool:[...pool],field:null,champion:null};
+  }
+  function nextField(s,random=Math.random){
+    const {pool,history}=s;
+    const start=history.length-history.length%pool.length;
+    const played=history.slice(start).map(game=>game.field);
+    // A new rotation also avoids the previous rotation's final map.
+    const last=history.at(-1)?.field;
+    const options=pool.filter(id=>!played.includes(id)&&(pool.length===1||id!==last));
+    s.field=pickField(options,random);
+    return s.field;
+  }
+  function finish(s,winner,activatedIds=[]){
+    if(s.champion!==null||s.game!==s.history.length+1||!s.pool.includes(s.field))throw Error('No open game to score.');
+    if(winner!==0&&winner!==1&&winner!=='draw')throw Error('Invalid game winner.');
+    const used=[...new Set(activatedIds)].filter(eligible);
+    s.history.push({field:s.field,winner,used});
+    for(const id of used)if(!s.used.includes(id))s.used.push(id);
+    if(winner!=='draw'&&++s.wins[winner]===2)s.champion=winner;
+  }
+  // Count the first actual effect, never the loadout or later passive hits.
+  // Pear spends the call when immunity starts, even if the arrival is interrupted.
+  const activation={sun:'pineapple',dragon:'dragonfruit',divide:'grape',shatter:'coconut',swarm:'strawberry',crowd:'pear'};
+  function activations(events){
+    const used=new Set();
+    for(const e of events){
+      const id=e.kind==='buff'&&e.move==='crowd'&&e.effect==='immune'?'pear':activation[e.kind];
+      if(id&&id===species(e.actor))used.add(id);
+    }
+    return [...used];
+  }
   const open=(crown,count)=>!crown&&count<2;
   const pair=(a,b)=>a<b?a+'+'+b:b+'+'+a;
   const healers=['blueberry','mango','lime','avocado','passionfruit'];
@@ -4380,7 +4465,29 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
                response(foe,me).score-foe.links-foe.options[0].score);
   }
 
-  function choose(order,teams,crowns,random,level){
+  // Hard-Quake-forms.csv, team win rates for five and seven. These update
+  // the older matchup model's individual ratings for competitive drafting.
+  const winRates={
+    apple:[47.89,47.23],avocado:[53.71,54.43],blueberry:[50.09,58.38],cherry:[53.58,52.80],
+    coconut:[44.21,44.16],'coconut*':[52.83,50.83],dragonfruit:[47.51,49.60],'dragonfruit*':[53.29,52.64],
+    durian:[52.19,51.79],grape:[44.46,43.98],'grape*':[52.96,51.50],kiwi:[51.20,52.01],
+    lemon:[50.84,50.10],lime:[51.49,53.19],mango:[50.56,54.32],orange:[52.97,49.30],
+    passionfruit:[56.22,52.83],peach:[47.54,50.58],pear:[45.06,44.22],'pear*':[54.31,51.57],
+    pineapple:[44.43,42.69],'pineapple*':[51.34,47.18],starfruit:[48.62,48.28],
+    strawberry:[43.97,44.44],'strawberry*':[55.03,52.30],watermelon:[49.04,51.04]
+  };
+  // Small tactical adjustments to the open-field estimates. Rocks stop
+  // projectiles, ice and vents reward area control, walls extend shot range.
+  const terrainBonus={
+    cove:{strawberry:.018,pear:.012,mango:.012,grape:-.018,pineapple:-.02,coconut:-.01},
+    frozen:{cherry:.018,avocado:.015,strawberry:.01,kiwi:.01},
+    volcano:{avocado:.028,orange:.012,lime:.01,lemon:.01},
+    crystal:{starfruit:.03,grape:.025,coconut:.023,cherry:.012,pineapple:.01}
+  };
+  function rating(v,size,field){
+    return ((winRates[v.tag]?.[size===7?1:0]??50)-50)/100+(terrainBonus[field]?.[v.k]||0);
+  }
+  function choose(order,teams,crowns,random,level,bans,blocked,adjust){
     const extra=level==='extra',hard=level==='hard';
     const start=teams[0].length+teams[1].length;
     const triples=order.length===14;
@@ -4388,11 +4495,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const scores=new Map();
     function cached(members,crown){
       const ids=members.reduce((s,v)=>s|v.bit,0);
-      if(!scores.has(ids))scores.set(ids,position(members,crown,triples));
+      if(!scores.has(ids)){
+        const team=position(members,crown,triples);
+        if(adjust)for(const v of members)team.links+=adjust[v.i];
+        scores.set(ids,team);
+      }
       return scores.get(ids);
     }
     const sides=teams.map((t,s)=>cached(t.map(k=>byTag[k+(k===crowns[s]?'*':'')]),crowns[s]));
     let taken=0;
+    for(const k of bans)if(k)taken|=byTag[k].fruit;
     for(const side of sides)for(const v of side.members)taken|=v.fruit;
     // Accumulate each cross-team matchup once, from the CPU's perspective.
     // Existing matchups are a constant across all continuations.
@@ -4402,7 +4514,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const choices=[];
       for(const k of pool){
         if(used&byTag[k].fruit)continue;
-        const crown=canEquip&&eligible(k)?k:me.crown;
+        const crown=canEquip&&eligible(k)&&!blocked.has(k)?k:me.crown;
         const v=byTag[k+(crown===k?'*':'')];
         const next=cached([...me.members,v],crown);
         let counter=cross;
@@ -4437,36 +4549,64 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     return search(start,taken,0,-Infinity,Infinity);
   }
-  function create(random=Math.random,size=5){
+  function create(random=Math.random,size=5,{competitive=false,used=[],field='orchard'}={}){
     if(size!==5&&size!==7)throw RangeError('Draft teams must have five or seven fighters.');
     const first=random()<.5?0:1;
     const order=[first,1-first];
     while(order.length<2*size)order.push(1-first,first);
     const picks=[],crowns=[null,null];
+    const bans=[null,null],blocked=new Set(competitive?used:[]);
+    const adjust=competitive&&variants.map(v=>rating(v,size,field)-(.4*v.start+.6*v.bench));
+    const available=k=>pool.includes(k)&&!bans.includes(k)&&!picks.includes(k);
+    const allowed=k=>eligible(k)&&!blocked.has(k)&&available(k);
     return {
-      size,starters:size===7?3:2,order,picks,
+      size,starters:size===7?3:2,order,picks,bans,
+      get banning(){return competitive&&bans.includes(null)},
+      get banTurn(){return this.banning?(bans[1-first]===null?1-first:first):undefined},
+      canBan(side,key){return this.banning&&side===this.banTurn&&available(key)},
+      ban(side,key){
+        if(!this.canBan(side,key))return false;
+        bans[side]=key;
+        return true;
+      },
+      cpuBan(level){
+        if(this.banTurn!==1)return;
+        const choices=pool.filter(available);
+        if(level==='easy')return choices[Math.floor(random()*choices.length)];
+        const noise=level==='extra'?.002:level==='hard'?.012:.04;
+        const threats=choices.map(k=>{
+          const v=byTag[k+(allowed(k)?'*':'')];
+          return {k,score:rating(v,size,field)+random()*noise};
+        }).sort((a,b)=>b.score-a.score);
+        // With first pick, leave the strongest opener for ourselves and
+        // deny the opponent their best reply on the double pick.
+        return threats[first===1?1:0].k;
+      },
       get turn(){return order[picks.length]},
       get done(){return picks.length===order.length},
       team(side){return picks.filter((k,i)=>order[i]===side)},
       crown(side){return crowns[side]},
-      crownOpen(side){return open(crowns[side],this.team(side).length)},
-      canPick(side,key,equip=false){
-        if(this.done||side!==this.turn||!pool.includes(key)||picks.includes(key))return false;
-        return !equip||(eligible(key)&&this.crownOpen(side));
+      crownOpen(side){
+        return (side===0||side===1)&&open(crowns[side],this.team(side).length)&&(!competitive||ultimateFruits.some(allowed));
       },
-      pick(side,key,equip=eligible(key)&&this.crownOpen(side)){
+      canEquip(side,key){return !this.banning&&allowed(key)&&this.crownOpen(side)},
+      canPick(side,key,equip=false){
+        if(this.banning||this.done||side!==this.turn||!available(key))return false;
+        return !equip||this.canEquip(side,key);
+      },
+      pick(side,key,equip=this.canEquip(side,key)){
         if(!this.canPick(side,key,equip))return false;
         picks.push(key);
         if(equip)crowns[side]=key;
         return true;
       },
       cpu(level){
-        if(this.turn!==1)return;
+        if(this.banning||this.turn!==1)return;
         if(level==='easy'){
           const available=pool.filter(k=>this.canPick(1,k));
           return available[Math.floor(random()*available.length)];
         }
-        return choose(order,[this.team(0),this.team(1)],crowns,random,level);
+        return choose(order,[this.team(0),this.team(1)],crowns,random,level,bans,blocked,adjust);
       },
       lineup(level){
         if(!this.done)throw Error('Finish drafting first.');
@@ -4484,8 +4624,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     };
   }
-  if(typeof module!=='undefined')module.exports={create};
-  else globalThis.FruitDraft={create};
+  const FruitDraft={create,series,nextField,finish,activations};
+  if(typeof module!=='undefined')module.exports=FruitDraft;
+  else globalThis.FruitDraft=FruitDraft;
 })();
 
 </script>
@@ -4544,10 +4685,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     S.validateOrders(state,side,clean);
     return clean;
   }
-  function create(random=Math.random,size=5,selection){
+  function create(random=Math.random,size=5,selection,competitive=false){
     if(size!==5&&size!==7)throw Error('Unsupported draft format.');
-    // An explicit host pool is fixed for the room. The original headless
-    // API without a pool keeps the Orchard and its original random stream.
+    if(typeof competitive!=='boolean')throw Error('Invalid competitive setting.');
+    // Without a host pool, series use every field. Single games retain
+    // the original Orchard default and random stream.
     let pool;
     if(selection!==undefined){
       const ids=Object.keys(S.fields);
@@ -4555,21 +4697,43 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         throw Error('Invalid battlefield pool.');
       pool=ids.filter(id=>selection.includes(id));
       if(pool.length!==selection.length)throw Error('Invalid battlefield pool.');
+    }else if(competitive)pool=Object.keys(S.fields);
+    // round keeps increasing across series so late packets cannot be reused.
+    let revision=0,round=1,draft,phase,field,series=null;
+    let pending,teams,state,last;
+    const activated=new Set();
+    function begin(){
+      if(competitive){
+        if(!series||series.champion!==null)series=Draft.series(pool);
+        else series.game++;
+        field=Draft.nextField(series,random);
+        draft=Draft.create(random,size,{competitive,used:series.used,field});
+        activated.clear();
+        phase='ban';
+      }else{
+        draft=Draft.create(random,size);
+        field=pool?S.pickField(pool,random):'orchard';
+        phase='draft';
+      }
+      pending=[null,null];
+      teams=state=last=null;
     }
-    let revision=0,round=1,draft=Draft.create(random,size),phase='draft';
-    let field=pool?S.pickField(pool,random):'orchard';
-    let pending=[null,null],teams=null,state=null,last=null;
+    begin();
     const crowns=()=>[draft.crown(0),draft.crown(1)];
     function view(side){
       requireSide(side);
       return structuredClone({revision,round,phase,...(size===7?{size}:{}),first:draft.order[0],picks:draft.picks,
+        ...(series?{series,bans:draft.bans}:{}),...(phase==='ban'?{banTurn:draft.banTurn}:{}),
         ...(pool?{field,pool}:{}),crowns:crowns(),locked:pending.map(Boolean),teams,state,last});
     }
     function act(side,action){
       requireSide(side);
       if(action?.round!==round)throw Error('This action belongs to another match.');
       if(pending[side])throw Error('Your choice is already locked.');
-      if(phase==='draft'&&action.type==='pick'){
+      if(phase==='ban'&&action.type==='ban'){
+        if(!draft.ban(side,action.key))throw Error('That ban is unavailable.');
+        if(!draft.banning)phase='draft';
+      }else if(phase==='draft'&&action.type==='pick'){
         const {index,key,equip}=action;
         if(index!==draft.picks.length||typeof equip!=='boolean'||!draft.pick(side,key,equip)){
           throw Error('That draft pick is unavailable.');
@@ -4597,19 +4761,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           // the animation locally without transmitting a full frame buffer.
           const rolls=[],turn=state.turn;
           const roll=()=>{const r=random();rolls.push(r);return r};
-          state=S.resolve(state,orders[0],orders[1],roll,false).state;
+          const outcome=S.resolve(state,orders[0],orders[1],roll,false);
+          state=outcome.state;
+          if(series)for(const key of Draft.activations(outcome.events))activated.add(key);
           last={turn,orders,rolls};
           pending=[null,null];
-          if(state.winner!==null)phase='end';
+          if(state.winner!==null){
+            if(series)Draft.finish(series,state.winner,[...activated]);
+            phase='end';
+          }
         }else pending=orders;
       }else if(phase==='end'&&action.type==='rematch'){
         if(pending[1-side]){
-          draft=Draft.create(random,size);
-          if(pool)field=S.pickField(pool,random);
           round++;
-          phase='draft';
-          pending=[null,null];
-          teams=state=last=null;
+          begin();
         }else pending[side]=true;
       }else throw Error('That action is unavailable right now.');
       revision++;
@@ -4623,22 +4788,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
   <script>
-// Each player runs the same match. Public picks travel immediately. For
+// Each player runs the same match. Public bans and picks travel immediately. For
 // simultaneous decisions only a salted commitment travels until both lock.
 (() => {
   'use strict';
   const Match=globalThis.FruitMatch || require('./match.js');
+  const S=globalThis.Spatial || require('./spatial.js');
   // Both browsers simulate combat. Reject mismatched rules before the draft.
-  const opening='coin-v18';
+  const opening='coin-v19';
+  const publicChoice=type=>type==='pick'||type==='ban';
   const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
   const validHex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
   async function digest(side,step,action,nonce){
     const bytes=new TextEncoder().encode(JSON.stringify(['Fruit Blitz 1',side,step,action,nonce]));
     return hex(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)));
   }
-  function create({side,size=5,pool=['orchard'],send,onView,onError}){
+  function create({side,size=5,competitive=false,pool=competitive?Object.keys(S.fields):['orchard'],send,onView,onError}){
     const other=1-side;
-    const setup=side===0?{type:opening,size,pool:structuredClone(pool)}:{type:opening};
+    const setup=side===0?{type:opening,size,pool:structuredClone(pool),competitive}:{type:opening};
     let match=null,step='coin',remote=null,local=null,sent=false,closed=false;
     let queue=Promise.resolve(),rolls=[];
     function schedule(fn){
@@ -4654,7 +4821,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     function update(){
       if(closed||!match)return;
       const view=match.view(side);
-      step=[view.round,view.phase,view.state?.turn||0,view.picks.length].join('/');
+      const index=view.phase==='ban'?view.bans.filter(Boolean).length:view.picks.length;
+      step=[view.round,view.phase,view.state?.turn||0,index].join('/');
       if(remote)view.locked[other]=true;
       onView(view);
     }
@@ -4677,12 +4845,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     async function accept(msg){
       if(!msg||msg.step!==step)throw Error('These games are out of sync. Start a fresh invite.');
-      if(msg.type==='pick'&&match&&msg.action?.type==='pick'&&!local&&!remote){
+      if(publicChoice(msg.type)&&match&&msg.action?.type===msg.type&&!local&&!remote){
         match.act(other,msg.action);
         update();
         return;
       }
-      if(msg.type==='lock'&&!remote&&validHex(msg.hash)&&(!match||match.view(side).phase!=='draft')){
+      if(msg.type==='lock'&&!remote&&validHex(msg.hash)&&(!match||!['ban','draft'].includes(match.view(side).phase))){
         remote=msg.hash;
         reveal();
         update();
@@ -4706,7 +4874,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const host=side===0?local.action:msg.action;
         if(host.size!==5&&host.size!==7)throw Error('Unsupported draft format.');
         if(!Array.isArray(host.pool))throw Error('Invalid battlefield pool.');
-        match=Match.create(random,host.size,host.pool);
+        if(typeof host.competitive!=='boolean')throw Error('Invalid competitive setting.');
+        match=Match.create(random,host.size,host.pool,host.competitive);
       }else match.act(other,msg.action);
       local=remote=null;sent=false;
       update();
@@ -4717,9 +4886,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       submit(action){
         const choice=structuredClone(action);
         return schedule(()=>{
-          if(choice.type!=='pick')return commit(choice);
+          if(!publicChoice(choice.type))return commit(choice);
           match.act(side,choice);
-          send({type:'pick',step,action:choice});
+          send({type:choice.type,step,action:choice});
           update();
         });
       },
@@ -9703,22 +9872,26 @@ const Court = (()=>{
     let side=null,discovery=true,peer=null,duel=null,stage='rooms',busy=false;
     let prefill=/^#room=(\d{4})$/.exec(location.hash)?.[1]||'';
     if(prefill&&location.protocol==='https:')history.replaceState(null,'',location.pathname+location.search);
-    let output='',queued=[],pending=false,size=5,pool=Battlefields.pool();
+    let output='',queued=[],pending=false,size=5,competitive=false,pool=Battlefields.pool();
     const fieldNames=()=>pool.map(id=>Spatial.fields[id].name).join(', ');
     const poolLabel=()=>pool.length===Object.keys(Spatial.fields).length?'All '+pool.length:
       pool.length<=2?fieldNames():pool.length+' of '+Object.keys(Spatial.fields).length;
     const hostOptions=()=>`<div class="peer-options">
+      <label class="peer-network peer-size"><input id="peer-competitive" type="checkbox" ${competitive?'checked':''}>
+        <span>Competitive draft · Best of 3<small>One ban per player each round. Neither player can reuse an Ultimate.</small></span></label>
       <label class="peer-network peer-size"><input id="peer-seven" type="checkbox" ${size===7?'checked':''}>
         <span>7v7 · 3 starters<small>Host option. Leave off for 5v5 with two starters.</small></span></label>
       <details class="peer-pool" id="peer-fields">
         <summary>Battlefield pool <strong id="peer-pool-count">${poolLabel()}</strong></summary>
         ${Battlefields.controls(pool)}
-        <small>The host picks the pool. A field is drawn before each draft.</small>
+        <small>The host chooses the pool. Competitive rounds draw every selected field before repeating one.</small>
       </details>
     </div>`;
     const fieldList=()=>`<p class="peer-fields-list"><b>${pool.length===1?'Battlefield':'Battlefields'}</b> ${fieldNames()}</p>`;
-    const format=()=>size===7?'7v7 · 3 starters':'5v5 · 2 starters';
+    const format=()=>(size===7?'7v7 · 3 starters':'5v5 · 2 starters')+(competitive?' · Best of 3':'');
     function bindHostOptions(){
+      const series=$('peer-competitive');
+      series.addEventListener('change',()=>{competitive=series.checked});
       const option=$('peer-seven');
       option.addEventListener('change',()=>{size=option.checked?7:5});
       Battlefields.bind($('selection'),ids=>{
@@ -9855,7 +10028,7 @@ const Court = (()=>{
     }
     function block(value){
       busy=value;
-      for(const el of document.querySelectorAll('.peer-setup .btn, #peer-discovery, #peer-seven, .peer-pool fieldset, #peer-input, #room-input'))el.disabled=value;
+      for(const el of document.querySelectorAll('.peer-setup .btn, .peer-network input, .peer-pool fieldset, #peer-input, #room-input'))el.disabled=value;
     }
     function startPeer(who,room=false){
       if(!room)discovery=$('peer-discovery').checked;
@@ -9878,7 +10051,7 @@ const Court = (()=>{
             return;
           }
           announce('Connected. Choosing first pick…');
-          duel=FruitDuel.create({side,size,pool,onError:fail,onView,
+          duel=FruitDuel.create({side,size,pool,competitive,onError:fail,onView,
             send(msg){
               if(connection.connected)connection.send(msg);
               else queued.push(msg);
@@ -9995,7 +10168,8 @@ const Court = (()=>{
   const shared=()=>mode==='draft'||mode==='online';
   const opponent=()=>mode==='online'?'Rival':'CPU';
   let online=null,remoteView=null;
-  let battlefield=null;
+  let battlefield=null,competitive=false,series=null;
+  const roundRules=()=>series?{competitive:true,used:series.used,field:battlefield}:undefined;
   function updateFieldLabel(){
     $('field-label').innerHTML=online&&!remoteView?'':Battlefields.badge(battlefield);
   }
@@ -10011,11 +10185,12 @@ const Court = (()=>{
   }
   function fieldInfo(){
     const locked=phase!=='draft'||contest||firstPick;
-    const intro=online?'The host sets the pool. Both players see the draw before picking.':
+    const intro=series?'Each round draws from the remaining fields. The pool resets once every field has been played.'+(online?' The host chose this pool.':' Changes apply to your next series.'):
+      online?'The host sets the pool. Both players see the draw before picking.':
       locked?'This battlefield stays fixed for the match. Changes apply to the next draw.':
       mode==='draft'?'Start a draft to draw a battlefield before the first pick.':'The current field stays fixed once your first team locks in.';
     modal('Battlefields','<p>'+intro+'</p>'+(online?'':Battlefields.controls())+
-      Battlefields.guide(battlefield,online?remoteView.pool:undefined));
+      Battlefields.guide(battlefield,series?.pool||remoteView?.pool));
     if(!online)bindPool();
   }
   let contest=null,botTimer,selectedFruit=null,swapSlot=null,saveCrown=false,draftSize=5;
@@ -10029,7 +10204,7 @@ const Court = (()=>{
     Court.cancel();clearTimeout(botTimer);close();
     firstPick=contest=selectedFruit=swapSlot=remoteView=null;
     redPicks=[];draft=[];ultimatePicks.fill(null);saveCrown=false;
-    mode='online';battlefield=null;
+    mode='online';battlefield=series=null;
     online=FruitOnline.create({onView:receiveMatch,onBack:exitOnline,onLost:onlineLobby});
     draftTeam();
     if(message)$('peer-note').textContent=message;
@@ -10041,15 +10216,21 @@ const Court = (()=>{
     const previous=remoteView,me=online.side;
     remoteView=view;
     battlefield=view.field;
-    if(view.phase==='draft'||view.phase==='lineup'){
+    if(view.phase==='ban'||view.phase==='draft'||view.phase==='lineup'){
+      series=view.series||null;
       // Both players see themselves as the left column in the draft.
       // Rebuild it from public picks only, preserving private lineup edits.
-      if(!previous||view.round!==previous.round||view.size!==previous.size||view.picks.length!==previous.picks.length){
-        contest=FruitDraft.create(()=>view.first===me?0:.75,view.size);
+      if(!previous||view.round!==previous.round||view.size!==previous.size||view.picks.length!==previous.picks.length||
+        view.bans?.some((key,i)=>key!==previous.bans?.[i])){
+        contest=FruitDraft.create(()=>view.first===me?0:.75,view.size,roundRules());
+        while(contest.banning){
+          const side=contest.banTurn,key=view.bans[side^me];
+          if(!key||!contest.ban(side,key))break;
+        }
         for(const key of view.picks)contest.pick(contest.turn,key,view.crowns.includes(key));
         draft=contest.team(0);redPicks=contest.team(1);
         ultimatePicks[0]=contest.crown(0);ultimatePicks[1]=contest.crown(1);
-        previewKey=view.picks.at(-1)||roster[0];
+        previewKey=view.picks.at(-1)||contest.bans[1]||roster[0];
         selectedFruit=swapSlot=null;saveCrown=false;
       }
       $('game').dataset.player=me;
@@ -10074,16 +10255,30 @@ const Court = (()=>{
       actor=null;phase='waiting';show();
     }else if(phase==='review')show();
   }
-  function beginDraft(ready=false){
+  function beginDraft(ready=false,advance=false){
     clearTimeout(botTimer);
     if(mode!=='draft')draftSize=5;
-    battlefield=ready?Battlefields.draw():null;
-    mode='draft';contest=ready?FruitDraft.create(Math.random,draftSize):null;
+    if(ready&&competitive){
+      if(advance){
+        if(!series||series.champion!==null||series.history.length!==series.game)return;
+        series.game++;
+      }else series=FruitDraft.series(Battlefields.pool());
+      battlefield=FruitDraft.nextField(series);
+    }else{
+      series=null;
+      battlefield=ready?Battlefields.draw():null;
+    }
+    mode='draft';contest=ready?FruitDraft.create(Math.random,draftSize,roundRules()):null;
     saveCrown=false;
     selectedFruit=swapSlot=firstPick=null;
     draft=[];redPicks=[];ultimatePicks.fill(null);
-    if(!ready)previewKey='apple';
+    if(!ready||series)previewKey='apple';
     draftTeam(ready);
+  }
+  function lockBan(side,key){
+    if(!contest.ban(side,key))return;
+    saveCrown=false;selectedFruit=null;previewKey=key;
+    draftTeam();
   }
   function lockFruit(side,key){
     if(!contest.pick(side,key,side===0&&saveCrown?false:undefined))return;
@@ -10097,8 +10292,9 @@ const Court = (()=>{
     draftTeam();
   }
   function cpuPick(){
-    if(mode!=='draft'||phase!=='draft'||contest?.turn!==1)return;
+    if(mode!=='draft'||phase!=='draft'||(contest?.banning?contest.banTurn:contest?.turn)!==1)return;
     if(panel.open){botTimer=setTimeout(cpuPick,250);return}
+    if(contest.banning)return lockBan(1,contest.cpuBan(prefs.difficulty));
     lockFruit(1,contest.cpu(prefs.difficulty));
   }
   function randomFive(){
@@ -10321,7 +10517,10 @@ const Court = (()=>{
     const onField=s=>[...new Set(active(s).map(k=>unit(k).mini||k))];
     const groups=teams.map((lineup,s)=>`<div class="squad s${s}"><strong>${label(s)}</strong>${[...onField(s),...team(s).bench,...lineup.filter(k=>!unit(k).hp&&!onField(s).includes(k))].map(k=>
       `<button class="member ${!unit(k).hp?'ko':onField(s).includes(k)?'in':''}" data-info="${k}" title="${name(k)} · ${unit(k).hp} HP${unit(k).ultimate?' · Ultimate · '+ultimates[species(k)].name:''}" aria-label="Inspect ${name(k)}${unit(k).ultimate?', Ultimate equipped':''}">${formPicture(k)}${unit(k).ultimate?icon('ultimate'):''}</button>`).join('')}</div>`);
-    $('teams').innerHTML=groups[0]+'<div id="turn">Turn <b>'+state.turn+'</b></div>'+groups[1];
+    const turn=series?`<button id="turn" data-action="series-details" aria-label="Round ${series.game}, ${seriesScore()}, turn ${state.turn}. View series">
+      <span>R${series.game} · T${state.turn}</span><b>${series.wins.join('–')}</b></button>`:
+      '<div id="turn">Turn <b>'+state.turn+'</b></div>';
+    $('teams').innerHTML=groups[0]+turn+groups[1];
     if(mode==='watch'){
       $('pair').innerHTML=levelKeys.map((key,s)=>`<div class="watch-team side-${s}"><b>${sides[s]}</b> ${levels[prefs[key]]}</div>`).join('');
       return;
@@ -10473,15 +10672,33 @@ const Court = (()=>{
     }
     if(phase==='end'){
       const win=state.winner;
-      title(win==='draw'?'Draw!':mode==='watch'?sides[win]+' wins!':mode==='local'?'Player '+(win+1)+' wins!':win===player?'Victory!':'Defeat');
-      if(online){
+      if(series)showSeriesResult(title,choices);
+      else if(online){
         const voted=remoteView.locked[player],invited=remoteView.locked[1-player];
         choices.innerHTML='<strong>'+(voted?'Waiting for rival…':invited?'Rival wants a rematch':state.turn+' turns played')+'</strong>'+
           action('peer-leave','Leave')+(voted?'':action('peer-rematch',invited?'Accept rematch':'Draft again','btn main'));
       }else choices.innerHTML='<strong>'+state.turn+' turns played</strong>'+action('draft',mode==='watch'?'Change teams':'Change team')+action('rematch','Rematch','btn main');
+      if(!series)title(win==='draw'?'Draw!':mode==='watch'?sides[win]+' wins!':mode==='local'?'Player '+(win+1)+' wins!':win===player?'Victory!':'Defeat');
     }
     const privateView=solo()||!!online||(mode==='local'&&!['play','pass','end'].includes(phase));
     Court.update({state,teams,actor,cmds,player,index,phase,pick,dest,spots,reserve,staggered,firstAim,privateView,ai:visibleOrders.filter(c=>!state.units[c.actor].swarm&&c.move!=='swarm'),disabled:!['move','aim','dodge'].includes(phase)});
+  }
+  function showSeriesResult(title,choices){
+    const final=series.champion!==null,won=state.winner===player;
+    const result=final?(won?'Series won!':opponent()+' wins the series'):
+      state.winner==='draw'?'Round drawn':won?'Round won!':opponent()+' wins the round';
+    const {used}=series.history.at(-1);
+    const summary=final?'Best of 3 complete':used.length?'Now locked · '+used.map(k=>ultimates[k].name).join(' & '):'No new Ultimate locks';
+    const card=$('series-result');
+    card.innerHTML=`<small>Round ${series.game} · ${Spatial.fields[battlefield].name}</small>
+      <strong>${result}</strong><b>${seriesScore()}</b><span>${summary}</span>`;
+    card.hidden=false;
+    const voted=online&&remoteView.locked[player],invited=online&&remoteView.locked[1-player];
+    const next=final?'New series':'Next round';
+    const hint=final?'A new series resets all Ultimate locks.':'Both fruit bans expire before the next draft.';
+    title(final?'Series over':'Round '+series.game,voted?'Waiting for your rival…':invited?'Your rival is ready.':hint);
+    choices.innerHTML=action('series-details','Scorecard')+action(online?'peer-leave':final?'draft':'series-leave',online?'Leave':final?'Menu':'Leave')+
+      (voted?'':action(online?'peer-rematch':final?'new-series':'next-round',next+' '+icon('next'),'btn main'));
   }
   function execute(){
     if(phase!=='review')return;
@@ -10518,7 +10735,12 @@ const Court = (()=>{
       $('live').textContent=event.text;
     },()=>{
       entry.events=sim.events.filter(e=>!e.actor.includes('#'));
-      state=sim.state;plan();
+      state=sim.state;
+      if(series&&state.winner!==null){
+        if(online)series=remoteView.series;
+        else FruitDraft.finish(series,state.winner,FruitDraft.activations(history.flatMap(entry=>entry.events)));
+      }
+      plan();
     });
   }
   function tip(btn){
@@ -10629,7 +10851,8 @@ const Court = (()=>{
     const id=species(k),ult=ultimates[id];
     if(!ult)return '';
     const call=u&&state.teams.find(t=>t.crowd?.pear===k)?.crowd;
-    const stateLabel=!u?(shared()?'You can equip an Ultimate only on your first or second pick.':'Choose one Ultimate per team.'):
+    const stateLabel=!u?(series?.used.includes(id)?'Used this series. Only the base fruit is available.':
+      shared()?'You can equip an Ultimate only on your first or second pick.':'Choose one Ultimate per team.'):
       !u.ultimate?'Ultimate not equipped for this match.':
       u.divided?'Grape has divided.':u.shattered?'Last Stand triggered.':u.dragon?'Dragon Form is active.':u.twinReady?(u.sun?'Choose a firing mode with slot 4 this turn.':'Sun broken. Slot 4 fires one beam this turn.'):
       call?name(call.key)+' · '+(call.turns===1?'Last turn':call.turns+' turns left'):
@@ -10695,11 +10918,24 @@ const Court = (()=>{
     if(target){target.parentElement.scrollLeft=target.offsetLeft-55;target.parentElement.scrollTop=target.offsetTop-220}
     if(showForm&&forms[k])manualPreview(k,true,draftMini);
   }
+  const competitiveRules=`<h3>Competitive Draft · Best of 3</h3>
+    <p>First to two wins. A draw gives neither team a point. Each round starts with a new battlefield and a fresh draft. All enabled fields appear once before a repeat.</p>
+    <p>The second picker bans first. Each player bans one fruit for both teams for that round. Once either player activates an Ultimate, both lose access to it for the rest of the series. The fruit stays available in base form. An unused Ultimate stays available too.</p>`;
+  function seriesDetails(){
+    const me=online?.side??0;
+    const games=series.history.map(({field,winner,used},i)=>`<div class="series-game">
+      <b>${i+1} · ${Spatial.fields[field].name}</b><span>${winner==='draw'?'Draw':winner===me?'You won':opponent()+' won'}</span>
+      <small>${used.map(k=>ultimates[k].name).join(' · ')||'No Ultimates activated'}</small></div>`).join('');
+    const out=series.used.map(k=>name(k)+' · '+ultimates[k].name).join('<br>');
+    const bans=contest.bans.map((key,side)=>(side?opponent():'You')+' — '+(key?name(key):'Pending')).join('<br>');
+    modal('Series · '+seriesScore(),games+`<h3>Round ${series.game} bans · ${Spatial.fields[battlefield].name}</h3><p>${bans}</p>
+      <h3>Ultimates used</h3><p>${out||'None so far'}</p>`+competitiveRules);
+  }
   const draftRules=`<h3>Draft vs CPU</h3>
     <p>Standard drafts give you five fruits with two starters. Turn on <b>7v7</b> before starting a draft for three starters and four reserves. The modifier is exclusive to shared drafts.</p>
     <p>Choose the difficulty and press <b>Start draft</b>. A coin flip decides who goes first. The other side picks twice, then you alternate until both teams are full. Locking a fruit takes it off the board for both teams.</p>
     <p>Ultimates are optional. A crown marks a fruit you can equip on <b>your first or second pick</b>. To take its regular form, choose <b>Save for pick 2</b> on your first pick or <b>Skip Ultimate</b> on your second. If you finish pick 2 without a crown, you play the match without an Ultimate.</p>
-    <p>Everyone can see a locked crown. Tap it to read the ability and plan a counter. After the last pick, tap two lineup slots to swap them. The blue slots start on the field. In 7v7 the second starter begins further forward in the center. Reordering never changes your Ultimate choice.</p>`;
+    <p>Everyone can see a locked crown. Tap it to read the ability and plan a counter. After the last pick, tap two lineup slots to swap them. The blue slots start on the field. In 7v7 the second starter begins further forward in the center. Reordering never changes your Ultimate choice.</p>`+competitiveRules;
   function guideBasics(){
     return `<h3>Read a move</h3><p>The shape tells you what an ability does. Its color is its element.</p>
       <div class="key-list">${['ranged','movement','defense','physical','special'].map(t=>'<span>'+icon(t)+cap(t)+'</span>').join('')}</div>
@@ -10725,7 +10961,7 @@ const Court = (()=>{
       return;
     }
     const count=shared()&&(contest?.size??draftSize)===7?'seven':'five';
-    modal('How to play',`${online?'<h3>Online 1v1</h3><p>One player creates a room and shares the four digits privately. The other player enters the code under Join room. The host can enable 7v7 for three starters and four reserves. Keep both tabs open. Take turns drafting from a shared pool. Equip an Ultimate on your first or second pick or play without one. Reorder your lineup before you lock it. Both lineups stay private until both players are ready.</p>':mode==='draft'?draftRules:''}<h3>Plan, aim, then watch</h3><p>Knock out all ${count} opponents. Both teams move and attack at the same time. Tap a fruit’s portrait for its moves.</p>
+    modal('How to play',`${online?'<h3>Online 1v1</h3><p>One player creates a room and shares the four digits privately. The other player enters the code under Join room. The host can enable 7v7 for three starters and four reserves. Keep both tabs open. Take turns drafting from a shared pool. Equip an Ultimate on your first or second pick or play without one. Reorder your lineup before you lock it. Both lineups stay private until both players are ready.</p>'+competitiveRules:mode==='draft'?draftRules:''}<h3>Plan, aim, then watch</h3><p>Knock out all ${count} opponents. Both teams move and attack at the same time. Tap a fruit’s portrait for its moves.</p>
       <ol><li><b>Move.</b> Tap the turf to mark a destination inside the dashed ring. Tap farther away to move as far as possible. Pick an action first to stand still.</li>
       <li><b>Aim.</b> Choose a skill, then tap a spot or drag to preview and release to confirm. Shots follow the line you chose even if the target moves. Your fighter can fire mid-run. The preview starts at the expected launch point.</li>
       <li><b>Commit.</b> Give each active fruit an order and press ${online?'Lock in. Both players’ orders stay hidden until both lock.':mode==='local'?'Lock in. Each player plans privately.':'Battle! The CPU plans before you do. Only Easy shows its routes in red. Extra Hard simulates several responses to each plan.'}</li></ol>
@@ -10756,10 +10992,11 @@ const Court = (()=>{
       mode==='local'||online?'':group('CPU difficulty','difficulty',Object.entries(soloLevels))+'<p>Only Easy shows the CPU’s planned routes. Extra Hard tests several plans before you move.</p>';
     const match=state.draft7?action('draft','New draft'):mode==='watch'?action('draft','Change teams'):action('draft','Change team')+action('opponent',mode==='local'?'Play CPU':'Local 1v1');
     const poolSettings=online?(remoteView?'<h3>Host battlefields</h3><p>'+remoteView.pool.map(id=>Spatial.fields[id].name).join(', ')+'</p>':'<p>Open Battlefield pool in the room setup to choose maps as the host.</p>'):
-      Battlefields.controls()+((phase!=='draft'||contest||firstPick)?'<p>Changes apply to the next battlefield draw.</p>':'');
+      Battlefields.controls()+(series?'<p>Changes apply to your next series.</p>':(phase!=='draft'||contest||firstPick)?'<p>Changes apply to the next battlefield draw.</p>':'');
     modal('Settings',poolSettings+difficulty+
       group('Battle speed','speed',[[1,'1×'],[1.5,'1.5×'],[2,'2×']])+group('Motion','reduced',[[false,'Full'],[true,'Reduced']])+group('Sound','muted',[[false,'On'],[true,'Off']])+
-      (online?(remoteView?'<h3>Online 1v1</h3>'+action('peer-leave','Leave match'):''):phase==='draft'||(phase==='play'&&mode!=='watch')?'':'<h3>New match</h3><div class="options">'+action('restart','Restart')+match+'</div>'));
+      (series?'<h3>Competitive Draft</h3><div class="options">'+action('series-details','Scorecard')+action(online?'peer-leave':'series-leave','Leave series')+'</div>':
+      online?(remoteView?'<h3>Online 1v1</h3>'+action('peer-leave','Leave match'):''):phase==='draft'||(phase==='play'&&mode!=='watch')?'':'<h3>New match</h3><div class="options">'+action('restart','Restart')+match+'</div>'));
     if(!online)bindPool();
   }
   function showDraftModel(){
@@ -10810,24 +11047,27 @@ const Court = (()=>{
       const f=fighters[k],you=draft.indexOf(k),cpu=redPicks.indexOf(k);
       const owner=cpu>=0?opponent():you>=0?'You':'';
       const locked=ultimatePicks.includes(k);
-      const available=!owner&&ultimates[k]&&open;
-      const label=owner?owner+' '+(Math.max(cpu,you)+1):'';
+      const banned=contest?.bans.includes(k),spent=series?.used.includes(k);
+      const available=!banned&&!spent&&!owner&&ultimates[k]&&open;
+      const label=banned?'Banned':owner?owner+' '+(Math.max(cpu,you)+1):spent?'Base only':'';
       const crown=locked||available;
-      const blocked=contest&&!contest.canPick(0,k);
+      const blocked=contest&&!(contest.banning?contest.canBan(0,k):contest.canPick(0,k));
       return `<button class="candidate ${f.element}" data-pick="${k}" data-owner="${owner}"
         aria-pressed="${selectedFruit===k}" aria-label="${f.name}, ${label||f.role}${crown?', '+ultimates[k].name:''}"
+        ${banned?'data-banned title="Banned for this round"':spent?'data-spent title="'+ultimates[k].name+' is out for this series"':''}
         ${blocked?'disabled':''} ${crown?'data-crown="'+(locked?'locked':'open')+'" title="'+ultimates[k].name+'"':''}>
-        ${icon(f.element)}${portrait(k)}<b>${name(k)}</b><span>${f.role}</span>${owner?'<i>'+label+'</i>':''}${crown?icon('ultimate'):''}</button>`;
+        ${icon(f.element)}${portrait(k)}<b>${name(k)}</b><span>${f.role}</span>${label?'<i>'+label+'</i>':''}${crown?icon('ultimate'):''}</button>`;
     }).join('')+'</div>';
   }
   function draftIntro(modeButtons){
     const triples=draftSize===7;
     $('selection').innerHTML=`
       <div class="pick-head"><h2>Draft vs CPU</h2>${action('mode-online',icon('bond')+' Online 1v1','online-link')}</div>
-      <p role="status">${triples?'Pick seven. Start three.':'Pick five. Start two.'} Equip an Ultimate on pick 1 or 2, or skip it.</p>
+      <p role="status">${competitive?'Best of 3. Fresh map and draft, one ban each. Used Ultimates stay out.':(triples?'Pick seven. Start three.':'Pick five. Start two.')+' Equip an Ultimate on pick 1 or 2, or skip it.'}</p>
       ${contestGrid()}
       <div class="draft-difficulty">
         <header><strong>CPU difficulty</strong>
+          <button data-action="competitive" aria-pressed="${competitive}" aria-label="Competitive Draft, best of three">Competitive · Bo3<span aria-hidden="true"></span></button>
           <button data-action="draft-size" aria-pressed="${triples}" aria-label="7v7 draft modifier, 3 starters">7v7 · 3 starters<span aria-hidden="true"></span></button>
         </header>
         <div role="group" aria-label="CPU difficulty">${Object.entries(soloLevels).map(([id,label])=>
@@ -10836,7 +11076,30 @@ const Court = (()=>{
       </div>
       <div class="start-row">${modeButtons}${action('start-draft','Start draft '+icon('next'),'btn main')}</div>`;
   }
-  const crownOffer=()=>contest?.turn===0&&contest.crownOpen(0)&&ultimates[selectedFruit];
+  const crownOffer=()=>contest?.turn===0&&contest.canEquip(0,selectedFruit)&&ultimates[selectedFruit];
+  const seriesScore=()=>`You ${series.wins[online?.side??0]}–${series.wins[1-(online?.side??0)]} ${opponent()}`;
+  const seriesExit=()=>action(online?'peer-leave':'series-leave','Leave','quiet');
+  function seriesBar(){
+    const {game,used}=series;
+    const out=used.length?name(used[0])+(used.length>1?' +'+(used.length-1):'')+' spent':'No Ultimates spent';
+    return action('series-details',`<span><b>Round ${game} · ${seriesScore()}</b>
+      <small>Bans ${contest.bans.filter(Boolean).length}/2 · ${out}</small></span>${icon('next')}`,'series-bar');
+  }
+  function showBans(){
+    const {banTurn,bans,order}=contest,yours=banTurn===0,rival=opponent();
+    const hint=order[0]?rival+' picks first.':'You pick first.';
+    const slots=bans.map((key,side)=>`<div class="side-${side^(online?.side||0)}" aria-current="${side===banTurn?'step':'false'}">
+        ${key?portrait(key):icon('close')}<span><small>${side?rival+' ban':'Your ban'}</small>
+        <b>${key?name(key):side===banTurn?(!side&&selectedFruit?name(selectedFruit):'Choosing…'):'Up next'}</b></span></div>`).join('');
+    $('selection').innerHTML=`
+      <div class="pick-head" aria-live="polite"><h2>${yours?'Your ban':rival+' ban'}</h2><strong>${bans.some(Boolean)?2:1}<span>/2</span></strong></div>
+      <p role="status">${hint} ${yours?'Block one fruit for both teams this round.':rival+' is choosing a fruit to ban this round.'}</p>
+      ${contestGrid()}
+      <div class="draft-progress"><strong>Best of 3</strong><span>${contest.size}v${contest.size} · ${online?'Online':soloLevels[prefs.difficulty]+' CPU'}</span>${seriesExit()}</div>
+      <div class="draft-crowns round-bans">${slots}</div>
+      <div class="start-row">${seriesBar()}<button class="btn main" data-action="lock-ban" ${yours&&selectedFruit?'':'disabled'}>${!yours?rival+' banning…':selectedFruit?'Ban '+name(selectedFruit):'Ban fruit'}</button></div>`;
+    if(!online&&!yours)botTimer=setTimeout(cpuPick,900);
+  }
   function draftCrowns(){
     const offer=crownOffer();
     return '<div class="draft-crowns" aria-live="polite">'+ultimatePicks.map((id,side)=>{
@@ -10847,7 +11110,7 @@ const Court = (()=>{
       const passing=!side&&saveCrown;
       const title=id?ultimates[id].name:closed||passing&&second?'No Ultimate':
         preview?offer.name:second||passing?'Pick 2':'Pick 1 or 2';
-      const body=`${icon(closed?'close':'ultimate')}<span><small>${owner}${id?' · Locked':closed?'':' · Ultimate'}</small><b>${title}</b></span>`;
+      const body=`${icon(closed?'close':'ultimate')}<span><small>${owner}${id?(series?' · Equipped':' · Locked'):closed?'':' · Ultimate'}</small><b>${title}</b></span>`;
       return `<div class="side-${side^(online?.side||0)}">${id?`<button data-guide="${id}" title="View ${name(id)}’s Ultimate">${body}${icon('next')}</button>`:body}
         ${!side&&offer?action('save-crown',saveCrown?'Equip now':second?'Skip Ultimate':'Save for pick 2','save-crown'):''}</div>`;
     }).join('')+'</div>';
@@ -10855,6 +11118,7 @@ const Court = (()=>{
   function showContest(modeButtons){
     clearTimeout(botTimer);
     if(!contest)return draftIntro(modeButtons);
+    if(contest.banning)return showBans();
     const {turn,order,picks,done,starters}=contest;
     const triples=starters===3;
     const yours=turn===0,last=picks.at(-1);
@@ -10864,13 +11128,15 @@ const Court = (()=>{
     const picking=crownOffer()&&!saveCrown;
     const hint=done?(ready?'Your lineup is locked. Waiting for your rival…':swapSlot===null?(otherReady?'Your rival is ready. ':'')+'Tap two slots to swap. '+(triples?'The first three start. Slot 2 takes center.':'The first two start.'):'Swap '+name(draft[swapSlot])+' with another slot.') :
       !yours?lastPick+rival+' is choosing…':
+      series?.used.includes(selectedFruit)?ultimates[selectedFruit].name+' was used earlier. You can still pick '+name(selectedFruit)+'.':
       picking?'Lock '+name(selectedFruit)+' with '+ultimates[selectedFruit].name+'.':
+      !contest.crownOpen(0)&&!ultimatePicks[0]&&draft.length<2?'No Ultimates left this round. Pick any available fruit.':
       contest.crownOpen(0)&&draft.length===1?(selectedFruit?'Lock '+name(selectedFruit)+' to play without an Ultimate this match.':'Last chance to equip an Ultimate. You can also pick any available fruit.'):
       !draft.length?lastPick+(selectedFruit?'You can still equip an Ultimate on pick 2.':'Equip one Ultimate on pick 1 or 2, or skip it.'):
       lastPick+(order[picks.length+1]===0?'You have two picks.':'Choose a fruit and lock it in.');
     const header=done?(ready?'Lineup locked':'Set your lineup'):yours?'Your pick':rival+' pick';
     const button=done?online?ready?'Waiting…':'Lock lineup':'Start battle':yours?selectedFruit?'Lock '+name(selectedFruit):'Lock pick':rival+' picking…';
-    const tools=online?'':action('redraft','Redraft','quiet');
+    const tools=series?seriesExit():online?'':action('redraft','Redraft','quiet');
     const track=`<div class="draft-progress"><strong>${triples?'7v7 draft':'Draft order'}</strong><span>${online?'Online 1v1':soloLevels[prefs.difficulty]+' CPU'}</span>${tools}</div>
       <div class="pick-track${triples?' triples':''}" aria-label="Pick order">${order.map((side,i)=>{
         const title='Pick '+(i+1)+' · '+(side?rival:'You')+(picks[i]?' · '+name(picks[i]):'');
@@ -10878,7 +11144,8 @@ const Court = (()=>{
       }).join('')}</div>`;
     const lineup=`<div class="lineup${triples?' triples':''}"><strong>${triples?'Starting trio':'Starting pair'}</strong><div class="pick-tools"><strong>Bench</strong>${tools}</div>
       ${draft.map((k,i)=>`<button class="spot" data-slot="${i}" ${ready?'disabled':''} aria-pressed="${swapSlot===i}" aria-label="${i<starters?'Starter '+(i+1):'Bench '+(i-starters+1)}, ${name(k)}${ultimatePicks[0]===k?', Ultimate':''}">${portrait(k)}${ultimatePicks[0]===k?icon('ultimate'):''}</button>`).join('')}</div>`;
-    if(online)modeButtons=`<div class="online-info side-${online.side}"><b>You · ${sides[online.side]}</b>${action('peer-leave','Leave','quiet')}</div>`;
+    if(series)modeButtons=seriesBar();
+    else if(online)modeButtons=`<div class="online-info side-${online.side}"><b>You · ${sides[online.side]}</b>${action('peer-leave','Leave','quiet')}</div>`;
     $('selection').innerHTML=`
       <div class="pick-head" aria-live="polite"><h2>${header}</h2><strong>${Math.min(order.length,picks.length+1)}<span>/${order.length}</span></strong></div>
       <p role="status">${hint}</p>
@@ -10888,6 +11155,7 @@ const Court = (()=>{
   }
   function draftTeam(announceField=false){
     close();phase='draft';$('game').dataset.phase='draft';$('lobby').hidden=false;
+    $('series-result').hidden=true;
     $('game').dataset.mode=mode;
     Battlefields.present(battlefield,true,announceField);
     $('teams').innerHTML='';
@@ -10991,7 +11259,7 @@ const Court = (()=>{
     if(shared()&&phase==='draft'){
       if(d.pick){
         if(!contest){preview(d.pick);return}
-        if(!contest.canPick(0,d.pick))return;
+        if(!(contest.banning?contest.canBan(0,d.pick):contest.canPick(0,d.pick)))return;
         if(selectedFruit!==d.pick)saveCrown=false;
         selectedFruit=d.pick;previewKey=d.pick;draftTeam();
         $('selection').querySelector('[data-pick="'+d.pick+'"]').focus({preventScroll:true});
@@ -11065,11 +11333,23 @@ const Court = (()=>{
         break;
       case 'peer-confirm-leave':exitOnline();break;
       case 'peer-rematch':submitOnline({type:'rematch'});break;
-      case 'draft-size':
+      case 'series-details':if(series)seriesDetails();break;
+      case 'series-leave':
+        modal('Leave series?','<p>This ends the series and clears the score.</p><div class="options">'+action('close','Stay')+action('draft','Leave series','btn main')+'</div>');break;
+      case 'next-round':if(!online&&phase==='end')beginDraft(true,true);break;
+      case 'new-series':if(!online&&phase==='end'&&series?.champion!=null)beginDraft(true);break;
+      case 'competitive':case 'draft-size':
         if(mode==='draft'&&phase==='draft'&&!contest){
-          draftSize=draftSize===5?7:5;
+          if(d.action==='competitive')competitive=!competitive;
+          else draftSize=draftSize===5?7:5;
           draftTeam();
-          $('selection').querySelector('[data-action=draft-size]').focus({preventScroll:true});
+          $('selection').querySelector('[data-action='+d.action+']').focus({preventScroll:true});
+        }
+        break;
+      case 'lock-ban':
+        if(contest?.canBan(0,selectedFruit)){
+          if(online)submitOnline({type:'ban',key:selectedFruit});
+          else lockBan(0,selectedFruit);
         }
         break;
       case 'start-draft':case 'redraft':beginDraft(true);break;
@@ -11090,7 +11370,7 @@ const Court = (()=>{
         const changed=mode!==d.action.slice(5);
         if(changed)battlefield=Battlefields.draw();
         if(mode==='draft'){draft=[];redPicks=[];ultimatePicks.fill(null);selectedFruit=swapSlot=null}
-        clearTimeout(botTimer);contest=null;
+        clearTimeout(botTimer);contest=series=null;
         mode=d.action.slice(5);if(mode!=='watch')redPicks=[];draftTeam(changed);break;
       }
       case 'first-team':

@@ -4,6 +4,10 @@
 
 Draft a team and aim your moves on a shared battlefield. Both teams act at once. Standard matches use five fruits with two starters.
 
+## Competitive Draft
+
+Turn on **Competitive** in Draft vs CPU or the online host settings for a best-of-three series in 5v5 or 7v7. Every round has a fresh draft and one fruit ban per player. Maps rotate through the enabled pool. Each Ultimate activated by either side is locked for the rest of the series. Its fruit stays draftable. [Read the series rules](Field%20Manual.md#competitive-draft).
+
 ## Battlefields
 
 Open **Settings → Battlefields** to choose from Orchard, Coconut Cove, Frozen Grove, Volcanic Garden and Crystal Cavern. Leave one enabled to play only that map. The draw appears before drafting and stays fixed for the match. Tap the map name for [terrain rules](Field%20Manual.md#battlefields).

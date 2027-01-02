@@ -8,7 +8,7 @@
 
 Open **Settings → Battlefields** to choose which maps can appear. Your device remembers the selection. All five start enabled. Leave one selected to play it every time. The game draws each enabled map with equal probability. A brief announcement shows the chosen map when teams are picked and again at battle start. Tap the battlefield banner during the draft or the map name during battle to see the rules.
 
-Draft players see the draw before the first pick. In other modes, check the field while selecting your lineup. Changing the pool during a draft or battle affects the next draw. A restart keeps the same battlefield. A rematch draws again and can repeat a map.
+Draft players see the draw before the first pick. In other modes, check the field while selecting your lineup. In a single match, changing the pool during a draft or battle affects the next draw. A restart keeps the same battlefield. A rematch draws again and can repeat a map. [Competitive Draft](#competitive-draft) locks the pool for the series.
 
 In **Online 1v1**, the host opens **Battlefield pool** before creating a room or a manual invite. The initial choices come from the host's settings. Changes here apply only to that room, including rematches. Both players see the same field regardless of who picks first.
 
@@ -44,6 +44,16 @@ Open [Fruit Blitz](https://firestar3.github.io/Fruit-Blitz/) and choose **Online
 PeerJS Cloud helps the browsers find each other. The match runs over direct WebRTC. If the room service is unavailable, choose **Use manual pairing** on both devices to exchange an invite and reply instead. For local Wi-Fi only, turn off **Internet play** on both devices before creating manual codes. Some networks block direct connections.
 
 Follow the shared [draft rules](#draft-vs-cpu). The inviter controls Blue and the other player controls Red. Choose your lineup and press **Lock lineup**. Each turn, plan your moves and select **Lock in**. Your orders stay private until both players lock. Skipping a replay only affects your screen. At the end, both players can agree to draft again without reconnecting.
+
+## Competitive Draft
+
+Turn on **Competitive** in Draft vs CPU or have the host enable it in Online 1v1 before creating a room or manual invite. Play 5v5 or enable 7v7. The first player to win **two rounds** wins the series. A draw awards no points and sends both players to a fresh round.
+
+1. **See the battlefield.** Every enabled map appears once before any repeat. With two maps, the third round returns to the first map. With one map, every round uses it.
+2. **Ban one fruit each.** A coin flip decides the first pick. The second picker bans first. Both bans are public and remove those fruits from both teams’ options for this round only.
+3. **Draft new teams.** The [usual pick order](#draft-vs-cpu) applies. Equip one available Ultimate on your first or second pick, or skip it. You can still pick a fruit marked **Base only** for its regular moves.
+4. **Choose when to use your Ultimate.** Once either player activates one, both players lose access to it for all later rounds. Equipping it alone keeps it available. Twin Suns counts when Pineapple places its sun. Last Stand counts when Coconut’s shell breaks.
+5. **Check the score.** Tap the round score for map results, current bans and spent Ultimates. Choose **Next round** to start the next draft. Online, both players must agree. **New series** clears the score and all restrictions.
 
 ## Draft vs CPU
 
